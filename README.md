@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.webp" alt="exileToolBox: tudo o que o exilado precisa, em um só lugar (filtros, preços, regex e trade)" width="100%">
+</p>
+
 # Exile Toolbox
 
 Caixa de ferramentas para **Path of Exile 1**. O Exile Toolbox é um agregador: traz para um só lugar funções
