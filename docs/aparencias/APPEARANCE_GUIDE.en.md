@@ -5,7 +5,7 @@
 An **appearance** changes the colors, fonts and corners of the whole app. It is just a `.json` text file
 with color values. There is no code involved, no programming and no need to rebuild the app.
 
-The app ships with three: **Exile** (the original), **Minimal** and **Atlas**. Each one has a dark and a light version.
+The app ships with four: **Toolbox** (the default, with the icon colors), **Exile**, **Minimal** and **Atlas**. Each one has a dark and a light version.
 
 ---
 
@@ -173,4 +173,4 @@ Keep the `.json` if you want to use it on another PC or share it with a friend.
 it again as a new appearance and delete the old one.
 
 **It became unreadable and I can't find the buttons!** Click **⚙ Settings**, which is always in the top
-corner, and choose **Exile** to go back to the default.
+corner, and choose **Toolbox** to go back to the default.

@@ -50,7 +50,7 @@ e aba Regex (mapas e itens, no estilo do poe.re).
 - Abas do menu: ordem padrão Economia → Regex → Filtros; o jogador muda a ordem e liga/desliga cada uma em
   ⚙ Configurações (src/app/settings/, serviço core/tabs.service.ts, localStorage "ec.tabs"). Aba desligada
   nem é criada. Ao criar aba nova: incluir em DEFAULT_TABS e nos rótulos (app.ts, settings.ts).
-- Aparências: core/theme.service.ts (Exilado, Minimal, Atlas; escuro/claro/sistema) aplica os tokens no <html>.
+- Aparências: core/theme.service.ts (Toolbox = padrão, Exilado, Minimal, Atlas; escuro/claro/sistema) aplica os tokens no <html>.
   Jogadores importam .json em Configurações (validação: só cores/fontes/medidas simples). Guia com prompt de IA:
   docs/aparencias/GUIA_APARENCIA.md (+ APPEARANCE_GUIDE.en.md, exemplos/). Ao criar token de cor novo:
   incluir em COLOR_KEYS, nas 3 aparências (dark e light) e nos guias.
@@ -62,7 +62,10 @@ Regras do projeto (várias vieram como referência do Guia do Exilado):
 - Autor público: GALMelo (conta do GitHub do autor).
   Nunca expor nome real, e-mail ou caminhos pessoais.
 - Creditar fontes (Exile-UI, PoB, poedb, poe.ninja) e manter avisos de copyright de código portado.
-- Design: aparência padrão "Exilado" (escuro, cobre, serifada). Texto só com tokens --fs-* (src/styles.scss).
+- Design: aparência padrão "Toolbox" (cores do ícone: primary #3B82F6, fundo #0B1B2B, accent #60A5FA, texto #F8FAFC,
+  muted #94A3B8; filtro #22C55E, trade #EF4444, regex #A855F7). "Exilado" (cobre, serifada) é opção.
+  Os valores iniciais em src/styles.scss espelham o Toolbox escuro. Usuários com "exilado" salvo antes da troca
+  migram uma vez (ec.themeDefaultV2). Texto só com tokens --fs-* (src/styles.scss).
   Cores SÓ por tokens (--bg, --panel, --accent, --accent-2, --accent-dim, --text, --muted, --title, --ok, --danger,
   --mod...) e cantos por --radius/--radius-sm: nada de cor fixa nas telas, senão quebra as outras aparências.
 - Tudo em português E inglês. Rodar `npm run check:i18n` antes de entregar.

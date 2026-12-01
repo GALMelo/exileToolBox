@@ -1,23 +1,24 @@
-/* Exile Toolbox: tokens de design (cores e escala de fontes da aparência "Exilado").
- * Paleta e escala de fontes adaptadas do src/styles.scss do Guia do Exilado (https://github.com/zahduk/guia-do-exilado), MIT, Copyright (c) 2026 Guia do Exilado contributors. Ver THIRD_PARTY_LICENSES.md. */
+/* Exile Toolbox: tokens de design. As cores abaixo são só o valor inicial (aparência padrão "Toolbox", escura);
+ * o ThemeService troca tudo conforme a aparência escolhida.
+ * Escala de fontes adaptada do src/styles.scss do Guia do Exilado (https://github.com/zahduk/guia-do-exilado), MIT, Copyright (c) 2026 Guia do Exilado contributors. Ver THIRD_PARTY_LICENSES.md. */
 :root {
-  --bg: #0c0b0a;
-  --bg-2: #110f0d;
-  --panel: #15120f;
-  --panel-2: #1b1713;
-  --line: #2b241d;
-  --line-2: #3a2f25;
-  --accent: #c27a43;
-  --accent-2: #e39a5b;
-  --accent-dim: #7d4e2c;
-  --text: #efe5d5;
-  --text-2: #d6c8b2;
-  --muted: #a99b87;
-  --title: #f1e6d6;
-  --ok: #7fd18b;
+  --bg: #0b1b2b;
+  --bg-2: #091725;
+  --panel: #0f2336;
+  --panel-2: #152d45;
+  --line: #1c3650;
+  --line-2: #284a6b;
+  --accent: #3b82f6;
+  --accent-2: #60a5fa;
+  --accent-dim: #1d4ed8;
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --title: #f8fafc;
+  --ok: #22c55e;
   /* Texto de mod do jogo (azul dos mods mágicos). */
-  --mod: #9cc0f0;
-  --danger: #ec6a5a;
+  --mod: #a5b4fc;
+  --danger: #ef4444;
   --radius: 10px;
   --radius-sm: 8px;
   --page-x: clamp(20px, 3vw, 56px);
@@ -28,8 +29,8 @@
   --fs-lg: 1.2rem;
   --fs-xl: 1.5rem;
   --fs-2xl: 2rem;
-  --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
-  --font-body: 'EB Garamond', Garamond, Georgia, serif;
+  --font-title: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   color-scheme: dark;
 }
 

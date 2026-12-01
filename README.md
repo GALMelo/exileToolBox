@@ -51,7 +51,7 @@ The portable EXE runs without installing (needs WebView2, built into Windows 10/
 Requisitos: Node.js, Rust (`rustup`) e Visual Studio Build Tools (C++).
 
 ## Aparências / Appearances
-Três aparências embutidas (Exilado, Minimal, Atlas), com modo escuro e claro. Para criar a sua (com IA):
+Quatro aparências embutidas (Toolbox, a padrão com as cores do ícone, Exilado, Minimal e Atlas), com modo escuro e claro. Para criar a sua (com IA):
 [docs/aparencias/GUIA_APARENCIA.md](docs/aparencias/GUIA_APARENCIA.md) · [English](docs/aparencias/APPEARANCE_GUIDE.en.md).
 
 ## Regras / Rules

@@ -5,7 +5,7 @@
 Uma **aparência** muda as cores, as fontes e os cantos do app inteiro. Ela é só um arquivo de texto
 `.json` com valores de cores. Não tem código, não precisa programar e não precisa recompilar o app.
 
-O app já vem com três: **Exilado** (o original), **Minimal** e **Atlas**. Cada uma tem versão escura e clara.
+O app já vem com quatro: **Toolbox** (o padrão, com as cores do ícone), **Exilado**, **Minimal** e **Atlas**. Cada uma tem versão escura e clara.
 
 ---
 
@@ -172,4 +172,4 @@ o `.json` se quiser usar em outro PC ou mandar para um amigo.
 texto, importe de novo como uma nova aparência e exclua a antiga.
 
 **Ficou ilegível e não consigo achar os botões!** Clique em **⚙ Configurações**, que fica sempre no
-canto de cima, e escolha **Exilado** para voltar ao padrão.
+canto de cima, e escolha **Toolbox** para voltar ao padrão.

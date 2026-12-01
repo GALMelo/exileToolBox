@@ -54,6 +54,55 @@ const SANS = "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif";
 
 export const BUILT_IN_THEMES: ThemeDef[] = [
   {
+    // Padrão do app: cores do ícone (azul sobre fundo azul-marinho).
+    // Base: primary #3B82F6, background #0B1B2B, accent #60A5FA, text #F8FAFC, muted #94A3B8,
+    // filtro #22C55E, trade #EF4444, regex #A855F7.
+    id: 'toolbox',
+    name: 'Toolbox',
+    nameKey: 'theme.toolbox',
+    descKey: 'theme.toolbox.desc',
+    builtIn: true,
+    fonts: { title: SANS, body: SANS },
+    radius: '10px',
+    radiusSm: '8px',
+    dark: {
+      bg: '#0b1b2b',
+      'bg-2': '#091725',
+      panel: '#0f2336',
+      'panel-2': '#152d45',
+      line: '#1c3650',
+      'line-2': '#284a6b',
+      accent: '#3b82f6',
+      'accent-2': '#60a5fa',
+      'accent-dim': '#1d4ed8',
+      text: '#f8fafc',
+      'text-2': '#cbd5e1',
+      muted: '#94a3b8',
+      title: '#f8fafc',
+      ok: '#22c55e',
+      danger: '#ef4444',
+      mod: '#a5b4fc',
+    },
+    light: {
+      bg: '#f1f5f9',
+      'bg-2': '#e8eef5',
+      panel: '#ffffff',
+      'panel-2': '#e0ecfd',
+      line: '#d5dfeb',
+      'line-2': '#b6c5d8',
+      accent: '#3b82f6',
+      'accent-2': '#1d4ed8',
+      'accent-dim': '#dbeafe',
+      text: '#0b1b2b',
+      'text-2': '#1e3a52',
+      muted: '#5b6b80',
+      title: '#0b1b2b',
+      ok: '#16a34a',
+      danger: '#dc2626',
+      mod: '#4f46e5',
+    },
+  },
+  {
     // Paleta adaptada do Guia do Exilado (https://github.com/zahduk/guia-do-exilado), MIT, Copyright (c) 2026 Guia do Exilado contributors. Ver THIRD_PARTY_LICENSES.md.
     id: 'exilado',
     name: 'Exilado',
@@ -195,6 +244,19 @@ export const BUILT_IN_THEMES: ThemeDef[] = [
 ];
 
 const THEME_KEY = 'ec.theme';
+/** Marca da troca do padrão (Exilado → Toolbox): feita uma vez só, depois a escolha do jogador vale. */
+const DEFAULT_V2_KEY = 'ec.themeDefaultV2';
+export const DEFAULT_THEME = 'toolbox';
+
+/** Aparência salva. Até a v0.1.0 o app gravava "exilado" mesmo sem o jogador escolher: migra uma vez. */
+function initialTheme(): string {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (!localStorage.getItem(DEFAULT_V2_KEY)) {
+    localStorage.setItem(DEFAULT_V2_KEY, '1');
+    if (!saved || saved === 'exilado') return DEFAULT_THEME;
+  }
+  return saved || DEFAULT_THEME;
+}
 const MODE_KEY = 'ec.themeMode';
 const CUSTOM_KEY = 'ec.customThemes';
 
@@ -202,7 +264,7 @@ const CUSTOM_KEY = 'ec.customThemes';
 export class ThemeService {
   readonly custom = signal<ThemeDef[]>(this.restoreCustom());
   readonly themes = computed(() => [...BUILT_IN_THEMES, ...this.custom()]);
-  readonly themeId = signal(localStorage.getItem(THEME_KEY) || 'exilado');
+  readonly themeId = signal(initialTheme());
   readonly mode = signal<Mode>((localStorage.getItem(MODE_KEY) as Mode) || 'dark');
 
   /** O sistema está no escuro? (para o modo "Sistema") */
@@ -304,7 +366,7 @@ export class ThemeService {
 
   removeCustom(id: string): void {
     this.custom.update((l) => l.filter((t) => t.id !== id));
-    if (this.themeId() === id) this.themeId.set('exilado');
+    if (this.themeId() === id) this.themeId.set(DEFAULT_THEME);
   }
 
   /** JSON de uma aparência, no formato de importação (serve de modelo para criar outra). */

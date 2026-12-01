@@ -5,6 +5,9 @@ notas viram o `vX.Y.Z.md` e este arquivo é esvaziado.
 Notes for what is already in the code but not released yet. On the next release they become `vX.Y.Z.md`.
 
 - **Ícone novo / New icon:** baú de ferramentas com os ícones das abas.
+- **Aparência padrão Toolbox / Default Toolbox appearance:** as cores do ícone (azul sobre azul-marinho), com
+  versão escura e clara. A aparência Exilado continua como opção em Configurações.
+  The icon colors (blue on navy), dark and light. The Exile appearance is still available in Settings.
 - **Bandeja do Windows / System tray:** fechar a janela deixa o app rodando na bandeja; clique no ícone para abrir
   de novo e use **Sair** no menu da bandeja para fechar de vez. Abrir o programa de novo mostra a janela que já
   estava aberta, sem criar outra cópia.
