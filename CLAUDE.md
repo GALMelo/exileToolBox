@@ -69,7 +69,11 @@ Regras do projeto (várias vieram como referência do Guia do Exilado):
   Cores SÓ por tokens (--bg, --panel, --accent, --accent-2, --accent-dim, --text, --muted, --title, --ok, --danger,
   --mod...) e cantos por --radius/--radius-sm: nada de cor fixa nas telas, senão quebra as outras aparências.
 - Tudo em português E inglês. Rodar `npm run check:i18n` antes de entregar.
-- Não subir nada ao GitHub e não mudar a versão sem o autor pedir. Depois de mudanças, gerar o EXE de teste
+- Não subir nada ao GitHub sem o autor pedir.
+- Versão: a cada entrega que muda o app (funções, telas, aparência, ícone...), subir o PATCH (0.1.1 → 0.1.2)
+  em package.json (npm version X --no-git-tag-version), src-tauri/Cargo.toml e src-tauri/tauri.conf.json,
+  e no README ("Versão X, em desenvolvimento"). MINOR (0.2.0) e MAJOR só quando o autor mandar.
+  Só docs/scripts sem mudar o app: não sobe. Subir versão não publica release (release só quando o autor pedir). Depois de mudanças, gerar o EXE de teste
   com `npm run dist:teste` (conferir o log inteiro). Ele gera o instalador NSIS e o portátil
   (scripts/make-portable.mjs copia o EXE solto como "Exile Toolbox-<versão>-portatil.exe" em bundle/nsis/).
   Fechar o app aberto da pasta target antes, senão o cargo não consegue substituir o EXE (os error 5).

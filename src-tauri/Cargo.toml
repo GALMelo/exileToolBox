@@ -1,6 +1,6 @@
 [package]
 name = "exile-toolbox"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exile Toolbox — ferramentas para Path of Exile 1"
 authors = ["GALMelo"]
 license = "MIT"

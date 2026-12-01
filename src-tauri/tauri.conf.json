@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Exile Toolbox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "app.exiletoolbox",
   "build": {
     "beforeDevCommand": "npm run start -- --port 4310",
