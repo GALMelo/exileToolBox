@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 
-export type TabId = 'economy' | 'regex' | 'filters';
+export type TabId = 'economy' | 'regex' | 'filters' | 'trade';
 
 export interface TabConfig {
   id: TabId;
@@ -12,6 +12,7 @@ export const DEFAULT_TABS: TabConfig[] = [
   { id: 'economy', enabled: true },
   { id: 'regex', enabled: true },
   { id: 'filters', enabled: true },
+  { id: 'trade', enabled: true },
 ];
 
 const STORE_KEY = 'ec.tabs';

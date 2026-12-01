@@ -1,0 +1,277 @@
+// Aba Trade: grupos de links do trade oficial. Botões e campos vêm dos estilos comuns do regex.
+@use '../regex/regex-common';
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.2rem var(--page-x) 0.8rem;
+  gap: 0.8rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  font-family: var(--font-title);
+  font-size: var(--fs-2xl);
+  color: var(--title);
+}
+
+.sub {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.new-group {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    width: 16rem;
+  }
+}
+
+.toast {
+  margin: 0;
+  color: var(--ok);
+  font-size: var(--fs-sm);
+}
+
+.err {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* ---- grupo */
+
+.group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+
+  &:hover {
+    border-color: var(--line-2);
+  }
+}
+
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+
+  .group:not(.closed) & {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--title);
+  text-align: left;
+
+  .caret {
+    color: var(--accent);
+    width: 1rem;
+  }
+  .gname {
+    font-family: var(--font-title);
+    font-size: var(--fs-lg);
+  }
+  .count {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  &:hover .gname {
+    color: var(--accent-2);
+  }
+}
+
+.group-actions,
+.link-actions,
+.rename,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rename input {
+  width: 16rem;
+}
+
+.mini {
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.6rem;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--title);
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  &.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+}
+
+/* ---- links */
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0.6rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    background: var(--panel);
+  }
+}
+
+.link-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.lname {
+  color: var(--text);
+  font-size: var(--fs-md);
+  white-space: nowrap;
+}
+
+.tag {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--accent-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+
+  &.kind {
+    color: var(--muted);
+  }
+}
+
+.url {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.editing {
+  padding: 0.6rem;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.link-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+
+  &.name input {
+    width: 14rem;
+  }
+  &.url {
+    flex: 1;
+    min-width: 18rem;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
+.link-form .err {
+  flex-basis: 100%;
+}
+
+.add-row {
+  padding: 0.2rem 0.6rem;
+}
+
+.empty-links {
+  padding: 0.4rem 0.6rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.empty {
+  margin: 2rem auto;
+  max-width: 34rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+
+  .big {
+    color: var(--title);
+    font-family: var(--font-title);
+    font-size: var(--fs-lg);
+  }
+}

@@ -8,8 +8,8 @@ serve só de referência. Nunca tratá-lo como projeto do autor nem usar a reput
 (MIT) leva aviso de copyright no arquivo e entra em THIRD_PARTY_LICENSES.md e nos Créditos do README.
 Stack: Tauri 2 (Rust, em src-tauri/) + Angular standalone/zoneless (src/).
 
-Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink)
-e aba Regex (mapas e itens, no estilo do poe.re).
+Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink),
+aba Regex (mapas e itens, no estilo do poe.re) e aba Trade (grupos de links salvos do trade oficial).
 - Bandeja (lib.rs): fechar a janela (X) só esconde; o app fica na bandeja (clique esquerdo abre; menu "Abrir" e
   "Sair", que encerra de vez). Textos do menu vêm da interface (comando tray_labels, chaves tray.* no i18n).
   tauri-plugin-single-instance: abrir o EXE de novo mostra a janela existente.
@@ -52,7 +52,10 @@ e aba Regex (mapas e itens, no estilo do poe.re).
 - Favoritos de regex (tela inicial da aba Regex): src/app/regex/favorites.* + favorites.service.ts, guardados no
   localStorage ("ec.regexFavorites") com o texto e as escolhas do gerador (para "Abrir no gerador"). A barra
   "★ Favoritar / Salvar alterações" dos geradores é o componente fav-bar.ts.
-- Abas do menu: ordem padrão Economia → Regex → Filtros; o jogador muda a ordem e liga/desliga cada uma em
+- Aba Trade (src/app/trade/, serviço trade-links.service.ts, localStorage "ec.tradeGroups"): grupos com links do
+  trade. Só aceita https em pathofexile.com (ou subdomínio) com caminho /trade/ (PoE2 /trade2/ fica de fora); a regra
+  vale na interface (normalize) e no Rust (trade::link_url, comando trade_open_link), que abre no navegador.
+- Abas do menu: ordem padrão Economia → Regex → Filtros → Trade; o jogador muda a ordem e liga/desliga cada uma em
   ⚙ Configurações (src/app/settings/, serviço core/tabs.service.ts, localStorage "ec.tabs"). Aba desligada
   nem é criada. Ao criar aba nova: incluir em DEFAULT_TABS e nos rótulos (app.ts, settings.ts).
 - Aparências: core/theme.service.ts (Toolbox = padrão, Exilado, Minimal, Atlas; escuro/claro/sistema) aplica os tokens no <html>.

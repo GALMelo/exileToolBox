@@ -89,6 +89,12 @@ fn trade_open(app: AppHandle, league: String, query: serde_json::Value) -> Resul
     trade::open(&app, &league, &query)
 }
 
+/// Abre um link de trade salvo na aba Trade (só o trade oficial do PoE1; ver trade::link_url).
+#[tauri::command]
+fn trade_open_link(app: AppHandle, url: String) -> Result<(), String> {
+    trade::open_link(&app, &url)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
@@ -146,6 +152,7 @@ pub fn run() {
             filter_load,
             filter_save,
             trade_open,
+            trade_open_link,
             tray_labels,
             hotkey::hotkey_set
         ])

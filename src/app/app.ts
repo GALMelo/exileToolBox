@@ -8,13 +8,14 @@ import { Filters } from './filters/filters';
 import { I18n } from './i18n/i18n.service';
 import { RegexPage } from './regex/regex-page';
 import { Settings } from './settings/settings';
+import { Trade } from './trade/trade';
 
 type Page = TabId | 'settings';
 const PAGE_KEY = 'ec.page';
 
 @Component({
   selector: 'app-root',
-  imports: [Economy, Filters, RegexPage, Settings],
+  imports: [Economy, Filters, RegexPage, Settings, Trade],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
@@ -49,7 +50,7 @@ export class App {
   }
 
   protected label(id: TabId): string {
-    return this.i18n.t(id === 'economy' ? 'nav.economy' : id === 'regex' ? 'nav.regex' : 'nav.filters');
+    return this.i18n.t(({ economy: 'nav.economy', regex: 'nav.regex', filters: 'nav.filters', trade: 'nav.trade' } as const)[id]);
   }
 
   protected go(p: Page): void {

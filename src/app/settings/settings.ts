@@ -86,11 +86,11 @@ export class Settings implements OnDestroy {
   }
 
   protected label(id: TabId): string {
-    return this.i18n.t(id === 'economy' ? 'nav.economy' : id === 'regex' ? 'nav.regex' : 'nav.filters');
+    return this.i18n.t(({ economy: 'nav.economy', regex: 'nav.regex', filters: 'nav.filters', trade: 'nav.trade' } as const)[id]);
   }
 
   protected desc(id: TabId): string {
-    return this.i18n.t(id === 'economy' ? 'set.desc.economy' : id === 'regex' ? 'set.desc.regex' : 'set.desc.filters');
+    return this.i18n.t(({ economy: 'set.desc.economy', regex: 'set.desc.regex', filters: 'set.desc.filters', trade: 'set.desc.trade' } as const)[id]);
   }
 
   /** A última aba ligada não pode ser desligada. */

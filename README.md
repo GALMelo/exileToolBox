@@ -11,8 +11,8 @@ exilado durante a liga.
 Toolbox for **Path of Exile 1**. Exile Toolbox is an aggregator: it brings together features that are usually
 spread across several platforms (prices, filters, regex, trade), to make the exile's life easier during the league.
 
-> Versão 0.1.3, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens) e **Filtros** (personalizar filtros do FilterBlade/NeverSink).
-> Version 0.1.3, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items) and **Filters** (customize FilterBlade/NeverSink filters).
+> Versão 0.1.3, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens), **Filtros** (personalizar filtros do FilterBlade/NeverSink) e **Trade** (links do trade salvos em grupos).
+> Version 0.1.3, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items), **Filters** (customize FilterBlade/NeverSink filters) and **Trade** (saved trade links in groups).
 
 ## Download
 Baixe a versão mais recente na página de **[Releases](https://github.com/GALMelo/exileToolBox/releases/latest)**:

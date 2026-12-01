@@ -1,0 +1,122 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>{{ i18n.t('trd.title') }}</h1>
+      <p class="sub">{{ i18n.t('trd.subtitle') }}</p>
+    </div>
+    <form class="new-group" (submit)="$event.preventDefault(); createGroup()">
+      <input [value]="newGroup()" (input)="newGroup.set($any($event.target).value)" maxlength="60" [placeholder]="i18n.t('trd.groupPh')" spellcheck="false" />
+      <button class="btn" type="submit" [disabled]="!newGroup().trim()">+ {{ i18n.t('trd.newGroup') }}</button>
+    </form>
+  </header>
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+
+  <!-- Formulário de link (novo ou edição); aparece dentro do grupo -->
+  <ng-template #linkForm>
+    <form class="link-form" (submit)="$event.preventDefault(); saveForm()">
+      <label class="field name">
+        <span>{{ i18n.t('trd.linkName') }}</span>
+        <input [value]="formName()" (input)="formName.set($any($event.target).value)" maxlength="60" [placeholder]="i18n.t('trd.linkNamePh')" spellcheck="false" />
+      </label>
+      <label class="field url">
+        <span>{{ i18n.t('trd.linkUrl') }}</span>
+        <input [value]="formUrl()" (input)="formUrl.set($any($event.target).value); formError.set(false)" [placeholder]="i18n.t('trd.linkUrlPh')" spellcheck="false" />
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit" [disabled]="!formUrl().trim()">{{ formLink() ? i18n.t('fav.save') : i18n.t('trd.addLink') }}</button>
+        <button class="btn ghost" type="button" (click)="cancelForm()">{{ i18n.t('flt.cancel') }}</button>
+      </div>
+      @if (formError()) {
+        <p class="err">{{ i18n.t('trd.invalidLink') }}</p>
+      }
+    </form>
+  </ng-template>
+
+  <div class="list">
+    @for (g of store.groups(); track g.id; let first = $first, last = $last) {
+      <div class="group" [class.closed]="!g.open">
+        <div class="group-head">
+          @if (renaming() === g.id) {
+            <form class="rename" (submit)="$event.preventDefault(); saveRename()">
+              <input [value]="renameText()" (input)="renameText.set($any($event.target).value)" maxlength="60" spellcheck="false" />
+              <button class="btn" type="submit">{{ i18n.t('fav.save') }}</button>
+              <button class="btn ghost" type="button" (click)="renaming.set(null)">{{ i18n.t('flt.cancel') }}</button>
+            </form>
+          } @else {
+            <button class="toggle" (click)="store.toggleGroup(g.id)" [attr.aria-expanded]="g.open">
+              <span class="caret">{{ g.open ? '▾' : '▸' }}</span>
+              <span class="gname">{{ g.name }}</span>
+              <span class="count">{{ i18n.t('trd.count', { n: g.links.length }) }}</span>
+            </button>
+            <div class="group-actions">
+              <button class="btn" (click)="openAll(g)" [disabled]="!g.links.length" [title]="i18n.t('trd.openAllHint')">{{ i18n.t('trd.openAll') }}</button>
+              <button class="mini" (click)="startRename(g)">{{ i18n.t('trd.rename') }}</button>
+              <button class="mini" (click)="store.moveGroup(g.id, -1)" [disabled]="first" [title]="i18n.t('set.up')" [attr.aria-label]="i18n.t('set.up') + ': ' + g.name">▲</button>
+              <button class="mini" (click)="store.moveGroup(g.id, 1)" [disabled]="last" [title]="i18n.t('set.down')" [attr.aria-label]="i18n.t('set.down') + ': ' + g.name">▼</button>
+              @if (isPending('group', g.id)) {
+                <button class="mini danger" (click)="doDelete()">{{ i18n.t('trd.yesDeleteGroup') }}</button>
+                <button class="mini" (click)="confirm.set(null)">{{ i18n.t('flt.cancel') }}</button>
+              } @else {
+                <button class="mini" (click)="confirm.set({ kind: 'group', id: g.id })">{{ i18n.t('fav.delete') }}</button>
+              }
+            </div>
+          }
+        </div>
+
+        @if (g.open) {
+          <ul class="links">
+            @for (l of g.links; track l.id; let lf = $first, ll = $last) {
+              @if (formGroup() === g.id && formLink() === l.id) {
+                <li class="editing"><ng-container [ngTemplateOutlet]="linkForm" /></li>
+              } @else {
+                <li class="link">
+                  <div class="link-info">
+                    <span class="lname">{{ l.name }}</span>
+                    @let d = info(l);
+                    @if (d.league) {
+                      <span class="tag">{{ d.league }}</span>
+                    }
+                    <span class="tag kind">{{ kindLabel(d.kind) }}</span>
+                    <span class="url" [title]="l.url">{{ l.url }}</span>
+                  </div>
+                  <div class="link-actions">
+                    <button class="btn" (click)="open(l)">{{ i18n.t('trd.open') }}</button>
+                    <button class="mini" (click)="copy(l)">{{ i18n.t('trd.copy') }}</button>
+                    <button class="mini" (click)="startEdit(g.id, l)">{{ i18n.t('trd.edit') }}</button>
+                    <button class="mini" (click)="store.moveLink(g.id, l.id, -1)" [disabled]="lf" [attr.aria-label]="i18n.t('set.up') + ': ' + l.name">▲</button>
+                    <button class="mini" (click)="store.moveLink(g.id, l.id, 1)" [disabled]="ll" [attr.aria-label]="i18n.t('set.down') + ': ' + l.name">▼</button>
+                    @if (isPending('link', l.id)) {
+                      <button class="mini danger" (click)="doDelete()">{{ i18n.t('fav.yesDelete') }}</button>
+                      <button class="mini" (click)="confirm.set(null)">{{ i18n.t('flt.cancel') }}</button>
+                    } @else {
+                      <button class="mini" (click)="confirm.set({ kind: 'link', group: g.id, id: l.id })">{{ i18n.t('fav.delete') }}</button>
+                    }
+                  </div>
+                </li>
+              }
+            } @empty {
+              @if (formGroup() !== g.id) {
+                <li class="empty-links">{{ i18n.t('trd.noLinks') }}</li>
+              }
+            }
+            @if (formGroup() === g.id && !formLink()) {
+              <li class="editing"><ng-container [ngTemplateOutlet]="linkForm" /></li>
+            } @else if (formGroup() !== g.id) {
+              <li class="add-row">
+                <button class="btn ghost" (click)="startAdd(g.id)">+ {{ i18n.t('trd.addLink') }}</button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    } @empty {
+      <div class="empty">
+        <p class="big">{{ i18n.t('trd.emptyTitle') }}</p>
+        <p>{{ i18n.t('trd.emptyHelp') }}</p>
+      </div>
+    }
+  </div>
+</section>

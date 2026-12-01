@@ -20,6 +20,9 @@
   @if (tabs.isEnabled('filters')) {
     <app-filters [hidden]="page() !== 'filters'" />
   }
+  @if (tabs.isEnabled('trade')) {
+    <app-trade [hidden]="page() !== 'trade'" />
+  }
   @if (page() === 'settings') {
     <app-settings />
   }
