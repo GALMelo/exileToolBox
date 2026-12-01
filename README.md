@@ -10,6 +10,17 @@ spread across several platforms (prices, filters, regex, trade), to make the exi
 > Versão 0.1.0, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens) e **Filtros** (personalizar filtros do FilterBlade/NeverSink).
 > Version 0.1.0, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items) and **Filters** (customize FilterBlade/NeverSink filters).
 
+## Download
+Baixe a versão mais recente na página de **[Releases](https://github.com/GALMelo/exileToolBox/releases/latest)**:
+o **portátil** (`Exile-Toolbox-<versão>-portatil.exe`, não precisa instalar) ou o **instalador**
+(`Exile-Toolbox-<versão>-instalador.exe`). Requer Windows 10 ou 11.
+
+Download the latest version from **[Releases](https://github.com/GALMelo/exileToolBox/releases/latest)**:
+the **portable** EXE (no install needed) or the **installer**. Requires Windows 10 or 11.
+
+O projeto usa o **SignPath Foundation** para a assinatura digital dos EXEs (ver [Code signing policy](#code-signing-policy)).
+This project uses **SignPath Foundation** for code signing (see [Code signing policy](#code-signing-policy)).
+
 ## Stack
 - **Tauri 2** (Rust): janela, rede e acesso ao sistema. Pasta `src-tauri/`.
 - **Angular** (standalone, zoneless): interface. Pasta `src/`.

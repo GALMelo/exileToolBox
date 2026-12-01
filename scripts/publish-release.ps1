@@ -52,6 +52,16 @@ $notes = [IO.File]::ReadAllText((Resolve-Path $NotesFile))
 $notes += "`n`n## SHA-256`n`n| Arquivo / File | SHA-256 |`n|---|---|`n"
 foreach ($f in $files) { $notes += "| $($f.Name) | ``$((Get-FileHash -LiteralPath $f.Path -Algorithm SHA256).Hash.ToLower())`` |`n" }
 
+# Política de assinatura em toda release (o SignPath pede a menção na página de download).
+$notes += "`n## Code signing policy`n`n"
+if ($SignedDir) {
+  $notes += "Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).`n"
+} else {
+  $notes += "O projeto usa o [SignPath Foundation](https://signpath.org) para assinar os EXEs; **esta versão ainda não é assinada**.`n"
+  $notes += "This project uses [SignPath Foundation](https://signpath.org) for code signing; **this release is not signed yet**.`n"
+}
+$notes += "Detalhes / Details: [Code signing policy](https://github.com/$Repo#code-signing-policy).`n"
+
 if ($DryRun) { "--- ensaio: nada foi publicado ---"; $notes; return }
 
 # git credential exige LF; o pipe do PowerShell manda CRLF, então passa por arquivo.
