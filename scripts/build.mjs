@@ -29,6 +29,7 @@ const run = (cmd, args, opts = {}) => {
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
-run('npx tauri build', [], { env });
-run(process.execPath, [join(root, 'scripts', 'make-portable.mjs')], { shell: false });
+run('npx tauri build', [], { env, shell: true });
+// Portátil (.exe solto) só existe no Windows; no Linux o "portátil" é o AppImage, gerado pelo Tauri.
+if (process.platform === 'win32') run(process.execPath, [join(root, 'scripts', 'make-portable.mjs')], { shell: false });
 run(process.execPath, [join(root, 'scripts', 'privacy-check.mjs')], { shell: false });

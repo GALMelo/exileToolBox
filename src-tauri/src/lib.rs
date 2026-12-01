@@ -47,10 +47,23 @@ async fn ninja_overview(ninja: State<'_, Ninja>, league: String, category: Strin
 }
 
 /// Pasta padrão dos filtros: Documentos\My Games\Path of Exile.
+#[cfg(not(target_os = "linux"))]
 #[tauri::command]
 fn filter_default_dir(app: AppHandle) -> Result<String, String> {
     let docs = app.path().document_dir().map_err(|e| e.to_string())?;
     Ok(docs.join("My Games").join("Path of Exile").to_string_lossy().into_owned())
+}
+
+/// No Linux o PoE roda pelo Steam (Proton) ou pelo Wine/Lutris: a pasta fica dentro do "prefixo".
+/// Devolve a primeira que existir (ou a do Steam, a mais comum). O jogador pode trocar na tela de Filtros.
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn filter_default_dir(app: AppHandle) -> Result<String, String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let user = std::env::var("USER").unwrap_or_default();
+    let candidates = filter::linux_dir_candidates(&home, &user);
+    let found = candidates.iter().find(|p| p.is_dir()).or(candidates.first());
+    Ok(found.map(|p| p.to_string_lossy().into_owned()).unwrap_or_default())
 }
 
 #[tauri::command]

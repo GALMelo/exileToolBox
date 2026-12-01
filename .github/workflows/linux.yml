@@ -1,0 +1,88 @@
+# Build do Linux: AppImage (portátil, qualquer distribuição), .deb (Ubuntu/Debian/Mint) e .rpm (Fedora/openSUSE).
+# Linux build: AppImage (portable, any distro), .deb and .rpm.
+#
+# - Manual (Run workflow): só gera os arquivos como artefato "exile-toolbox-linux", para conferência.
+# - Release publicada (scripts/publish-release.ps1 publica a parte do Windows): compila a partir da tag,
+#   anexa os arquivos do Linux na mesma release e acrescenta o SHA-256 deles nas notas.
+# Compila no Ubuntu 22.04 (glibc mais antiga = roda em mais distribuições).
+
+name: Linux
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Dependências do sistema / System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            libssl-dev libxdo-dev patchelf build-essential file rpm
+
+      - run: npm ci
+      - run: npm run check:i18n
+      - run: npm run test:regex
+      - run: cargo test --lib
+        working-directory: src-tauri
+
+      - name: Compilar / Build
+        run: npm run dist:teste
+
+      - name: Organizar arquivos / Collect files
+        id: files
+        run: |
+          v=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          b=src-tauri/target/release/bundle
+          mkdir -p out
+          cp "$(ls $b/appimage/*.AppImage | head -1)" "out/Exile-Toolbox-$v-linux-x86_64.AppImage"
+          cp "$(ls $b/deb/*.deb | head -1)" "out/Exile-Toolbox-$v-linux-amd64.deb"
+          cp "$(ls $b/rpm/*.rpm | head -1)" "out/Exile-Toolbox-$v-linux-x86_64.rpm"
+          chmod +x out/*.AppImage
+          node scripts/privacy-check.mjs out/* "src-tauri/target/release/exile-toolbox"
+          (cd out && sha256sum *)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exile-toolbox-linux
+          path: out/*
+          if-no-files-found: error
+
+      - name: Anexar à release / Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.files.outputs.version }}
+        run: |
+          if [ "$TAG" != "v$VERSION" ]; then echo "A tag $TAG não bate com a versão v$VERSION"; exit 1; fi
+          gh release upload "$TAG" out/* --clobber
+          gh release view "$TAG" --json body -q .body > body.md
+          if ! grep -q '^## Linux (SHA-256)' body.md; then
+            {
+              echo
+              echo "## Linux (SHA-256)"
+              echo
+              echo "| Arquivo / File | SHA-256 |"
+              echo "|---|---|"
+              (cd out && sha256sum * | awk '{print "| " $2 " | `" $1 "` |"}')
+            } >> body.md
+            gh release edit "$TAG" --notes-file body.md
+          fi

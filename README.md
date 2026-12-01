@@ -11,16 +11,27 @@ exilado durante a liga.
 Toolbox for **Path of Exile 1**. Exile Toolbox is an aggregator: it brings together features that are usually
 spread across several platforms (prices, filters, regex, trade), to make the exile's life easier during the league.
 
-> Versão 0.1.1, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens) e **Filtros** (personalizar filtros do FilterBlade/NeverSink).
-> Version 0.1.1, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items) and **Filters** (customize FilterBlade/NeverSink filters).
+> Versão 0.1.2, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens) e **Filtros** (personalizar filtros do FilterBlade/NeverSink).
+> Version 0.1.2, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items) and **Filters** (customize FilterBlade/NeverSink filters).
 
 ## Download
 Baixe a versão mais recente na página de **[Releases](https://github.com/GALMelo/exileToolBox/releases/latest)**:
-o **portátil** (`Exile-Toolbox-<versão>-portatil.exe`, não precisa instalar) ou o **instalador**
-(`Exile-Toolbox-<versão>-instalador.exe`). Requer Windows 10 ou 11.
+
+| Sistema | Arquivo |
+|---|---|
+| Windows 10/11 | `Exile-Toolbox-<versão>-portatil.exe` (não precisa instalar) ou `-instalador.exe` |
+| Linux (qualquer distribuição) | `Exile-Toolbox-<versão>-linux-x86_64.AppImage` (portátil: `chmod +x` e abrir) |
+| Ubuntu, Debian, Mint, Pop!_OS | `Exile-Toolbox-<versão>-linux-amd64.deb` |
+| Fedora, openSUSE | `Exile-Toolbox-<versão>-linux-x86_64.rpm` |
+
+No Linux, o app procura os filtros na pasta do PoE dentro do Steam (Proton) ou do Wine/Lutris; se não achar, é só
+escolher a pasta na aba Filtros. Se o AppImage não abrir no Ubuntu 22.04 ou mais novo, instale o `libfuse2`
+(no 24.04: `libfuse2t64`). Em ambientes sem bandeja (GNOME puro), instale a extensão AppIndicator ou abra o app
+de novo para mostrar a janela.
 
 Download the latest version from **[Releases](https://github.com/GALMelo/exileToolBox/releases/latest)**:
-the **portable** EXE (no install needed) or the **installer**. Requires Windows 10 or 11.
+Windows (portable EXE or installer), Linux AppImage (portable, any distro), `.deb` (Ubuntu/Debian/Mint) or `.rpm`
+(Fedora/openSUSE). On Linux the app looks for the filter folder inside the Steam (Proton) or Wine/Lutris prefix.
 
 O projeto usa o **SignPath Foundation** para a assinatura digital dos EXEs (ver [Code signing policy](#code-signing-policy)).
 This project uses **SignPath Foundation** for code signing (see [Code signing policy](#code-signing-policy)).

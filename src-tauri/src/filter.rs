@@ -766,6 +766,39 @@ fn prune_backups(dir: &Path) {
     }
 }
 
+// ---------------------------------------------------------------- Linux
+
+/// Id do Path of Exile no Steam (o prefixo do Proton fica em compatdata/<id>).
+const POE_STEAM_APP_ID: &str = "238960";
+
+/// Onde a pasta "My Games/Path of Exile" costuma ficar no Linux, na ordem de preferência:
+/// Steam (Proton: nativo, Flatpak e Snap), Wine padrão e Lutris. Usada só no Linux, mas fica
+/// fora de cfg para poder ser testada em qualquer sistema.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+pub fn linux_dir_candidates(home: &Path, user: &str) -> Vec<PathBuf> {
+    let tail = |docs: PathBuf| docs.join("My Games").join("Path of Exile");
+    let mut out = Vec::new();
+    let steam_roots = [
+        home.join(".steam/steam"),
+        home.join(".local/share/Steam"),
+        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
+        home.join("snap/steam/common/.local/share/Steam"),
+    ];
+    for root in steam_roots {
+        let users = root.join("steamapps/compatdata").join(POE_STEAM_APP_ID).join("pfx/drive_c/users/steamuser");
+        out.push(tail(users.join("Documents")));
+        out.push(tail(users.join("My Documents")));
+    }
+    if !user.is_empty() {
+        for prefix in [home.join(".wine"), home.join("Games/path-of-exile")] {
+            let users = prefix.join("drive_c/users").join(user);
+            out.push(tail(users.join("Documents")));
+            out.push(tail(users.join("My Documents")));
+        }
+    }
+    out
+}
+
 // ---------------------------------------------------------------- testes
 
 #[cfg(test)]
@@ -885,6 +918,21 @@ mod tests {
         // trocar e depois remover os destaques volta ao original
         let out2 = apply(&out, &[], &[]).unwrap();
         assert_eq!(out2, SAMPLE);
+    }
+
+    #[test]
+    fn linux_candidates_cover_steam_and_wine() {
+        let c = linux_dir_candidates(Path::new("/home/exile"), "exile");
+        let s: Vec<String> = c.iter().map(|p| p.to_string_lossy().replace('\\', "/")).collect();
+        assert_eq!(
+            s[0],
+            "/home/exile/.steam/steam/steamapps/compatdata/238960/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile"
+        );
+        assert!(s.iter().any(|p| p.contains(".var/app/com.valvesoftware.Steam")), "Steam Flatpak");
+        assert!(s.iter().any(|p| p == "/home/exile/.wine/drive_c/users/exile/Documents/My Games/Path of Exile"), "Wine");
+        assert!(s.iter().all(|p| p.ends_with("My Games/Path of Exile")));
+        // sem usuário: só os do Steam (que usam "steamuser")
+        assert!(linux_dir_candidates(Path::new("/h"), "").iter().all(|p| p.to_string_lossy().contains("steamuser")));
     }
 
     #[test]

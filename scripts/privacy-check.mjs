@@ -14,7 +14,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cargo = readFileSync(join(root, 'src-tauri', 'Cargo.toml'), 'utf8');
 const bin = /^\s*name\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
 
-const terms = new Set(['C:\\Users', 'C:/Users', 'C:\\\\Users', homedir(), userInfo().username]);
+const terms = new Set(['C:\\Users', 'C:/Users', 'C:\\\\Users']);
+// Pasta e nome do usuário da máquina: só fora do CI. No GitHub Actions eles são genéricos ("runner"),
+// não são dado pessoal e podem aparecer por acaso dentro do binário.
+if (!process.env.CI) {
+  terms.add(homedir());
+  terms.add(userInfo().username);
+}
 const extra = join(root, 'scripts', '.privacy-patterns.txt');
 if (existsSync(extra)) {
   for (const l of readFileSync(extra, 'utf8').split(/\r?\n/)) if (l.trim()) terms.add(l.trim());
@@ -23,7 +29,8 @@ const needles = [...terms].filter((t) => t.length >= 3).map((t) => t.toLowerCase
 
 // Sem argumentos: EXE do build + dist/. Com argumentos: só os arquivos indicados (ex.: os EXEs assinados).
 const given = process.argv.slice(2);
-const files = given.length ? given : [join(root, 'src-tauri', 'target', 'release', `${bin}.exe`)];
+const exe = process.platform === 'win32' ? `${bin}.exe` : bin;
+const files = given.length ? given : [join(root, 'src-tauri', 'target', 'release', exe)];
 const walk = (d) => {
   if (!existsSync(d)) return;
   for (const n of readdirSync(d)) {

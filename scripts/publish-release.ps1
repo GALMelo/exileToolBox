@@ -86,3 +86,5 @@ foreach ($f in $files) {
   "enviado: $($f.Name)"
 }
 "release: $($rel.html_url)"
+"Linux: o workflow 'Linux' (.github/workflows/linux.yml) compila e anexa AppImage, .deb e .rpm nesta release em ~15 min."
+"Acompanhe em https://github.com/$Repo/actions"
