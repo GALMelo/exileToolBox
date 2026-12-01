@@ -67,6 +67,47 @@
     <p class="hint">{{ i18n.t('theme.guide') }}</p>
   </div>
 
+  <!-- Atalho para abrir/esconder a janela -->
+  <div class="card">
+    <div class="card-head">
+      <h2>{{ i18n.t('hotkey.title') }}</h2>
+      @if (hotkey.supported()) {
+        <label class="switch">
+          <input type="checkbox" [checked]="hotkey.enabled()" (change)="hotkey.setEnabled($any($event.target).checked)" [attr.aria-label]="i18n.t('hotkey.title')" />
+          <span class="track"><span class="knob"></span></span>
+          <span class="state">{{ hotkey.enabled() ? i18n.t('set.on') : i18n.t('set.off') }}</span>
+        </label>
+      }
+    </div>
+    @if (hotkey.supported()) {
+      <p class="hint">{{ i18n.t('hotkey.help') }}</p>
+      <div class="hotkey-row">
+        @if (recording()) {
+          <span class="keys recording" role="status">{{ i18n.t('hotkey.press') }}</span>
+          <button class="btn ghost" (click)="stopRecording()">{{ i18n.t('flt.cancel') }}</button>
+        } @else {
+          <span class="keys" [class.off]="!hotkey.enabled()">
+            @for (k of keyLabels(hotkey.accel()); track $index) {
+              <kbd>{{ k }}</kbd>
+            }
+          </span>
+          <button class="btn" (click)="startRecording()">{{ i18n.t('hotkey.change') }}</button>
+          @if (hotkey.accel() !== defaultHotkey) {
+            <button class="btn ghost" (click)="resetHotkey()">{{ i18n.t('set.reset') }}</button>
+          }
+        }
+      </div>
+      @if (recordHint()) {
+        <p class="hint">{{ i18n.t('hotkey.rule') }}</p>
+      }
+      @if (hotkey.error()) {
+        <p class="err">{{ i18n.t($any(hotkey.error())) }}</p>
+      }
+    } @else {
+      <p class="hint">{{ i18n.t('hotkey.unsupported') }}</p>
+    }
+  </div>
+
   <div class="card">
     <div class="card-head">
       <h2>{{ i18n.t('set.tabs') }}</h2>

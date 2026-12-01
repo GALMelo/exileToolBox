@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { invoke } from '@tauri-apps/api/core';
+import { HotkeyService } from './core/hotkey.service';
 import { TabId, TabsService } from './core/tabs.service';
 import { ThemeService } from './core/theme.service';
 import { Economy } from './economy/economy';
@@ -22,6 +23,8 @@ export class App {
   protected readonly tabs = inject(TabsService);
   /** Criado já na abertura para aplicar a aparência escolhida. */
   private readonly theme = inject(ThemeService);
+  /** Atalho para abrir/esconder a janela (enviado ao Rust na abertura). */
+  private readonly hotkey = inject(HotkeyService);
 
   /** Abas ligadas, na ordem escolhida em Configurações. */
   protected readonly navTabs = computed(() => this.tabs.tabs().filter((t) => t.enabled));
@@ -29,6 +32,7 @@ export class App {
   protected readonly page = signal<Page>((localStorage.getItem(PAGE_KEY) as Page) || 'economy');
 
   constructor() {
+    void this.hotkey.init();
     // Se a aba aberta foi desligada (ou não existe), vai para a primeira ligada.
     effect(() => {
       const p = this.page();

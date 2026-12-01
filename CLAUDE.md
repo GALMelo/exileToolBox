@@ -13,6 +13,11 @@ e aba Regex (mapas e itens, no estilo do poe.re).
 - Bandeja (lib.rs): fechar a janela (X) só esconde; o app fica na bandeja (clique esquerdo abre; menu "Abrir" e
   "Sair", que encerra de vez). Textos do menu vêm da interface (comando tray_labels, chaves tray.* no i18n).
   tauri-plugin-single-instance: abrir o EXE de novo mostra a janela existente.
+- Atalho para abrir (src-tauri/src/hotkey.rs, só Windows; padrão Ctrl+Espaço, "Control+Space"): uma thread olha a
+  janela em primeiro plano a cada 150 ms e só registra o atalho (tauri-plugin-global-shortcut) com o PoE1
+  (classe "POEWindowClass" + título exato "Path of Exile", PoE2 fica de fora) ou o próprio app em foco.
+  Interface: core/hotkey.service.ts (localStorage "ec.hotkey"/"ec.hotkeyOn", formato KeyboardEvent.code) e cartão em
+  Configurações (gravar combinação; sem modificador só F1–F24). Linux: comando responde "unsupported".
 - Ícone: src-tauri/icons/app-icon.png (1024px, fonte); os demais saem de `npx tauri icon` (só usamos 32x32,
   128x128, 128x128@2x, icon.ico e icon.png; não guardar as pastas android/ios geradas).
 - Rust: src-tauri/src/ninja.rs (cliente do poe.ninja com cache e lista fechada de categorias),

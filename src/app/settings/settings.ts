@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { DEFAULT_HOTKEY, HotkeyService } from '../core/hotkey.service';
 import { TabId, TabsService } from '../core/tabs.service';
 import { Mode, ThemeDef, ThemeService } from '../core/theme.service';
 import { I18n, Lang } from '../i18n/i18n.service';
@@ -9,10 +10,11 @@ import { I18n, Lang } from '../i18n/i18n.service';
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
-export class Settings {
+export class Settings implements OnDestroy {
   protected readonly i18n = inject(I18n);
   protected readonly tabs = inject(TabsService);
   protected readonly theme = inject(ThemeService);
+  protected readonly hotkey = inject(HotkeyService);
   protected readonly langs: Lang[] = ['pt-BR', 'en'];
   protected readonly modes: Mode[] = ['dark', 'light', 'system'];
   /** Linha de mod do jogo na miniatura (texto do jogo, fica em inglês). */
@@ -24,6 +26,64 @@ export class Settings {
   protected readonly themeError = signal('');
   /** Aparência esperando confirmação de exclusão. */
   protected readonly confirmTheme = signal<string | null>(null);
+
+  // ---------------------------------------------------------------- atalho
+
+  protected readonly defaultHotkey = DEFAULT_HOTKEY;
+  protected readonly recording = signal(false);
+  /** Mostra a regra quando o jogador aperta uma combinação que não vale. */
+  protected readonly recordHint = signal(false);
+  private readonly onKey = (e: KeyboardEvent) => this.recordKey(e);
+
+  /** "Control+Shift+KeyA" → ["Ctrl", "Shift", "A"] (Espaço no idioma da interface). */
+  protected keyLabels(accel: string): string[] {
+    return accel.split('+').map((p) => {
+      if (p === 'Control') return 'Ctrl';
+      if (p === 'Space') return this.i18n.t('hotkey.space');
+      if (p.startsWith('Key')) return p.slice(3);
+      if (p.startsWith('Digit')) return p.slice(5);
+      if (p.startsWith('Arrow')) return { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[p] ?? p;
+      if (p.startsWith('Numpad')) return 'Num ' + p.slice(6);
+      return p;
+    });
+  }
+
+  protected async startRecording(): Promise<void> {
+    this.recordHint.set(false);
+    await this.hotkey.pause();
+    this.recording.set(true);
+    window.addEventListener('keydown', this.onKey, true);
+  }
+
+  protected async stopRecording(): Promise<void> {
+    window.removeEventListener('keydown', this.onKey, true);
+    this.recording.set(false);
+    await this.hotkey.resume();
+  }
+
+  private async recordKey(e: KeyboardEvent): Promise<void> {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.code === 'Escape') return this.stopRecording();
+    const accel = HotkeyService.fromEvent(e);
+    if (accel === null) return; // só modificador até agora
+    if (accel === '') {
+      this.recordHint.set(true);
+      return;
+    }
+    window.removeEventListener('keydown', this.onKey, true);
+    this.recording.set(false);
+    this.recordHint.set(false);
+    await this.hotkey.change(accel);
+  }
+
+  protected resetHotkey(): Promise<boolean> {
+    return this.hotkey.change(DEFAULT_HOTKEY);
+  }
+
+  ngOnDestroy(): void {
+    if (this.recording()) void this.stopRecording();
+  }
 
   protected label(id: TabId): string {
     return this.i18n.t(id === 'economy' ? 'nav.economy' : id === 'regex' ? 'nav.regex' : 'nav.filters');

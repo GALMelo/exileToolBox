@@ -370,3 +370,41 @@ h2 {
   color: var(--danger);
   font-size: var(--fs-sm);
 }
+
+/* Atalho para abrir a janela */
+.hotkey-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+
+  &.off {
+    opacity: 0.5;
+  }
+
+  &.recording {
+    padding: 0.3rem 0.8rem;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-sm);
+    color: var(--accent-2);
+    font-size: var(--fs-sm);
+  }
+
+  kbd {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-bottom-width: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    color: var(--title);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+  }
+}

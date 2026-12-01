@@ -1,4 +1,5 @@
 mod filter;
+mod hotkey;
 mod ninja;
 mod trade;
 
@@ -90,13 +91,19 @@ fn trade_open(app: AppHandle, league: String, query: serde_json::Value) -> Resul
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         // Abrir o app de novo (com ele escondido na bandeja) só mostra a janela que já existe.
         // Precisa ser o primeiro plugin.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
         .plugin(tauri_plugin_opener::init())
-        .manage(Ninja::new())
+        .manage(Ninja::new());
+    // Atalho para abrir/esconder a janela (só no Windows; só com o PoE1 ou o app em foco).
+    #[cfg(windows)]
+    let builder = builder.plugin(hotkey::plugin());
+    builder
         .setup(|app| {
+            #[cfg(windows)]
+            hotkey::start(app.handle());
             // Ícone na bandeja: clique esquerdo abre a janela; menu com Abrir e Sair (Sair encerra de vez).
             let open = MenuItem::with_id(app, "open", "Abrir Exile Toolbox", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
@@ -139,7 +146,8 @@ pub fn run() {
             filter_load,
             filter_save,
             trade_open,
-            tray_labels
+            tray_labels,
+            hotkey::hotkey_set
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Exile Toolbox");
