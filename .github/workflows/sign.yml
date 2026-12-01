@@ -1,0 +1,133 @@
+# Build ASSINADO (SignPath Foundation) do portátil e do instalador. Só roda manualmente (Run workflow).
+# Signed build (SignPath Foundation) of the portable EXE and the installer. Manual only.
+#
+# Ordem / Order:
+#   1. compila (npm run dist:teste: tauri build + portátil + checagem de privacidade)
+#   2. pede ao SignPath a assinatura do EXE do app            (aprovação manual no SignPath)
+#   3. monta o instalador de novo com o EXE assinado (tauri bundle não altera o EXE já assinado)
+#   4. pede ao SignPath a assinatura do instalador             (aprovação manual no SignPath)
+#   5. confere as assinaturas e guarda os dois arquivos como artefato "exile-toolbox-signed"
+# Depois: baixar o artefato e publicar com
+#   .\scripts\publish-release.ps1 -Tag vX.Y.Z -NotesFile docs\releases\vX.Y.Z.md -SignedDir <pasta do artefato>
+#
+# Configuração no GitHub (Settings → Secrets and variables → Actions):
+#   secret   SIGNPATH_API_TOKEN          token de um usuário "submitter" do projeto no SignPath
+#   variable SIGNPATH_ORGANIZATION_ID    id da organização no SignPath
+#   variable SIGNPATH_PROJECT_SLUG       slug do projeto no SignPath
+#   variable SIGNPATH_SIGNING_POLICY     slug da política de assinatura (ex.: release-signing)
+# Tudo roda em runners do GitHub (exigência do SignPath para projetos open source). Ver docs/ASSINATURA.md.
+
+name: Signed build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-and-sign:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+      - run: npm run check:i18n
+      - run: npm run test:regex
+      - run: cargo test --lib
+        working-directory: src-tauri
+
+      - name: Compilar / Build
+        run: npm run dist:teste
+
+      - name: Versão / Version
+        id: ver
+        run: |
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          "version=$v" >> $env:GITHUB_OUTPUT
+          $nsis = 'src-tauri/target/release/bundle/nsis'
+          "setup=$nsis/Exile Toolbox_${v}_x64-setup.exe" >> $env:GITHUB_OUTPUT
+
+      # ---------------------------------------------------------------- 1º pedido: EXE do app
+      - name: Enviar EXE sem assinatura / Upload unsigned EXE
+        id: up-exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: src-tauri/target/release/exile-toolbox.exe
+          if-no-files-found: error
+
+      - name: Assinar EXE / Sign EXE (SignPath)
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_SIGNING_POLICY }}'
+          github-artifact-id: '${{ steps.up-exe.outputs.artifact-id }}'
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-exe
+          parameters: |
+            version: ${{ toJSON(steps.ver.outputs.version) }}
+
+      - name: Instalador com o EXE assinado / Rebuild installer with signed EXE
+        run: |
+          Copy-Item signed-exe/exile-toolbox.exe src-tauri/target/release/exile-toolbox.exe -Force
+          npx tauri bundle --bundles nsis
+          node scripts/make-portable.mjs
+
+      # ---------------------------------------------------------------- 2º pedido: instalador
+      - name: Enviar instalador sem assinatura / Upload unsigned installer
+        id: up-setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: ${{ steps.ver.outputs.setup }}
+          if-no-files-found: error
+
+      - name: Assinar instalador / Sign installer (SignPath)
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_SIGNING_POLICY }}'
+          github-artifact-id: '${{ steps.up-setup.outputs.artifact-id }}'
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-setup
+          parameters: |
+            version: ${{ toJSON(steps.ver.outputs.version) }}
+
+      # ---------------------------------------------------------------- conferir e guardar
+      - name: Conferir assinaturas / Verify signatures
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          New-Item -ItemType Directory -Force signed | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/Exile Toolbox-$v-portatil.exe" "signed/Exile-Toolbox-$v-portatil.exe"
+          Copy-Item (Get-ChildItem signed-setup -Filter *.exe | Select-Object -First 1).FullName "signed/Exile-Toolbox-$v-instalador.exe"
+          foreach ($f in Get-ChildItem signed -Filter *.exe) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            "$($f.Name): $($sig.Status) | $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "Assinatura inválida em $($f.Name)" }
+          }
+          node scripts/privacy-check.mjs (Get-ChildItem signed -Filter *.exe).FullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exile-toolbox-signed
+          path: signed/*.exe
+          if-no-files-found: error

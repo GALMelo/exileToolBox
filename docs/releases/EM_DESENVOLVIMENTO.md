@@ -4,4 +4,7 @@ Notas do que já está no código mas ainda não saiu numa versão. Quando o aut
 notas viram o `vX.Y.Z.md` e este arquivo é esvaziado.
 Notes for what is already in the code but not released yet. On the next release they become `vX.Y.Z.md`.
 
-_(nada pendente: a 0.1.0 ainda não foi publicada; ver [v0.1.0.md](v0.1.0.md))_
+- **Assinatura digital / Code signing:** os EXEs passam a ser assinados pelo SignPath Foundation (grátis para
+  open source), depois que o pedido for aprovado. O app instalado também fica assinado.
+  EXEs are signed by SignPath Foundation (free for open source) once the application is approved; the installed
+  app is signed too.

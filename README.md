@@ -55,5 +55,31 @@ Três aparências embutidas (Exilado, Minimal, Atlas), com modo escuro e claro. 
 - Filtros: feitos para os filtros do [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter) gerados no [FilterBlade](https://www.filterblade.xyz).
 - Path of Exile é marca da Grinding Gear Games. Este projeto não é afiliado à GGG.
 
+## Privacidade / Privacy
+O app não tem telemetria e não envia dados pessoais. Ele só se conecta a:
+- **poe.ninja**, para buscar os preços da liga escolhida na aba Economia;
+- **web.poecdn.com**, para mostrar os ícones dos itens;
+- **pathofexile.com/trade**, aberto no seu navegador só quando você clica em "Abrir no trade".
+
+Favoritos, aparências e configurações ficam no seu computador. Os filtros `.filter` só são lidos e gravados na
+pasta que você escolher.
+
+The app has no telemetry and sends no personal data. It only connects to poe.ninja (prices), web.poecdn.com
+(item icons) and pathofexile.com/trade (opened in your browser only when you click "Open in trade").
+Favorites, appearances and settings stay on your computer.
+
+## Code signing policy
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+> Situação: pedido em análise; as versões publicadas até agora ainda não são assinadas.
+> Status: application under review; releases published so far are not signed yet.
+
+- Committers and reviewers: [GALMelo](https://github.com/GALMelo)
+- Approvers: [GALMelo](https://github.com/GALMelo)
+
+Os EXEs assinados são compilados no GitHub Actions a partir deste repositório ([sign.yml](.github/workflows/sign.yml));
+cada assinatura é aprovada manualmente. Detalhes em [docs/ASSINATURA.md](docs/ASSINATURA.md).
+Signed binaries are built by GitHub Actions from this repository and each signing request is approved manually.
+
 ## Licença / License
 MIT.

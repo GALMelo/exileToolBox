@@ -74,4 +74,10 @@ Regras herdadas do Guia do Exilado:
   O script confere tag = versão, privacidade, põe o SHA-256 nas notas e envia
   "Exile-Toolbox-<versão>-portatil.exe" e "-instalador.exe". Repositório: GALMelo/exileToolBox (branch master).
   .github/workflows/build.yml só gera os EXEs para conferência (manual), não publica.
+- Assinatura (SignPath Foundation, grátis p/ open source; ver docs/ASSINATURA.md): workflow .github/workflows/sign.yml
+  assina o EXE, remonta o instalador com `tauri bundle` (não mexe no EXE assinado) e assina o instalador; dois
+  pedidos aprovados à mão no SignPath. Config de artefato em .signpath/artifact-configurations/default.xml
+  (confere product-name "Exile Toolbox" e product-version = versão). Publicar com publish-release.ps1 -SignedDir.
+  O README precisa manter as seções "Privacidade" e "Code signing policy" (exigência do SignPath); ao mudar o que
+  o app acessa na rede, atualizar a seção Privacidade.
 - Responder em português do Brasil. Dizer claramente o que não foi testado dentro do jogo.

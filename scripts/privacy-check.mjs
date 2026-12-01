@@ -4,6 +4,7 @@
 // Termos procurados: pasta do usuário, nome de usuário do Windows, "C:\Users" e as linhas de
 // scripts/.privacy-patterns.txt (um termo por linha; o git ignora esse arquivo, ele nunca vai para o repositório).
 // Sai com código 1 se achar algo. Não imprime o termo encontrado, só onde.
+// Uso: node scripts/privacy-check.mjs [arquivo ...]
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { dirname, join, relative } from 'node:path';
@@ -20,7 +21,9 @@ if (existsSync(extra)) {
 }
 const needles = [...terms].filter((t) => t.length >= 3).map((t) => t.toLowerCase());
 
-const files = [join(root, 'src-tauri', 'target', 'release', `${bin}.exe`)];
+// Sem argumentos: EXE do build + dist/. Com argumentos: só os arquivos indicados (ex.: os EXEs assinados).
+const given = process.argv.slice(2);
+const files = given.length ? given : [join(root, 'src-tauri', 'target', 'release', `${bin}.exe`)];
 const walk = (d) => {
   if (!existsSync(d)) return;
   for (const n of readdirSync(d)) {
@@ -29,7 +32,7 @@ const walk = (d) => {
     else files.push(p);
   }
 };
-walk(join(root, 'dist'));
+if (!given.length) walk(join(root, 'dist'));
 
 let bad = 0;
 for (const f of files) {

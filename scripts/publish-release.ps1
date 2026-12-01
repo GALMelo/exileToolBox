@@ -3,6 +3,7 @@
 #
 # Uso / Usage: .\scripts\publish-release.ps1 -Tag v0.1.0 -NotesFile docs\releases\v0.1.0.md
 #               .\scripts\publish-release.ps1 -Tag v0.1.0 -NotesFile docs\releases\v0.1.0.md -DryRun  (ensaio)
+#               ... -SignedDir <pasta>  (usa os EXEs assinados do workflow sign.yml e confere as assinaturas)
 # Antes: o commit da versão precisa estar no GitHub (git push), e o build precisa ser da mesma versão.
 # Usa a credencial do GitHub já guardada pelo Git Credential Manager (não imprime o token).
 param(
@@ -11,7 +12,9 @@ param(
   [string]$Repo = 'GALMelo/exileToolBox',
   [switch]$Draft,
   # Ensaio: faz as checagens e mostra as notas, sem falar com o GitHub.
-  [switch]$DryRun
+  [switch]$DryRun,
+  # Pasta do artefato "exile-toolbox-signed" (workflow sign.yml). Sem ela, usa o build local (sem assinatura).
+  [string]$SignedDir
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
@@ -19,15 +22,29 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $version = (Get-Content 'src-tauri\tauri.conf.json' -Raw | ConvertFrom-Json).version
 if ($Tag -ne "v$version") { throw "A tag ($Tag) não bate com a versão do app (v$version)." }
 
-$nsis = 'src-tauri\target\release\bundle\nsis'
-$files = @(
-  @{ Path = "$nsis\Exile Toolbox-$version-portatil.exe"; Name = "Exile-Toolbox-$version-portatil.exe" },
-  @{ Path = "$nsis\Exile Toolbox_${version}_x64-setup.exe"; Name = "Exile-Toolbox-$version-instalador.exe" }
-)
-foreach ($f in $files) { if (-not (Test-Path -LiteralPath $f.Path)) { throw "Falta $($f.Path). Rode npm run dist:teste." } }
-
-# Checagem de privacidade no EXE e na interface compilada (também roda no fim do dist:teste).
-node scripts/privacy-check.mjs
+if ($SignedDir) {
+  # Arquivos assinados pelo SignPath (já com os nomes finais).
+  $files = @(
+    @{ Path = (Join-Path $SignedDir "Exile-Toolbox-$version-portatil.exe"); Name = "Exile-Toolbox-$version-portatil.exe" },
+    @{ Path = (Join-Path $SignedDir "Exile-Toolbox-$version-instalador.exe"); Name = "Exile-Toolbox-$version-instalador.exe" }
+  )
+  foreach ($f in $files) { if (-not (Test-Path -LiteralPath $f.Path)) { throw "Falta $($f.Path) (artefato exile-toolbox-signed)." } }
+  foreach ($f in $files) {
+    $sig = Get-AuthenticodeSignature -LiteralPath $f.Path
+    "assinatura: $($f.Name): $($sig.Status) | $($sig.SignerCertificate.Subject)"
+    if ($sig.Status -ne 'Valid') { throw "Assinatura inválida em $($f.Name). Nada foi publicado." }
+  }
+  node scripts/privacy-check.mjs @($files | ForEach-Object { $_.Path })
+} else {
+  $nsis = 'src-tauri\target\release\bundle\nsis'
+  $files = @(
+    @{ Path = "$nsis\Exile Toolbox-$version-portatil.exe"; Name = "Exile-Toolbox-$version-portatil.exe" },
+    @{ Path = "$nsis\Exile Toolbox_${version}_x64-setup.exe"; Name = "Exile-Toolbox-$version-instalador.exe" }
+  )
+  foreach ($f in $files) { if (-not (Test-Path -LiteralPath $f.Path)) { throw "Falta $($f.Path). Rode npm run dist:teste." } }
+  # Checagem de privacidade no EXE e na interface compilada (também roda no fim do dist:teste).
+  node scripts/privacy-check.mjs
+}
 if ($LASTEXITCODE -ne 0) { throw 'Dado pessoal encontrado no pacote. Nada foi publicado.' }
 
 # SHA-256 dos arquivos no fim das notas, para quem quiser conferir o download.
