@@ -88,6 +88,10 @@ Regras do projeto (várias vieram como referência do Guia do Exilado):
   O script confere tag = versão, privacidade, põe o SHA-256 nas notas e envia
   "Exile-Toolbox-<versão>-portatil.exe" e "-instalador.exe". Repositório: GALMelo/exileToolBox (branch master).
   .github/workflows/build.yml só gera os EXEs para conferência (manual), não publica.
+- Linux: build só no GitHub Actions (.github/workflows/linux.yml, Ubuntu 22.04): AppImage, .deb e .rpm
+  (src-tauri/tauri.linux.conf.json). Manual = artefato para conferência; ao publicar a release, o workflow compila a
+  tag e anexa os arquivos Linux + SHA-256 na mesma release. Pasta dos filtros no Linux: filter::linux_dir_candidates
+  (Steam/Proton id 238960, Flatpak, Snap, Wine, Lutris). Não dá para testar Linux nesta máquina (sem WSL).
 - Assinatura (SignPath Foundation, grátis p/ open source; ver docs/ASSINATURA.md): workflow .github/workflows/sign.yml
   assina o EXE, remonta o instalador com `tauri bundle` (não mexe no EXE assinado) e assina o instalador; dois
   pedidos aprovados à mão no SignPath. Config de artefato em .signpath/artifact-configurations/default.xml
