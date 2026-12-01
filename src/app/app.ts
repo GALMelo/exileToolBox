@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { invoke } from '@tauri-apps/api/core';
 import { TabId, TabsService } from './core/tabs.service';
 import { ThemeService } from './core/theme.service';
 import { Economy } from './economy/economy';
@@ -33,6 +34,13 @@ export class App {
       const p = this.page();
       const on = this.tabs.enabled();
       if (p !== 'settings' && !on.includes(p)) this.page.set(on[0] ?? 'settings');
+    });
+    // Menu da bandeja no idioma da interface (ao abrir e quando o idioma muda).
+    effect(() => {
+      const open = this.i18n.t('tray.open');
+      const quit = this.i18n.t('tray.quit');
+      const tooltip = this.i18n.t('tray.tooltip');
+      invoke('tray_labels', { open, quit, tooltip }).catch(() => {});
     });
   }
 

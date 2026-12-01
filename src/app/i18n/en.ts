@@ -3,6 +3,9 @@ import type { I18nKey } from './pt-BR';
 /** UI text in English. Must have exactly the same keys as pt-BR.ts. */
 export const EN: Record<I18nKey, string> = {
   'app.name': 'Exile Toolbox',
+  'tray.open': 'Open Exile Toolbox',
+  'tray.quit': 'Quit',
+  'tray.tooltip': 'Exile Toolbox (click to open)',
   'app.lang': 'Português',
   'app.langTitle': 'Switch the interface to Portuguese',
 

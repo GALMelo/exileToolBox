@@ -10,6 +10,11 @@ Stack: Tauri 2 (Rust, em src-tauri/) + Angular standalone/zoneless (src/).
 
 Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink)
 e aba Regex (mapas e itens, no estilo do poe.re).
+- Bandeja (lib.rs): fechar a janela (X) só esconde; o app fica na bandeja (clique esquerdo abre; menu "Abrir" e
+  "Sair", que encerra de vez). Textos do menu vêm da interface (comando tray_labels, chaves tray.* no i18n).
+  tauri-plugin-single-instance: abrir o EXE de novo mostra a janela existente.
+- Ícone: src-tauri/icons/app-icon.png (1024px, fonte); os demais saem de `npx tauri icon` (só usamos 32x32,
+  128x128, 128x128@2x, icon.ico e icon.png; não guardar as pastas android/ios geradas).
 - Rust: src-tauri/src/ninja.rs (cliente do poe.ninja com cache e lista fechada de categorias),
   comandos `ninja_leagues` e `ninja_overview` em src-tauri/src/lib.rs.
 - Endpoints do PoE1: https://poe.ninja/poe1/api/data/index-state e

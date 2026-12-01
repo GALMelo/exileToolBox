@@ -1,6 +1,9 @@
 /** Textos da interface em português. Toda chave aqui precisa existir em en.ts (o TypeScript cobra). */
 export const PT = {
   'app.name': 'Exile Toolbox',
+  'tray.open': 'Abrir Exile Toolbox',
+  'tray.quit': 'Sair',
+  'tray.tooltip': 'Exile Toolbox (clique para abrir)',
   'app.lang': 'English',
   'app.langTitle': 'Mudar a interface para inglês',
 
