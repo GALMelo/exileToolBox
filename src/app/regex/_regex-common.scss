@@ -1,0 +1,124 @@
+// Estilos comuns das telas de regex (resultado, botões, campos).
+
+/* ---- resultado */
+
+.result {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.out {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+
+  code {
+    flex: 1;
+    min-height: 2.4rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--accent-2);
+    font-family: Consolas, 'Cascadia Mono', monospace;
+    font-size: var(--fs-sm);
+    word-break: break-all;
+    user-select: all;
+
+    &.empty {
+      color: var(--muted);
+      font-family: var(--font-body);
+      user-select: none;
+    }
+  }
+}
+
+.len {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  padding-top: 0.6rem;
+
+  &.over {
+    color: var(--danger);
+  }
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.trade {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.toast {
+  color: var(--ok);
+  font-size: var(--fs-sm);
+}
+
+.warn,
+.hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+.warn {
+  color: var(--danger);
+}
+.hint {
+  color: var(--muted);
+}
+
+.btn {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 0.42rem 1rem;
+  color: var(--title);
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: var(--accent);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  &.ghost {
+    background: transparent;
+    border-color: var(--line-2);
+    color: var(--text-2);
+
+    &:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: transparent;
+    }
+  }
+}
+
+select,
+input:not([type='checkbox']) {
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.55rem;
+  outline: none;
+
+  &:focus {
+    border-color: var(--accent);
+  }
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+

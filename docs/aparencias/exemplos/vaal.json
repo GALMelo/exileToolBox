@@ -1,0 +1,47 @@
+{
+  "name": "Vaal",
+  "author": "Exile Toolbox",
+  "description": "Pedra antiga, sangue e ouro: inspirado nos templos Vaal.",
+  "fonts": {
+    "title": "'Cinzel', Georgia, serif",
+    "body": "'EB Garamond', Georgia, serif"
+  },
+  "radius": "4px",
+  "radiusSmall": "3px",
+  "dark": {
+    "bg": "#0d0a0a",
+    "bg-2": "#140e0e",
+    "panel": "#1a1212",
+    "panel-2": "#231716",
+    "line": "#33201d",
+    "line-2": "#4a2b26",
+    "accent": "#c0392b",
+    "accent-2": "#e8b34b",
+    "accent-dim": "#6e1f18",
+    "text": "#f0e2d0",
+    "text-2": "#d8c4ab",
+    "muted": "#a8907a",
+    "title": "#fbeedd",
+    "ok": "#8fd17a",
+    "danger": "#ff5a4a",
+    "mod": "#9cc0f0"
+  },
+  "light": {
+    "bg": "#f6ede4",
+    "bg-2": "#f1e4d6",
+    "panel": "#fcf6ef",
+    "panel-2": "#efdcc8",
+    "line": "#e0c7ae",
+    "line-2": "#cfa883",
+    "accent": "#a4271b",
+    "accent-2": "#8a5a00",
+    "accent-dim": "#f0c9bd",
+    "text": "#2a1612",
+    "text-2": "#47271f",
+    "muted": "#7d5d4e",
+    "title": "#1c0d09",
+    "ok": "#2f7d32",
+    "danger": "#b3261e",
+    "mod": "#2a56a0"
+  }
+}

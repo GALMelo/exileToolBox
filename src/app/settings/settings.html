@@ -1,0 +1,114 @@
+<section class="page">
+  <header>
+    <h1>{{ i18n.t('set.title') }}</h1>
+    <p class="sub">{{ i18n.t('set.subtitle') }}</p>
+  </header>
+
+  <!-- Aparência -->
+  <div class="card">
+    <div class="card-head">
+      <h2>{{ i18n.t('theme.title') }}</h2>
+      <div class="seg">
+        @for (m of modes; track m) {
+          <button [class.on]="theme.mode() === m" (click)="theme.mode.set(m)">{{ i18n.t($any('theme.mode.' + m)) }}</button>
+        }
+      </div>
+    </div>
+    <p class="hint">{{ i18n.t('theme.help') }}</p>
+
+    <div class="themes">
+      @for (t of theme.themes(); track t.id) {
+        <div class="theme" [class.on]="theme.themeId() === t.id" [style]="preview(t)">
+          <button class="pick" (click)="theme.themeId.set(t.id)" [attr.aria-pressed]="theme.themeId() === t.id">
+            <span class="pv-title">{{ themeName(t) }}</span>
+            <span class="pv-desc">{{ themeDesc(t) }}</span>
+            <span class="pv-row">
+              <span class="pv-btn">{{ i18n.t('theme.sample') }}</span>
+              <span class="pv-mod">{{ sampleMod }}</span>
+            </span>
+            @if (!t.light) {
+              <span class="pv-note">{{ i18n.t('theme.darkOnly') }}</span>
+            }
+          </button>
+          <div class="theme-actions">
+            <button class="mini" (click)="copyJson(t)">{{ i18n.t('theme.copyJson') }}</button>
+            @if (!t.builtIn) {
+              @if (confirmTheme() === t.id) {
+                <button class="mini danger" (click)="remove(t)">{{ i18n.t('fav.yesDelete') }}</button>
+                <button class="mini" (click)="confirmTheme.set(null)">{{ i18n.t('flt.cancel') }}</button>
+              } @else {
+                <button class="mini" (click)="confirmTheme.set(t.id)">{{ i18n.t('fav.delete') }}</button>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="import">
+      <label class="btn ghost file">
+        {{ i18n.t('theme.importFile') }}
+        <input type="file" accept=".json,application/json" (change)="onFile($event)" />
+      </label>
+      <button class="btn ghost" (click)="pasteOpen.set(!pasteOpen())">{{ i18n.t('theme.paste') }}</button>
+      @if (themeMsg()) {
+        <span class="ok-msg">{{ themeMsg() }}</span>
+      }
+    </div>
+    @if (pasteOpen()) {
+      <div class="paste">
+        <textarea rows="6" [value]="pasteText()" (input)="pasteText.set($any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('theme.pastePh')"></textarea>
+        <button class="btn" (click)="importPasted()" [disabled]="!pasteText().trim()">{{ i18n.t('theme.import') }}</button>
+      </div>
+    }
+    @if (themeError()) {
+      <p class="err">{{ themeError() }}</p>
+    }
+    <p class="hint">{{ i18n.t('theme.guide') }}</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>{{ i18n.t('set.tabs') }}</h2>
+      <button class="btn ghost" (click)="tabs.reset()">{{ i18n.t('set.reset') }}</button>
+    </div>
+    <p class="hint">{{ i18n.t('set.tabsHelp') }}</p>
+
+    <ol class="tab-list">
+      @for (t of tabs.tabs(); track t.id; let i = $index, first = $first, last = $last) {
+        <li class="tab-row" [class.off]="!t.enabled">
+          <span class="pos">{{ i + 1 }}</span>
+          <div class="info">
+            <span class="name">{{ label(t.id) }}</span>
+            <span class="desc">{{ desc(t.id) }}</span>
+          </div>
+          <div class="order">
+            <button (click)="tabs.move(t.id, -1)" [disabled]="first" [title]="i18n.t('set.up')" [attr.aria-label]="i18n.t('set.up') + ': ' + label(t.id)">▲</button>
+            <button (click)="tabs.move(t.id, 1)" [disabled]="last" [title]="i18n.t('set.down')" [attr.aria-label]="i18n.t('set.down') + ': ' + label(t.id)">▼</button>
+          </div>
+          <label class="switch" [title]="locked(t.id) ? i18n.t('set.lastOne') : ''">
+            <input
+              type="checkbox"
+              [checked]="t.enabled"
+              [disabled]="locked(t.id)"
+              (change)="tabs.setEnabled(t.id, $any($event.target).checked)"
+              [attr.aria-label]="label(t.id)"
+            />
+            <span class="track"><span class="knob"></span></span>
+            <span class="state">{{ t.enabled ? i18n.t('set.on') : i18n.t('set.off') }}</span>
+          </label>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>{{ i18n.t('set.language') }}</h2>
+    <p class="hint">{{ i18n.t('set.languageHelp') }}</p>
+    <div class="seg">
+      @for (l of langs; track l) {
+        <button [class.on]="i18n.lang() === l" (click)="i18n.set(l)">{{ l === 'pt-BR' ? 'Português' : 'English' }}</button>
+      }
+    </div>
+  </div>
+</section>

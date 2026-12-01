@@ -1,0 +1,88 @@
+<div class="bar">
+  <input class="search" type="search" [placeholder]="i18n.t('fav.search')" [value]="query()" (input)="query.set($any($event.target).value)" />
+  <div class="chips">
+    @for (k of filters; track k) {
+      <button [class.on]="filter() === k" (click)="filter.set(k)">{{ filterLabel(k) }} ({{ count(k) }})</button>
+    }
+  </div>
+  <button class="btn" (click)="startAdd()">+ {{ i18n.t('fav.addManual') }}</button>
+  @if (toast()) {
+    <span class="toast">{{ toast() }}</span>
+  }
+</div>
+
+<!-- Novo regex digitado à mão -->
+@if (adding()) {
+  <div class="card editing">
+    <label class="field">
+      <span>{{ i18n.t('fav.name') }}</span>
+      <input [value]="editName()" (input)="editName.set($any($event.target).value)" maxlength="60" spellcheck="false" />
+    </label>
+    <label class="field">
+      <span>{{ i18n.t('fav.text') }} <small [class.over]="editText().length > limit">{{ editText().length }} / {{ limit }}</small></span>
+      <textarea rows="2" [value]="editText()" (input)="editText.set($any($event.target).value)" spellcheck="false"></textarea>
+    </label>
+    <div class="actions">
+      <button class="btn" (click)="saveEdit()" [disabled]="!editName().trim() || !editText().trim()">{{ i18n.t('fav.save') }}</button>
+      <button class="btn ghost" (click)="cancelEdit()">{{ i18n.t('flt.cancel') }}</button>
+    </div>
+  </div>
+}
+
+<div class="list">
+  @for (f of rows(); track f.id) {
+    @if (editId() === f.id) {
+      <div class="card editing">
+        <label class="field">
+          <span>{{ i18n.t('fav.name') }}</span>
+          <input [value]="editName()" (input)="editName.set($any($event.target).value)" maxlength="60" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>{{ i18n.t('fav.text') }} <small [class.over]="editText().length > limit">{{ editText().length }} / {{ limit }}</small></span>
+          <textarea rows="2" [value]="editText()" (input)="editText.set($any($event.target).value)" spellcheck="false"></textarea>
+        </label>
+        @if (f.kind !== 'custom') {
+          <p class="hint">{{ i18n.t('fav.editTextHint') }}</p>
+        }
+        <div class="actions">
+          <button class="btn" (click)="saveEdit()" [disabled]="!editName().trim() || !editText().trim()">{{ i18n.t('fav.save') }}</button>
+          <button class="btn ghost" (click)="cancelEdit()">{{ i18n.t('flt.cancel') }}</button>
+        </div>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="head">
+          <span class="name">{{ f.name }}</span>
+          <span [class]="'tag ' + f.kind">{{ kindLabel(f.kind) }}</span>
+          <span class="meta">{{ date(f.updated) }} · {{ f.text.length }} / {{ limit }}</span>
+        </div>
+        <code>{{ f.text }}</code>
+        <div class="actions">
+          <button class="btn" (click)="copy(f)">{{ i18n.t('rx.copy') }}</button>
+          @if (f.kind !== 'custom') {
+            <button class="btn ghost" (click)="open(f)">{{ i18n.t('fav.openGenerator') }}</button>
+          }
+          <button class="btn ghost" (click)="startEdit(f)">{{ i18n.t('fav.edit') }}</button>
+          @if (confirmId() === f.id) {
+            <span class="confirm">
+              {{ i18n.t('fav.confirmDelete') }}
+              <button class="btn danger" (click)="remove(f)">{{ i18n.t('fav.yesDelete') }}</button>
+              <button class="btn ghost" (click)="confirmId.set(null)">{{ i18n.t('flt.cancel') }}</button>
+            </span>
+          } @else {
+            <button class="btn ghost del" (click)="confirmId.set(f.id)">{{ i18n.t('fav.delete') }}</button>
+          }
+        </div>
+      </div>
+    }
+  } @empty {
+    <div class="empty">
+      @if (favs.list().length) {
+        <p>{{ i18n.t('rx.none') }}</p>
+      } @else {
+        <p class="big">{{ i18n.t('fav.emptyTitle') }}</p>
+        <p>{{ i18n.t('fav.emptyHelp') }}</p>
+      }
+    </div>
+  }
+</div>

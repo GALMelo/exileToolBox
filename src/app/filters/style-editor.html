@@ -1,0 +1,90 @@
+<div class="grid">
+  <!-- Tamanho -->
+  <label class="row">
+    <input type="checkbox" [checked]="style().fontSize !== null" (change)="toggleSize($any($event.target).checked)" />
+    <span class="key">{{ i18n.t('flt.size') }}</span>
+    @if (style().fontSize !== null) {
+      <input class="range" type="range" min="18" max="45" [value]="style().fontSize" (input)="setSize($any($event.target).value)" />
+      <span class="val">{{ style().fontSize }}</span>
+    }
+  </label>
+
+  <!-- Cores -->
+  @for (c of colorRows; track c.key) {
+    <label class="row">
+      <input type="checkbox" [checked]="style()[c.key] !== null" (change)="toggleColor(c.key, $any($event.target).checked)" />
+      <span class="key">{{ i18n.t(c.label) }}</span>
+      @if (style()[c.key]; as col) {
+        <input type="color" [value]="hex(col)" (input)="setColor(c.key, $any($event.target).value)" />
+        <input class="range" type="range" min="0" max="255" [value]="col[3]" (input)="setAlpha(c.key, $any($event.target).value)" [title]="i18n.t('flt.opacity')" />
+        <span class="val">{{ col[3] }}</span>
+      }
+    </label>
+  }
+
+  <!-- Som -->
+  <div class="row">
+    <input type="checkbox" [checked]="style().sound !== null" (change)="toggleSound($any($event.target).checked)" />
+    <span class="key">{{ i18n.t('flt.sound') }}</span>
+    @if (style().sound; as s) {
+      <select [value]="s.id" (change)="setSound({ id: $any($event.target).value })">
+        @for (id of soundIds(); track id) {
+          <option [value]="id" [selected]="id === s.id">{{ id }}</option>
+        }
+      </select>
+      <input class="range" type="range" min="0" max="300" step="10" [value]="s.volume ?? 300" (input)="setSound({ volume: +$any($event.target).value })" [title]="i18n.t('flt.volume')" />
+      <span class="val">{{ s.volume ?? 300 }}</span>
+      <label class="inline">
+        <input type="checkbox" [checked]="s.positional" (change)="setSound({ positional: $any($event.target).checked })" />
+        {{ i18n.t('flt.positional') }}
+      </label>
+    }
+  </div>
+
+  <!-- Feixe -->
+  <div class="row">
+    <input type="checkbox" [checked]="style().effect !== null" (change)="toggleEffect($any($event.target).checked)" />
+    <span class="key">{{ i18n.t('flt.beam') }}</span>
+    @if (style().effect; as e) {
+      <select (change)="setEffect({ color: $any($event.target).value })">
+        @for (c of effectColors; track c) {
+          <option [value]="c" [selected]="c === e.color">{{ i18n.t($any('color.' + c)) }}</option>
+        }
+        @if (e.color === 'None') {
+          <option value="None" selected>{{ i18n.t('flt.none') }}</option>
+        }
+      </select>
+      <label class="inline">
+        <input type="checkbox" [checked]="e.temp" (change)="setEffect({ temp: $any($event.target).checked })" />
+        {{ i18n.t('flt.temp') }}
+      </label>
+    }
+  </div>
+
+  <!-- Ícone no minimapa -->
+  <div class="row">
+    <input type="checkbox" [checked]="style().icon !== null" (change)="toggleIcon($any($event.target).checked)" />
+    <span class="key">{{ i18n.t('flt.icon') }}</span>
+    @if (style().icon; as ic) {
+      @if (ic.size < 0) {
+        <span class="val">{{ i18n.t('flt.iconOff') }}</span>
+      } @else {
+        <select (change)="setIcon({ size: +$any($event.target).value })">
+          <option value="0" [selected]="ic.size === 0">{{ i18n.t('flt.iconBig') }}</option>
+          <option value="1" [selected]="ic.size === 1">{{ i18n.t('flt.iconMedium') }}</option>
+          <option value="2" [selected]="ic.size === 2">{{ i18n.t('flt.iconSmall') }}</option>
+        </select>
+        <select (change)="setIcon({ color: $any($event.target).value })">
+          @for (c of effectColors; track c) {
+            <option [value]="c" [selected]="c === ic.color">{{ i18n.t($any('color.' + c)) }}</option>
+          }
+        </select>
+        <select (change)="setIcon({ shape: $any($event.target).value })">
+          @for (s of shapes; track s) {
+            <option [value]="s" [selected]="s === ic.shape">{{ i18n.t($any('shape.' + s)) }}</option>
+          }
+        </select>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<header class="top">
+  <span class="brand">{{ i18n.t('app.name') }}</span>
+  <nav class="tabs">
+    @for (t of navTabs(); track t.id) {
+      <button [class.on]="page() === t.id" (click)="go(t.id)">{{ label(t.id) }}</button>
+    }
+  </nav>
+  <button class="settings" [class.on]="page() === 'settings'" (click)="go('settings')" [title]="i18n.t('set.title')">⚙ {{ i18n.t('set.title') }}</button>
+  <button class="lang" (click)="i18n.toggle()" [title]="i18n.t('app.langTitle')">{{ i18n.t('app.lang') }}</button>
+</header>
+<main>
+  <!-- As abas ligadas ficam montadas: trocar de aba não perde edições do filtro nem recarrega preços.
+       Abas desligadas nem são criadas (não buscam nada). -->
+  @if (tabs.isEnabled('economy')) {
+    <app-economy [hidden]="page() !== 'economy'" />
+  }
+  @if (tabs.isEnabled('regex')) {
+    <app-regex-page [hidden]="page() !== 'regex'" />
+  }
+  @if (tabs.isEnabled('filters')) {
+    <app-filters [hidden]="page() !== 'filters'" />
+  }
+  @if (page() === 'settings') {
+    <app-settings />
+  }
+</main>

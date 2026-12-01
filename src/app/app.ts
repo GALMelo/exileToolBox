@@ -1,0 +1,47 @@
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { TabId, TabsService } from './core/tabs.service';
+import { ThemeService } from './core/theme.service';
+import { Economy } from './economy/economy';
+import { Filters } from './filters/filters';
+import { I18n } from './i18n/i18n.service';
+import { RegexPage } from './regex/regex-page';
+import { Settings } from './settings/settings';
+
+type Page = TabId | 'settings';
+const PAGE_KEY = 'ec.page';
+
+@Component({
+  selector: 'app-root',
+  imports: [Economy, Filters, RegexPage, Settings],
+  styleUrl: './app.scss',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly i18n = inject(I18n);
+  protected readonly tabs = inject(TabsService);
+  /** Criado já na abertura para aplicar a aparência escolhida. */
+  private readonly theme = inject(ThemeService);
+
+  /** Abas ligadas, na ordem escolhida em Configurações. */
+  protected readonly navTabs = computed(() => this.tabs.tabs().filter((t) => t.enabled));
+
+  protected readonly page = signal<Page>((localStorage.getItem(PAGE_KEY) as Page) || 'economy');
+
+  constructor() {
+    // Se a aba aberta foi desligada (ou não existe), vai para a primeira ligada.
+    effect(() => {
+      const p = this.page();
+      const on = this.tabs.enabled();
+      if (p !== 'settings' && !on.includes(p)) this.page.set(on[0] ?? 'settings');
+    });
+  }
+
+  protected label(id: TabId): string {
+    return this.i18n.t(id === 'economy' ? 'nav.economy' : id === 'regex' ? 'nav.regex' : 'nav.filters');
+  }
+
+  protected go(p: Page): void {
+    this.page.set(p);
+    localStorage.setItem(PAGE_KEY, p);
+  }
+}

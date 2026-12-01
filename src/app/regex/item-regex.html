@@ -1,0 +1,139 @@
+<!-- Resultado -->
+<div class="result">
+  <div class="out">
+    <code [class.empty]="!search().text">{{ search().text || (base() ? i18n.t('ir.emptyOut') : i18n.t('ir.pickBaseFirst')) }}</code>
+    <span class="len" [class.over]="search().text.length > limit">{{ search().text.length }} / {{ limit }}</span>
+  </div>
+  <div class="result-actions">
+    <button class="btn" (click)="copy()" [disabled]="!search().text">{{ i18n.t('rx.copy') }}</button>
+    <app-fav-bar kind="items" [text]="search().text" [state]="state()" [suggestion]="favName()" />
+    <button class="btn ghost" (click)="reset()">{{ i18n.t('rx.reset') }}</button>
+    @if (toast()) {
+      <span class="toast">{{ toast() }}</span>
+    }
+  </div>
+  @if (cutNames().length) {
+    <p class="warn">{{ i18n.t('rx.cut', { n: cutNames().length }) }} {{ cutNames().join(' · ') }}</p>
+  }
+</div>
+
+@if (loadError()) {
+  <p class="warn">{{ i18n.t('ir.loadError') }}</p>
+} @else if (!data()) {
+  <p class="hint">{{ i18n.t('ir.loading') }}</p>
+} @else {
+  <!-- Base, raridade, influências e modo -->
+  <div class="setup">
+    <div class="base-pick">
+      <label class="lbl">{{ i18n.t('ir.base') }}</label>
+      <div class="base-input">
+        <input type="search" [placeholder]="i18n.t('ir.baseSearch')" [value]="baseQuery()" (input)="baseQuery.set($any($event.target).value)" spellcheck="false" />
+        @if (baseSuggestions().length) {
+          <div class="suggest">
+            @for (b of baseSuggestions(); track b.n) {
+              <button (click)="pickBase(b)"><span>{{ b.n }}</span><small>{{ b.c }}</small></button>
+            }
+          </div>
+        }
+      </div>
+      @if (base(); as b) {
+        <span class="picked">{{ b.n }} <small>{{ b.c }}</small></span>
+      }
+    </div>
+
+    <div class="opt">
+      <label class="lbl">{{ i18n.t('ir.rarity') }}</label>
+      <div class="seg">
+        <button [class.on]="state().rarity === 'rare'" (click)="setRarity('rare')">{{ i18n.t('ir.rare') }}</button>
+        <button [class.on]="state().rarity === 'magic'" (click)="setRarity('magic')">{{ i18n.t('ir.magic') }}</button>
+      </div>
+    </div>
+
+    <div class="opt">
+      <label class="lbl">{{ i18n.t('ir.influence') }}</label>
+      <div class="chips">
+        @for (i of influenceList; track i.key) {
+          <button [class.on]="state().influences.includes(i.key)" (click)="toggleInfluence(i.key)">{{ i.label }}</button>
+        }
+      </div>
+    </div>
+
+    @if (state().rarity === 'magic') {
+      <label class="check">
+        <input type="checkbox" [checked]="state().similar" (change)="setSimilar($any($event.target).checked)" />
+        {{ i18n.t('ir.similar') }}
+      </label>
+    }
+  </div>
+
+  @if (base()) {
+    <div class="modes">
+      @if (state().rarity === 'rare') {
+        @for (m of rareModes; track m) {
+          <button [class.on]="state().rareMode === m" (click)="setRareMode(m)">{{ i18n.t($any('ir.rmode.' + m)) }}</button>
+        }
+      } @else {
+        @for (m of magicModes; track m) {
+          <button [class.on]="state().magicMode === m" (click)="setMagicMode(m)">{{ i18n.t($any('ir.mmode.' + m)) }}</button>
+        }
+      }
+      <input class="search" type="search" [placeholder]="i18n.t('rx.search')" [value]="modQuery()" (input)="modQuery.set($any($event.target).value)" />
+      <span class="hint">{{ i18n.t('ir.selected', { n: selectedCount() }) }}</span>
+    </div>
+
+    <p class="hint">{{ i18n.t(state().rarity === 'rare' ? 'ir.rareHelp' : 'ir.magicHelp') }}</p>
+
+    <div class="cols">
+      @for (col of columns(); track col.t) {
+        <section class="col">
+          <h3>{{ i18n.t(col.t) }} <span class="count">{{ col.l.length }}</span></h3>
+          <div class="list">
+            @for (f of col.l; track f.id) {
+              <div class="fam" [class.on]="state().rarity === 'rare' ? (state().mins[f.id] ?? 0) > 0 : tierCount(f) > 0">
+                <div class="fam-head">
+                  <div class="fam-text" [title]="'regex: …' + f.tail + '$'">
+                    @for (l of f.label.split('\n'); track $index) {
+                      <span>{{ l }}</span>
+                    }
+                  </div>
+                  @if (f.influence) {
+                    <span class="tag infl">{{ influenceLabel(f.influence) }}</span>
+                  }
+                  @if (state().rarity === 'rare') {
+                    @if (f.hasValue) {
+                      <input class="min" type="number" min="0" [placeholder]="rangeText(f)" [value]="state().mins[f.id] ?? ''" (input)="setMin(f, $any($event.target).value)" />
+                    } @else {
+                      <input type="checkbox" [checked]="(state().mins[f.id] ?? 0) > 0" (change)="togglePresence(f)" [title]="i18n.t('ir.hasMod')" />
+                    }
+                  } @else {
+                    <button class="tiers-btn" (click)="toggleOpen(f)" [attr.aria-expanded]="open().has(f.id)">
+                      {{ tierCount(f) ? i18n.t('ir.tiersPicked', { n: tierCount(f), total: f.tiers.length }) : i18n.t('ir.tiers', { n: f.tiers.length }) }}
+                      {{ open().has(f.id) ? '▾' : '▸' }}
+                    </button>
+                  }
+                </div>
+                @if (state().rarity === 'magic' && open().has(f.id)) {
+                  <div class="tier-list">
+                    @for (t of f.tiers; track t.name; let i = $index) {
+                      <div class="tier">
+                        <label>
+                          <input type="checkbox" [checked]="tierOn(f, t.name)" (change)="toggleTier(f, t.name)" />
+                          <b>{{ i18n.t('ir.tier', { n: i + 1 }) }}</b>
+                          <span class="tname">{{ t.name }}</span>
+                          <small>{{ i18n.t('ir.ilvl', { n: t.level }) }} · {{ tierRange(t) }}</small>
+                        </label>
+                        <button class="up" (click)="tierAndBetter(f, i)" [title]="i18n.t('ir.andBetter')">≥</button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="empty">{{ i18n.t('rx.none') }}</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+}

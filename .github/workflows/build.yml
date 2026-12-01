@@ -1,0 +1,39 @@
+# Build de conferência dos EXEs (portátil + instalador) direto do código do repositório.
+# Só roda manualmente (Run workflow); os EXEs ficam como artefato da execução, sem publicar nada.
+# As Releases oficiais são publicadas por scripts/publish-release.ps1, com o SHA-256 na página.
+# Manual check build of the EXEs. Publishes nothing; releases come from scripts/publish-release.ps1.
+
+name: Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run check:i18n
+      - run: npm run test:regex
+      - run: cargo test --lib
+        working-directory: src-tauri
+      - run: npm run dist:teste
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exile-toolbox
+          path: |
+            src-tauri/target/release/bundle/nsis/*-portatil.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error

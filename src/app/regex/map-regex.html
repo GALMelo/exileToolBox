@@ -1,0 +1,144 @@
+<!-- Resultado: sempre visível no topo -->
+<div class="result">
+  <div class="out">
+    <code [class.empty]="!search().text">{{ search().text || i18n.t('rx.emptyOut') }}</code>
+    <span class="len" [class.over]="search().text.length > limit">{{ search().text.length }} / {{ limit }}</span>
+  </div>
+  <div class="result-actions">
+    <button class="btn" (click)="copy()" [disabled]="!search().text">{{ i18n.t('rx.copy') }}</button>
+    <app-fav-bar kind="maps" [text]="search().text" [state]="state()" [suggestion]="i18n.t('fav.defaultMaps')" />
+    <span class="trade">
+      <select [value]="league()" (change)="setLeague($any($event.target).value)" [title]="i18n.t('rx.league')">
+        @for (l of leagues(); track l.name) {
+          <option [value]="l.name" [selected]="l.name === league()">{{ l.displayName }}</option>
+        }
+      </select>
+      <button class="btn ghost" (click)="openTrade()" [disabled]="!league()">{{ i18n.t('rx.openTrade') }}</button>
+    </span>
+    <button class="btn ghost" (click)="reset()">{{ i18n.t('rx.reset') }}</button>
+    @if (toast()) {
+      <span class="toast">{{ toast() }}</span>
+    }
+  </div>
+  @if (cutNames().length) {
+    <p class="warn">{{ i18n.t('rx.cut', { n: cutNames().length }) }} {{ cutNames().join(' · ') }}</p>
+  }
+  @if (noTrade()) {
+    <p class="hint">{{ i18n.t('rx.noTrade', { n: noTrade() }) }}</p>
+  }
+  @if (tradeError()) {
+    <p class="warn">{{ tradeError() }}</p>
+  }
+</div>
+
+<div class="cols">
+  <!-- Filtros do mapa -->
+  <aside class="opts">
+    <h3>{{ i18n.t('rx.mins') }}</h3>
+    <div class="mins">
+      @for (p of props; track p.key) {
+        <label class="min">
+          <span>{{ i18n.t($any('rx.prop.' + p.key)) }}@if (p.trade) {<b class="star" [title]="i18n.t('rx.inTrade')">*</b>}</span>
+          <input type="number" min="0" max="299" [value]="state().mins[p.key] ?? ''" (input)="setMin(p.key, $any($event.target).value)" placeholder="%" />
+        </label>
+      }
+    </div>
+
+    <h3>{{ i18n.t('rx.tier') }} <b class="star" [title]="i18n.t('rx.tradeOnly')">*</b></h3>
+    <div class="mins two">
+      <label class="min">
+        <span>{{ i18n.t('rx.tierMin') }}</span>
+        <input type="number" min="1" max="17" [value]="state().tierMin ?? ''" (input)="setTier('tierMin', $any($event.target).value)" />
+      </label>
+      <label class="min">
+        <span>{{ i18n.t('rx.tierMax') }}</span>
+        <input type="number" min="1" max="17" [value]="state().tierMax ?? ''" (input)="setTier('tierMax', $any($event.target).value)" />
+      </label>
+    </div>
+
+    <h3>{{ i18n.t('rx.state') }}</h3>
+    @for (w of triRows; track w) {
+      <div class="tri">
+        <span>{{ i18n.t($any('rx.' + w)) }}</span>
+        <div class="seg">
+          @for (o of triOptions; track o) {
+            <button [class.on]="state()[w] === o" (click)="setTri(w, o)">{{ i18n.t($any('rx.tri.' + o)) }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    <h3>{{ i18n.t('rx.mapTypes') }}</h3>
+    @for (t of mapTypes; track t.key) {
+      <div class="tri">
+        <span>{{ t.label }}<b class="star" [title]="i18n.t('rx.inTrade')">*</b></span>
+        <div class="seg">
+          @for (o of triOptions; track o) {
+            <button [class.on]="(state().mapTypes[t.key] ?? 'any') === o" (click)="setMapType(t.key, o)">{{ i18n.t($any('rx.tri.' + o)) }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    <h3>{{ i18n.t('rx.tradeFilters') }} <b class="star" [title]="i18n.t('rx.tradeOnly')">*</b></h3>
+    <label class="flag">
+      <input type="checkbox" [checked]="state().onlyEightMods" (change)="setFlag('onlyEightMods', $any($event.target).checked)" />
+      {{ i18n.t('rx.onlyEight') }}
+    </label>
+    <label class="flag">
+      <input type="checkbox" [checked]="state().excludeValdo" (change)="setFlag('excludeValdo', $any($event.target).checked)" />
+      {{ i18n.t('rx.excludeValdo') }}
+    </label>
+
+    <h3>{{ i18n.t('rx.wantMode') }}</h3>
+    <div class="seg wide">
+      <button [class.on]="state().wantMode === 'any'" (click)="setWantMode('any')">{{ i18n.t('rx.wantAny') }}</button>
+      <button [class.on]="state().wantMode === 'all'" (click)="setWantMode('all')">{{ i18n.t('rx.wantAll') }}</button>
+    </div>
+
+    <p class="foot">{{ i18n.t('rx.footStar') }}</p>
+    <p class="foot">{{ i18n.t('rx.footLang') }}</p>
+  </aside>
+
+  <!-- Lista de mods -->
+  <section class="mods">
+    <div class="mods-bar">
+      <input class="search" type="search" [placeholder]="i18n.t('rx.search')" [value]="query()" (input)="query.set($any($event.target).value)" />
+      <label class="check">
+        <input type="checkbox" [checked]="state().nightmare" (change)="setNightmare($any($event.target).checked)" />
+        {{ i18n.t('rx.showT17') }}
+      </label>
+    </div>
+    <div class="chips">
+      <button [class.on]="listFilter() === 'all'" (click)="listFilter.set('all')">{{ i18n.t('rx.f.all') }}</button>
+      <button class="avoid" [class.on]="listFilter() === 'avoid'" (click)="listFilter.set('avoid')">{{ i18n.t('rx.f.avoid', { n: counts().avoid }) }}</button>
+      <button class="want" [class.on]="listFilter() === 'want'" (click)="listFilter.set('want')">{{ i18n.t('rx.f.want', { n: counts().want }) }}</button>
+      <button [class.on]="listFilter() === 'prefix'" (click)="listFilter.set('prefix')">{{ i18n.t('rx.f.prefix') }}</button>
+      <button [class.on]="listFilter() === 'suffix'" (click)="listFilter.set('suffix')">{{ i18n.t('rx.f.suffix') }}</button>
+    </div>
+
+    <div class="list">
+      @for (m of rows(); track m.id) {
+        <div class="mod" [class.avoid]="m.mark === 'avoid'" [class.want]="m.mark === 'want'">
+          <div class="mod-text" [title]="'regex: ' + m.token">
+            @for (l of m.lines; track $index) {
+              <span>{{ l }}</span>
+            }
+          </div>
+          <div class="tags">
+            @if (m.nightmare) {
+              <span class="tag t17">T17</span>
+            }
+            <span class="tag">{{ i18n.t(m.type === 'prefix' ? 'rx.prefix' : 'rx.suffix') }}</span>
+          </div>
+          <div class="marks">
+            <button class="mk avoid" [class.on]="m.mark === 'avoid'" (click)="mark(m, 'avoid')" [attr.aria-pressed]="m.mark === 'avoid'">{{ i18n.t('rx.avoid') }}</button>
+            <button class="mk want" [class.on]="m.mark === 'want'" (click)="mark(m, 'want')" [attr.aria-pressed]="m.mark === 'want'">{{ i18n.t('rx.want') }}</button>
+          </div>
+        </div>
+      } @empty {
+        <p class="empty">{{ i18n.t('rx.none') }}</p>
+      }
+    </div>
+  </section>
+</div>

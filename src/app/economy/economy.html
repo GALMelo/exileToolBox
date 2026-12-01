@@ -1,0 +1,83 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>{{ i18n.t('eco.title') }}</h1>
+      <p class="sub">{{ i18n.t('eco.subtitle') }}</p>
+    </div>
+
+    <div class="controls">
+      @if (divineChaos(); as d) {
+        <div class="divine" [title]="i18n.t('eco.divine')">
+          @if (divineIcon()) { <img [src]="divineIcon()" alt="" /> }
+          <span>=</span>
+          <strong>{{ num(d) }}</strong>
+          @if (chaosIcon()) { <img [src]="chaosIcon()" alt="Chaos Orb" /> }
+        </div>
+      }
+      <label class="field">
+        <span>{{ i18n.t('eco.league') }}</span>
+        <select [value]="league()" (change)="setLeague($any($event.target).value)">
+          @for (l of leagues(); track l.name) {
+            <option [value]="l.name" [selected]="l.name === league()">{{ l.displayName }}</option>
+          }
+        </select>
+      </label>
+      <button class="btn" (click)="load(true)" [disabled]="loading()">{{ i18n.t('eco.refresh') }}</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    @for (c of categories; track c) {
+      <button class="tab" [class.on]="c === category()" (click)="setCategory(c)">{{ i18n.t($any('cat.' + c)) }}</button>
+    }
+  </nav>
+
+  <div class="bar">
+    <input class="search" type="search" [placeholder]="i18n.t('eco.search')" [value]="query()" (input)="query.set($any($event.target).value)" />
+    <span class="muted">{{ loading() ? i18n.t('eco.loading') : updated() }}</span>
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="item">{{ i18n.t('eco.col.item') }}</th>
+          <th class="r">{{ i18n.t('eco.col.value') }}</th>
+          <th class="r">{{ i18n.t('eco.col.change') }}</th>
+          <th class="r hide-sm">{{ i18n.t('eco.col.volume') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of rows(); track l.id) {
+          <tr>
+            <td class="item">
+              @if (l.image) { <img class="icon" [src]="l.image" alt="" loading="lazy" /> } @else { <span class="icon"></span> }
+              <span>{{ l.name }}</span>
+            </td>
+            <td class="r value">
+              @if (inDivine(l.chaos); as dv) {
+                <span>{{ num(dv) }}</span>
+                @if (divineIcon()) { <img [src]="divineIcon()" alt="Divine Orb" /> } @else { <small>div</small> }
+              } @else {
+                <span>{{ num(l.chaos) }}</span>
+                @if (chaosIcon()) { <img [src]="chaosIcon()" alt="Chaos Orb" /> } @else { <small>c</small> }
+              }
+            </td>
+            <td class="r" [class.up]="(l.change ?? 0) > 0" [class.down]="(l.change ?? 0) < 0">{{ change(l.change) }}</td>
+            <td class="r muted hide-sm">{{ compact(l.volume) }}</td>
+          </tr>
+        } @empty {
+          @if (!loading() && !error()) {
+            <tr><td colspan="4" class="empty">{{ i18n.t('eco.empty') }}</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="credit">{{ i18n.t('eco.credit') }}</footer>
+</section>

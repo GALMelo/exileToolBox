@@ -1,0 +1,92 @@
+/* Exile Toolbox — mesmo padrão visual do Guia do Exilado: tema escuro, cobre/laranja, serifada. */
+:root {
+  --bg: #0c0b0a;
+  --bg-2: #110f0d;
+  --panel: #15120f;
+  --panel-2: #1b1713;
+  --line: #2b241d;
+  --line-2: #3a2f25;
+  --accent: #c27a43;
+  --accent-2: #e39a5b;
+  --accent-dim: #7d4e2c;
+  --text: #efe5d5;
+  --text-2: #d6c8b2;
+  --muted: #a99b87;
+  --title: #f1e6d6;
+  --ok: #7fd18b;
+  /* Texto de mod do jogo (azul dos mods mágicos). */
+  --mod: #9cc0f0;
+  --danger: #ec6a5a;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --page-x: clamp(20px, 3vw, 56px);
+  /* Escala de texto ÚNICA do app (use só estes tokens). */
+  --fs-xs: 0.85rem;
+  --fs-sm: 0.95rem;
+  --fs-md: 1.05rem;
+  --fs-lg: 1.2rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'EB Garamond', Garamond, Georgia, serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* O texto acompanha a largura da janela. */
+html {
+  font-size: clamp(15px, calc(8px + 0.68vw), 22px);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: var(--fs-md);
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-2);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

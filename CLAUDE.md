@@ -1,0 +1,77 @@
+Projeto: Exile Toolbox (antes "Exile Companion") (open source, MIT, pt-BR + English)
+
+O que é: caixa de ferramentas para Path of Exile 1 (só PoE1). Proposta própria do autor: um agregador que traz
+para dentro do app funções de várias plataformas (poe.ninja, FilterBlade, poe.re, trade...), facilitando a vida do
+exilado durante a liga. Não descrever como "no espírito do Guia do Exilado". Só entra o que o autor pedir.
+Do Guia do Exilado (PoE2, pasta ../guia-do-exilado) vêm só as regras abaixo e alguns padrões de código.
+Stack: Tauri 2 (Rust, em src-tauri/) + Angular standalone/zoneless (src/).
+
+Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink)
+e aba Regex (mapas e itens, no estilo do poe.re).
+- Rust: src-tauri/src/ninja.rs (cliente do poe.ninja com cache e lista fechada de categorias),
+  comandos `ninja_leagues` e `ninja_overview` em src-tauri/src/lib.rs.
+- Endpoints do PoE1: https://poe.ninja/poe1/api/data/index-state e
+  https://poe.ninja/poe1/api/economy/exchange/current/overview?league=X&type=Y.
+  Ícones vêm de https://web.poecdn.com + o caminho "/gen/image/..." que o poe.ninja informa. Cartas de adivinhação
+  vêm sem imagem: usam o ícone padrão (web.poecdn.com/image/Art/2DItems/Divination/InventoryIcon.png).
+- Angular: src/app/economy/, serviço em src/app/core/ninja.service.ts, textos em src/app/i18n/.
+- Filtros: src-tauri/src/filter.rs lê o .filter em blocos (Show/Hide/Minimal, inclusive os desativados "#Show"),
+  usa as etiquetas do NeverSink ($type->x $tier->y) e os "# !! Waypoint ... : título : categoria" para as seções.
+  Grava só os blocos alterados (o resto fica idêntico byte a byte). Original nunca é tocado: "Salvar como cópia"
+  cria "<nome escolhido>.filter" (nunca substitui arquivo existente) com 1ª linha "# Exile Toolbox copy of: <origem>",
+  que marca a cópia; só cópias podem ser salvas por cima, com backup em <app data>/filter-backups (últimos 30).
+  Cópias com a 1ª linha antiga "# Exile Companion copy of:" ou sufixo " (Exile Companion)" também contam como cópia.
+  Destaques = regras do app no topo, entre "#=== Exile Toolbox highlights - BEGIN/END" (a área antiga "Exile Companion" é lida e trocada ao salvar).
+  Testes: cargo test --lib (em src-tauri); com os filtros reais (só leitura):
+  EC_FILTER_DIR=<pasta> cargo test --lib real_filters -- --ignored --nocapture.
+  Angular: src/app/filters/ (filters, style-editor, item-preview), serviços core/filter.service.ts e core/prices.service.ts.
+- Regex de mapas: src/app/regex/. Dados em map-mods.data.ts, GERADOS por `npm run data:maps`
+  (scripts/import-map-mods.mjs: RePoE fork, MIT, + ids da API pública de trade da GGG; rodar a cada liga).
+  O poe.re é AGPL: NÃO copiar código nem dados dele; os tokens são calculados por nós (map-mods.ts, mesma
+  ideia do Guia do Exilado). Só cliente em inglês. Teste: `npm run test:regex`.
+  "Abrir no trade": comando Rust trade_open (src-tauri/src/trade.rs) monta a URL do trade oficial e abre no
+  navegador (tauri-plugin-opener, só pathofexile.com/trade). Tipos de mapa (MAP_TYPES em map-mods.ts) valem no
+  regex e no trade; "só 8 mods" (pseudo_number_of_affix_mods) e "excluir Valdo" (foil_variation: none) só no trade.
+- Regex de itens: src/app/regex/item-mods.ts (lógica) e item-regex.* (tela). Dados em public/data/item-mods.json,
+  GERADOS por `npm run data:items` (RePoE), baixados só quando a tela de itens abre. Raro = valor mínimo:
+  "<número>\(.*<fim de linha>$" (texto avançado: valor seguido da faixa do tier); o fim de linha é único entre os
+  mods da CLASSE do item ("§" no meio = número). Mágico = nomes dos afixos no nome do item ("^Virile ", "of X$").
+  Teste: `npm run test:regex` (mapas + itens: cada família casa só o próprio mod em 24 classes).
+- Favoritos de regex (tela inicial da aba Regex): src/app/regex/favorites.* + favorites.service.ts, guardados no
+  localStorage ("ec.regexFavorites") com o texto e as escolhas do gerador (para "Abrir no gerador"). A barra
+  "★ Favoritar / Salvar alterações" dos geradores é o componente fav-bar.ts.
+- Abas do menu: ordem padrão Economia → Regex → Filtros; o jogador muda a ordem e liga/desliga cada uma em
+  ⚙ Configurações (src/app/settings/, serviço core/tabs.service.ts, localStorage "ec.tabs"). Aba desligada
+  nem é criada. Ao criar aba nova: incluir em DEFAULT_TABS e nos rótulos (app.ts, settings.ts).
+- Aparências: core/theme.service.ts (Exilado, Minimal, Atlas; escuro/claro/sistema) aplica os tokens no <html>.
+  Jogadores importam .json em Configurações (validação: só cores/fontes/medidas simples). Guia com prompt de IA:
+  docs/aparencias/GUIA_APARENCIA.md (+ APPEARANCE_GUIDE.en.md, exemplos/). Ao criar token de cor novo:
+  incluir em COLOR_KEYS, nas 3 aparências (dark e light) e nos guias.
+
+Regras herdadas do Guia do Exilado:
+- Nada de OCR, leitura de memória ou injeção. Respeitar a política da GGG. Uma tecla = uma ação;
+  atalhos só com o PoE1 em foco.
+- Só o Rust fala com a rede, e só com hosts conhecidos (CSP em src-tauri/tauri.conf.json).
+- Autor público: GALMelo (conta do GitHub do autor).
+  Nunca expor nome real, e-mail ou caminhos pessoais.
+- Creditar fontes (Exile-UI, PoB, poedb, poe.ninja) e manter avisos de copyright de código portado.
+- Design: aparência padrão "Exilado" (escuro, cobre, serifada). Texto só com tokens --fs-* (src/styles.scss).
+  Cores SÓ por tokens (--bg, --panel, --accent, --accent-2, --accent-dim, --text, --muted, --title, --ok, --danger,
+  --mod...) e cantos por --radius/--radius-sm: nada de cor fixa nas telas, senão quebra as outras aparências.
+- Tudo em português E inglês. Rodar `npm run check:i18n` antes de entregar.
+- Não subir nada ao GitHub e não mudar a versão sem o autor pedir. Depois de mudanças, gerar o EXE de teste
+  com `npm run dist:teste` (conferir o log inteiro). Ele gera o instalador NSIS e o portátil
+  (scripts/make-portable.mjs copia o EXE solto como "Exile Toolbox-<versão>-portatil.exe" em bundle/nsis/).
+  Fechar o app aberto da pasta target antes, senão o cargo não consegue substituir o EXE (os error 5).
+  O dist:teste (scripts/build.mjs) passa --remap-path-prefix ao Rust (senão o EXE leva "C:\Users\<nome>\.cargo\...")
+  e no fim roda scripts/privacy-check.mjs (EXE + dist/; termos extras em scripts/.privacy-patterns.txt, ignorado
+  pelo git). Nunca rodar `tauri build` direto para distribuir.
+- Git: commits com a identidade local do repositório (GALMelo + e-mail noreply 48767709+GALMelo@users.noreply.github.com),
+  nunca a identidade global da máquina.
+- Releases (só quando o autor pedir): notas em docs/releases/vX.Y.Z.md (o que ainda não saiu fica em
+  docs/releases/EM_DESENVOLVIMENTO.md); commit no GitHub; `npm run dist:teste`; ensaio com
+  `.\scripts\publish-release.ps1 -Tag vX.Y.Z -NotesFile docs\releases\vX.Y.Z.md -DryRun`; depois sem -DryRun.
+  O script confere tag = versão, privacidade, põe o SHA-256 nas notas e envia
+  "Exile-Toolbox-<versão>-portatil.exe" e "-instalador.exe". Repositório: GALMelo/exileToolBox (branch master).
+  .github/workflows/build.yml só gera os EXEs para conferência (manual), não publica.
+- Responder em português do Brasil. Dizer claramente o que não foi testado dentro do jogo.

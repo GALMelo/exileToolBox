@@ -1,0 +1,238 @@
+<section class="page">
+  @if (!doc()) {
+    <!-- Tela inicial: só os filtros encontrados -->
+    <header class="head">
+      <div>
+        <h1>{{ i18n.t('flt.title') }}</h1>
+        <p class="sub">{{ i18n.t('flt.listSubtitle') }}</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" (click)="refresh()" [disabled]="refreshing() || loading()">↻ {{ refreshing() ? i18n.t('flt.refreshing') : i18n.t('flt.refresh') }}</button>
+      </div>
+    </header>
+
+    <label class="field folder">
+      <span>{{ i18n.t('flt.folder') }}</span>
+      <input [value]="dir()" (change)="changeDir($any($event.target).value)" spellcheck="false" />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    @if (!error() && !refreshing() && files().length === 0) {
+      <p class="empty">{{ i18n.t('flt.noFiles') }}</p>
+    }
+
+    <div class="list">
+      @for (g of groups(); track g.t) {
+        @if (g.l.length) {
+          <h2 class="group">{{ i18n.t(g.t) }} <span class="count">{{ g.l.length }}</span></h2>
+          <div class="grid">
+            @for (f of g.l; track f.path) {
+              <div class="file-card" [class.copy]="f.isCopy">
+                <div class="file-info">
+                  <span class="file-name">{{ f.name }}</span>
+                  <span class="file-meta">
+                    {{ f.isCopy ? i18n.t('flt.copyOfShort', { origin: f.copyOf ?? '?' }) : i18n.t('flt.badgeOriginal') }} · {{ date(f.modified) }} ·
+                    {{ size(f.size) }}
+                  </span>
+                </div>
+                <button class="btn" (click)="open(f.path)" [disabled]="loading()" [attr.aria-label]="i18n.t('flt.customize') + ': ' + f.name">
+                  {{ loadingPath() === f.path ? i18n.t('flt.opening') : i18n.t('flt.customize') }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  } @else {
+    @let d = doc()!;
+    <!-- Editor: o filtro aberto fica em destaque -->
+    <header class="head edit-head">
+      <div class="title-block">
+        <button class="back" (click)="back()" [disabled]="dirty()" [title]="dirty() ? i18n.t('flt.lockedBack') : ''">← {{ i18n.t('flt.backToList') }}</button>
+        <div class="filter-name">
+          <h1>{{ d.name }}</h1>
+          <span class="badge" [class.copy]="d.isCopy">{{ d.isCopy ? i18n.t('flt.badgeCopy') : i18n.t('flt.badgeOriginal') }}</span>
+        </div>
+        <p class="sub">
+          @if (d.isCopy) {
+            {{ i18n.t('flt.editingCopy', { origin: d.copyOf ?? '?' }) }}
+          } @else {
+            {{ i18n.t('flt.isOriginal') }}
+          }
+        </p>
+      </div>
+      <div class="actions">
+        @if (dirty()) {
+          <span class="pending">{{ i18n.t('flt.pending', { n: changeCount() }) }}</span>
+          <button class="btn ghost" (click)="discard()" [disabled]="saving()">{{ i18n.t('flt.discard') }}</button>
+        }
+        <button class="btn" [class.ghost]="d.isCopy" (click)="startCopy()" [disabled]="saving() || copyMode()">{{ i18n.t('flt.saveAsCopy') }}</button>
+        @if (d.isCopy) {
+          <button class="btn" (click)="save()" [disabled]="!dirty() || saving()">{{ saving() ? i18n.t('flt.saving') : i18n.t('flt.save') }}</button>
+        }
+      </div>
+    </header>
+
+    @if (copyMode()) {
+      <div class="copy-box">
+        <label class="field grow">
+          <span>{{ i18n.t('flt.copyNameLabel') }}</span>
+          <input
+            [value]="copyName()"
+            (input)="copyName.set($any($event.target).value)"
+            (keydown.enter)="saveCopy()"
+            (keydown.escape)="cancelCopy()"
+            maxlength="80"
+            spellcheck="false"
+          />
+        </label>
+        <button class="btn" (click)="saveCopy()" [disabled]="!copyName().trim() || saving()">{{ saving() ? i18n.t('flt.saving') : i18n.t('flt.createCopy') }}</button>
+        <button class="btn ghost" (click)="cancelCopy()" [disabled]="saving()">{{ i18n.t('flt.cancel') }}</button>
+        <p class="muted hint">{{ i18n.t('flt.copyHint') }}</p>
+      </div>
+    }
+
+    @if (notice()) {
+      <p class="notice">{{ notice() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <div class="body">
+      <!-- Navegação -->
+      <aside class="nav">
+        <input class="search" type="search" [placeholder]="i18n.t('flt.search')" [value]="query()" (input)="query.set($any($event.target).value)" />
+        <button class="nav-item star" [class.on]="section() === -1" (click)="section.set(-1)">
+          <span>★ {{ i18n.t('flt.highlights') }}</span>
+          <span class="count">{{ highlights().length }}</span>
+        </button>
+        @for (c of nav(); track c.key) {
+          <button class="cat" [class.active]="c.active" [attr.aria-expanded]="c.open" [attr.aria-label]="c.name" (click)="toggleCat(c.key)">
+            <span class="chev">{{ c.open ? '▾' : '▸' }}</span>
+            <span class="cat-name">{{ c.name }}</span>
+            <span class="count">{{ c.total }}</span>
+          </button>
+          @if (c.open) {
+            <div class="cat-items">
+              @for (s of c.sections; track s.index) {
+                <button class="nav-item" [class.on]="section() === s.index" (click)="section.set(s.index)">
+                  <span>{{ s.title }}</span>
+                  <span class="count">{{ s.count }}</span>
+                </button>
+              }
+            </div>
+          }
+        }
+      </aside>
+
+      <!-- Conteúdo -->
+      <div class="content">
+        @if (section() === -1) {
+          <h2>{{ i18n.t('flt.highlights') }}</h2>
+          <p class="muted">{{ i18n.t('flt.hlHelp') }}</p>
+
+          <div class="hl-new">
+            <div class="hl-input">
+              <input
+                type="search"
+                [placeholder]="i18n.t('flt.hlName')"
+                [value]="hlName()"
+                (input)="hlName.set($any($event.target).value)"
+                (keydown.enter)="addHighlight()"
+                spellcheck="false"
+              />
+              @if (suggestions().length) {
+                <div class="suggest">
+                  @for (n of suggestions(); track n) {
+                    <button (click)="addHighlight(n)">
+                      @if (icon(n)) { <img [src]="icon(n)" alt="" /> }
+                      <span>{{ n }}</span>
+                      <small>{{ price(n) }}</small>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            <div class="presets">
+              @for (p of presets; track p) {
+                <button class="preset" [class.on]="hlPreset() === p" (click)="hlPreset.set(p)" [title]="i18n.t($any('flt.preset.' + p))">
+                  <app-item-preview [style]="presetStyles[p]" [name]="i18n.t($any('flt.preset.' + p))" [small]="true" />
+                </button>
+              }
+            </div>
+            <button class="btn" (click)="addHighlight()" [disabled]="!hlName().trim()">{{ i18n.t('flt.hlAdd') }}</button>
+          </div>
+
+          @for (h of highlights(); track h.baseType; let i = $index) {
+            <div class="card">
+              <div class="card-head">
+                <app-item-preview [style]="h.style" [name]="h.baseType" />
+                <span class="price">{{ price(h.baseType) }}</span>
+                <button class="btn ghost small" (click)="removeHighlight(i)">{{ i18n.t('flt.remove') }}</button>
+              </div>
+              <app-style-editor [style]="h.style" (styleChange)="updateHighlight(i, $event)" />
+            </div>
+          } @empty {
+            <p class="empty">{{ i18n.t('flt.hlEmpty') }}</p>
+          }
+        } @else {
+          <h2>{{ sectionTitle() }}</h2>
+          @for (b of sectionBlocks(); track b.id) {
+            <div class="card" [class.off]="!b.enabled" [class.edited]="isEdited(b)">
+              <div class="card-head">
+                <input
+                  type="checkbox"
+                  [checked]="b.enabled"
+                  (change)="updateBlock(b.id, { enabled: $any($event.target).checked })"
+                  [title]="i18n.t('flt.enabled')"
+                />
+                <button class="head-btn" [attr.aria-expanded]="expanded().has(b.id)" [attr.aria-label]="blockLabel(b)" (click)="toggleExpanded(b.id)">
+                  <span class="tier">{{ blockLabel(b) }}</span>
+                  <app-item-preview class="grow" [style]="b.style" [name]="sampleName(b)" [hidden]="b.visibility === 'Hide'" />
+                  <span class="count">{{ i18n.t('flt.items', { n: b.baseTypes.length }) }}</span>
+                  <span class="chev">{{ expanded().has(b.id) ? '▾' : '▸' }}</span>
+                </button>
+              </div>
+
+              @if (expanded().has(b.id)) {
+                <div class="card-body">
+                  <div class="vis">
+                    <span class="key">{{ i18n.t('flt.action') }}</span>
+                    <button class="chip" [class.on]="b.visibility === 'Show'" (click)="updateBlock(b.id, { visibility: 'Show' })">{{ i18n.t('flt.show') }}</button>
+                    <button class="chip" [class.on]="b.visibility === 'Hide'" (click)="updateBlock(b.id, { visibility: 'Hide' })">{{ i18n.t('flt.hide') }}</button>
+                    @if (isEdited(b)) {
+                      <button class="btn ghost small" (click)="resetBlock(b.id)">{{ i18n.t('flt.reset') }}</button>
+                    }
+                  </div>
+                  <app-style-editor [style]="b.style" (styleChange)="updateBlock(b.id, { style: $event })" />
+
+                  @if (b.baseTypes.length) {
+                    <div class="items">
+                      @for (n of b.baseTypes; track n) {
+                        <span class="item" [class.hit]="matches(n)">
+                          @if (icon(n)) { <img [src]="icon(n)" alt="" loading="lazy" /> }
+                          {{ n }}
+                          @if (price(n); as p) { <small>{{ p }}</small> }
+                        </span>
+                      }
+                    </div>
+                  }
+                  <details class="rules">
+                    <summary>{{ i18n.t('flt.conditions') }}</summary>
+                    <pre>{{ b.conditions.join('\n') }}</pre>
+                  </details>
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="empty">{{ i18n.t('flt.noRules') }}</p>
+          }
+        }
+      </div>
+    </div>
+  }
+</section>

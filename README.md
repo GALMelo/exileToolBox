@@ -1,0 +1,59 @@
+# Exile Toolbox
+
+Caixa de ferramentas para **Path of Exile 1**. O Exile Toolbox é um agregador: traz para um só lugar funções
+que hoje ficam espalhadas por várias plataformas (preços, filtros, regex, trade), para facilitar a vida do
+exilado durante a liga.
+
+Toolbox for **Path of Exile 1**. Exile Toolbox is an aggregator: it brings together features that are usually
+spread across several platforms (prices, filters, regex, trade), to make the exile's life easier during the league.
+
+> Versão 0.1.0, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens) e **Filtros** (personalizar filtros do FilterBlade/NeverSink).
+> Version 0.1.0, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items) and **Filters** (customize FilterBlade/NeverSink filters).
+
+## Stack
+- **Tauri 2** (Rust): janela, rede e acesso ao sistema. Pasta `src-tauri/`.
+- **Angular** (standalone, zoneless): interface. Pasta `src/`.
+
+## Comandos / Commands
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Abre o app em modo de desenvolvimento (recarrega sozinho). |
+| `npm run build` | Compila só a interface (Angular). |
+| `npm run test:regex` | Testa os geradores de regex (mapas e itens). |
+| `npm run data:items` | Atualiza bases e mods de item (RePoE). Rodar a cada liga. |
+| `npm run data:maps` | Atualiza os mods de mapa (RePoE + trade da GGG). Rodar a cada liga. |
+| `npm run check:i18n` | Confere se todo texto está em português e inglês. |
+| `npm run dist:teste` | Gera o instalador e o portátil em `src-tauri/target/release/bundle/nsis/`. |
+| `npm run dist:portatil` | Só recria o portátil a partir do último build. |
+| `npm run check:privacy` | Procura dados pessoais no EXE e na interface compilada (também roda no fim do `dist:teste`). |
+
+**Releases:** as notas de cada versão ficam em [docs/releases/](docs/releases/). A publicação no GitHub é feita por
+`scripts/publish-release.ps1` (use `-DryRun` para ensaiar sem publicar), que confere a privacidade do pacote e
+coloca o SHA-256 dos arquivos na página. Release notes live in `docs/releases/`; `scripts/publish-release.ps1`
+publishes them (try `-DryRun` first).
+
+**Instalador e portátil / Installer and portable:** `Exile Toolbox_<versão>_x64-setup.exe` instala o app;
+`Exile Toolbox-<versão>-portatil.exe` roda sem instalar (precisa do WebView2, que já vem no Windows 10/11).
+Nos dois, os dados do app (favoritos, aparências, backups de filtro) ficam no AppData do Windows.
+The portable EXE runs without installing (needs WebView2, built into Windows 10/11); app data lives in AppData in both.
+
+Requisitos: Node.js, Rust (`rustup`) e Visual Studio Build Tools (C++).
+
+## Aparências / Appearances
+Três aparências embutidas (Exilado, Minimal, Atlas), com modo escuro e claro. Para criar a sua (com IA):
+[docs/aparencias/GUIA_APARENCIA.md](docs/aparencias/GUIA_APARENCIA.md) · [English](docs/aparencias/APPEARANCE_GUIDE.en.md).
+
+## Regras / Rules
+- Sem OCR, sem leitura de memória, sem injeção; respeitar a política de ferramentas de terceiros da GGG.
+  No OCR, no memory reading, no injection; follow GGG's third-party tool policy.
+- Uma tecla do jogador = uma ação. One key press = one action.
+- Interface em português e inglês. UI in Portuguese and English.
+
+## Créditos / Credits
+- Preços: [poe.ninja](https://poe.ninja). Ícones: Grinding Gear Games.
+- Mods de mapa: [RePoE](https://github.com/repoe-fork/repoe) (MIT). Ideia da aba Regex: [poe.re](https://poe.re) (código não reaproveitado).
+- Filtros: feitos para os filtros do [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter) gerados no [FilterBlade](https://www.filterblade.xyz).
+- Path of Exile é marca da Grinding Gear Games. Este projeto não é afiliado à GGG.
+
+## Licença / License
+MIT.
