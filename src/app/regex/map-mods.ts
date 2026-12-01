@@ -1,6 +1,7 @@
 /**
- * Regex de mapas do PoE1 para a busca do stash/vendedor (ideia do poe.re/maps; tokens calculados aqui,
- * do mesmo jeito que o Guia do Exilado faz para os waystones do PoE2).
+ * Regex de mapas do PoE1 para a busca do stash/vendedor (ideia do poe.re/maps; tokens calculados aqui).
+ * Adaptado de src/app/core/map-regex.ts (busca de waystones do PoE2) do
+ * Guia do Exilado (https://github.com/zahduk/guia-do-exilado), MIT, Copyright (c) 2026 Guia do Exilado contributors. Ver THIRD_PARTY_LICENSES.md.
  *
  * Sintaxe da busca do PoE1 (sem diferenciar maiúsculas): termos entre aspas separados por espaço = E;
  * "a|b" = OU; "!a|b" = NÃO (nem a nem b); aceita regex (".*", "[3-9]"...). Limite de 250 caracteres.

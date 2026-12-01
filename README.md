@@ -64,6 +64,10 @@ Três aparências embutidas (Exilado, Minimal, Atlas), com modo escuro e claro. 
 - Preços: [poe.ninja](https://poe.ninja). Ícones: Grinding Gear Games.
 - Mods de mapa: [RePoE](https://github.com/repoe-fork/repoe) (MIT). Ideia da aba Regex: [poe.re](https://poe.re) (código não reaproveitado).
 - Filtros: feitos para os filtros do [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter) gerados no [FilterBlade](https://www.filterblade.xyz).
+- [Guia do Exilado](https://github.com/zahduk/guia-do-exilado) (MIT, de outro autor, para o PoE2): o regex de mapas,
+  a paleta e a escala de fontes da aparência "Exilado" e os scripts de release foram adaptados dele.
+  Avisos de copyright em [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+  Map regex logic, the "Exile" appearance palette/type scale and the release scripts were adapted from Guia do Exilado (MIT).
 - Path of Exile é marca da Grinding Gear Games. Este projeto não é afiliado à GGG.
 
 ## Privacidade / Privacy

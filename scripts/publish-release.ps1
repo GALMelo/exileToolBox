@@ -1,4 +1,6 @@
-﻿# Publica uma Release no GitHub com o portátil e o instalador gerados por `npm run dist:teste`.
+﻿# Adaptado do scripts/publish-release.ps1 do Guia do Exilado (https://github.com/zahduk/guia-do-exilado),
+# MIT, Copyright (c) 2026 Guia do Exilado contributors. Ver THIRD_PARTY_LICENSES.md.
+# Publica uma Release no GitHub com o portátil e o instalador gerados por `npm run dist:teste`.
 # Publishes a GitHub Release with the portable EXE and the installer built by `npm run dist:teste`.
 #
 # Uso / Usage: .\scripts\publish-release.ps1 -Tag v0.1.0 -NotesFile docs\releases\v0.1.0.md

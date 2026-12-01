@@ -2,8 +2,10 @@ Projeto: Exile Toolbox (antes "Exile Companion") (open source, MIT, pt-BR + Engl
 
 O que é: caixa de ferramentas para Path of Exile 1 (só PoE1). Proposta própria do autor: um agregador que traz
 para dentro do app funções de várias plataformas (poe.ninja, FilterBlade, poe.re, trade...), facilitando a vida do
-exilado durante a liga. Não descrever como "no espírito do Guia do Exilado". Só entra o que o autor pedir.
-Do Guia do Exilado (PoE2, pasta ../guia-do-exilado) vêm só as regras abaixo e alguns padrões de código.
+exilado durante a liga. O autor joga PoE1 e criou o app para as próprias necessidades. Só entra o que o autor pedir.
+O Guia do Exilado (PoE2, pasta ../guia-do-exilado, https://github.com/zahduk/guia-do-exilado) é de OUTRO autor:
+serve só de referência. Nunca tratá-lo como projeto do autor nem usar a reputação dele. Código adaptado de lá
+(MIT) leva aviso de copyright no arquivo e entra em THIRD_PARTY_LICENSES.md e nos Créditos do README.
 Stack: Tauri 2 (Rust, em src-tauri/) + Angular standalone/zoneless (src/).
 
 Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink)
@@ -27,8 +29,8 @@ e aba Regex (mapas e itens, no estilo do poe.re).
   Angular: src/app/filters/ (filters, style-editor, item-preview), serviços core/filter.service.ts e core/prices.service.ts.
 - Regex de mapas: src/app/regex/. Dados em map-mods.data.ts, GERADOS por `npm run data:maps`
   (scripts/import-map-mods.mjs: RePoE fork, MIT, + ids da API pública de trade da GGG; rodar a cada liga).
-  O poe.re é AGPL: NÃO copiar código nem dados dele; os tokens são calculados por nós (map-mods.ts, mesma
-  ideia do Guia do Exilado). Só cliente em inglês. Teste: `npm run test:regex`.
+  O poe.re é AGPL: NÃO copiar código nem dados dele; os tokens são calculados por nós (map-mods.ts, adaptado do
+  map-regex.ts do Guia do Exilado, com aviso MIT). Só cliente em inglês. Teste: `npm run test:regex`.
   "Abrir no trade": comando Rust trade_open (src-tauri/src/trade.rs) monta a URL do trade oficial e abre no
   navegador (tauri-plugin-opener, só pathofexile.com/trade). Tipos de mapa (MAP_TYPES em map-mods.ts) valem no
   regex e no trade; "só 8 mods" (pseudo_number_of_affix_mods) e "excluir Valdo" (foil_variation: none) só no trade.
@@ -48,7 +50,7 @@ e aba Regex (mapas e itens, no estilo do poe.re).
   docs/aparencias/GUIA_APARENCIA.md (+ APPEARANCE_GUIDE.en.md, exemplos/). Ao criar token de cor novo:
   incluir em COLOR_KEYS, nas 3 aparências (dark e light) e nos guias.
 
-Regras herdadas do Guia do Exilado:
+Regras do projeto (várias vieram como referência do Guia do Exilado):
 - Nada de OCR, leitura de memória ou injeção. Respeitar a política da GGG. Uma tecla = uma ação;
   atalhos só com o PoE1 em foco.
 - Só o Rust fala com a rede, e só com hosts conhecidos (CSP em src-tauri/tauri.conf.json).

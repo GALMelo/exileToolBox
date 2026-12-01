@@ -54,6 +54,7 @@ const SANS = "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif";
 
 export const BUILT_IN_THEMES: ThemeDef[] = [
   {
+    // Paleta adaptada do Guia do Exilado (https://github.com/zahduk/guia-do-exilado), MIT, Copyright (c) 2026 Guia do Exilado contributors. Ver THIRD_PARTY_LICENSES.md.
     id: 'exilado',
     name: 'Exilado',
     nameKey: 'theme.exilado',
