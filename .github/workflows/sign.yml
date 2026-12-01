@@ -33,8 +33,8 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -63,7 +63,7 @@ jobs:
       # ---------------------------------------------------------------- 1º pedido: EXE do app
       - name: Enviar EXE sem assinatura / Upload unsigned EXE
         id: up-exe
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unsigned-exe
           path: src-tauri/target/release/exile-toolbox.exe
@@ -92,7 +92,7 @@ jobs:
       # ---------------------------------------------------------------- 2º pedido: instalador
       - name: Enviar instalador sem assinatura / Upload unsigned installer
         id: up-setup
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unsigned-installer
           path: ${{ steps.ver.outputs.setup }}
@@ -126,7 +126,7 @@ jobs:
           }
           node scripts/privacy-check.mjs (Get-ChildItem signed -Filter *.exe).FullName
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: exile-toolbox-signed
           path: signed/*.exe
