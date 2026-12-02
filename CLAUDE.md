@@ -55,6 +55,9 @@ aba Regex (mapas e itens, no estilo do poe.re) e aba Trade (grupos de links salv
 - Aba Trade (src/app/trade/, serviço trade-links.service.ts, localStorage "ec.tradeGroups"): grupos com links do
   trade. Só aceita https em pathofexile.com (ou subdomínio) com caminho /trade/ (PoE2 /trade2/ fica de fora); a regra
   vale na interface (normalize) e no Rust (trade::link_url, comando trade_open_link), que abre no navegador.
+- Wiki (GitHub Wiki, PT + EN): fonte em docs/wiki/ (Home, _Sidebar, páginas PT e EN, images/). Ao mudar uma função ou
+  tela, atualizar a página dela nas duas línguas e publicar de novo no repositório da wiki
+  (https://github.com/GALMelo/exileToolBox.wiki.git: copiar docs/wiki para lá, commit, push).
 - Abas do menu: ordem padrão Economia → Regex → Filtros → Trade; o jogador muda a ordem e liga/desliga cada uma em
   ⚙ Configurações (src/app/settings/, serviço core/tabs.service.ts, localStorage "ec.tabs"). Aba desligada
   nem é criada. Ao criar aba nova: incluir em DEFAULT_TABS e nos rótulos (app.ts, settings.ts).

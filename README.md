@@ -14,6 +14,10 @@ spread across several platforms (prices, filters, regex, trade), to make the exi
 > Versão 0.1.3, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens), **Filtros** (personalizar filtros do FilterBlade/NeverSink) e **Trade** (links do trade salvos em grupos).
 > Version 0.1.3, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items), **Filters** (customize FilterBlade/NeverSink filters) and **Trade** (saved trade links in groups).
 
+## Wiki
+Como instalar e usar cada função: **[Wiki do Exile Toolbox](https://github.com/GALMelo/exileToolBox/wiki)**
+(português e inglês). How to install and use every feature: **[Exile Toolbox Wiki](https://github.com/GALMelo/exileToolBox/wiki)**.
+
 ## Download
 Baixe a versão mais recente na página de **[Releases](https://github.com/GALMelo/exileToolBox/releases/latest)**:
 
