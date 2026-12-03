@@ -2,6 +2,9 @@
 
 > Português: [Craft](Craft)
 
+> ⚠️ **In development:** the Craft tab is new and may have bugs. If something goes wrong, please open an
+> [issue](https://github.com/GALMelo/exileToolBox/issues). Export your important guides ("Save .json") just in case.
+
 The Craft tab has two parts: **Guides** (step-by-step crafting guides) and **Catalog** (every crafting method in the
 game). It is not an emulator: a guide shows **what to do at each step**, such as "use Essence of Zeal until you hit
 movement speed", with the example item.

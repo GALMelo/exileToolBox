@@ -2,6 +2,9 @@
 
 > English: [Craft](Craft-EN)
 
+> ⚠️ **Em desenvolvimento:** a aba Craft é nova e pode apresentar bugs. Se algo der errado, abra uma
+> [issue](https://github.com/GALMelo/exileToolBox/issues). Exporte os guias importantes ("Salvar .json") por garantia.
+
 A aba Craft tem duas partes: **Guias** (guias de craft passo a passo) e **Catálogo** (todos os métodos de craft do
 jogo). Não é um emulador: o guia mostra **o que fazer em cada passo**, como "use Essence of Zeal até sair o movement
 speed", com o item de exemplo.
