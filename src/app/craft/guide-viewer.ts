@@ -3,6 +3,7 @@ import { I18n } from '../i18n/i18n.service';
 import { CraftDataService, CraftItem } from './craft-data.service';
 import { GuidesService, MethodRef } from './guides.service';
 import { ItemCard } from './item-card';
+import { newMods, stateToParsed, stepStates } from './item-state';
 
 /** Guia passo a passo: página 0 = introdução e item inicial; depois um passo por página, com setas. */
 @Component({
@@ -26,13 +27,29 @@ export class GuideViewer {
   protected readonly pages = computed(() => Array.from({ length: this.total() }, (_, i) => i));
   protected readonly step = computed(() => (this.page() > 0 ? this.guide()?.steps[this.page() - 1] : undefined));
 
-  /** Item mais recente até o passo atual (o último passo que colou um item, ou o item inicial). */
+  /** Item em cada página: [0] = inicial, [i] = depois do passo i. */
+  private readonly states = computed(() => {
+    const g = this.guide();
+    return g ? stepStates(g, this.data.baseNames()) : [];
+  });
+
+  /** Item da página atual, com o que mudou neste passo destacado. */
   protected readonly currentItem = computed(() => {
     const g = this.guide();
-    if (!g) return '';
-    for (let i = this.page() - 1; i >= 0; i--) if (g.steps[i]?.item.trim()) return g.steps[i].item;
-    return g.base.item;
+    const st = this.states()[this.page()];
+    if (!g || !st) return null;
+    const fresh = this.page() > 0 ? newMods(this.states()[this.page() - 1], st) : new Set<string>();
+    return stateToParsed(st, g.base.name, g.base.cls, fresh);
   });
+
+  /** O passo atual mudou o item? */
+  protected readonly changed = computed(() => {
+    const p = this.page();
+    return p > 0 && (this.currentItem()?.mods.some((m) => m.isNew) ?? false);
+  });
+
+  /** O item inicial veio colado do jogo (aí mostra o texto completo, com propriedades e sockets). */
+  protected readonly startIsPasted = computed(() => !!this.guide()?.base.item.trim());
 
   protected method(m: MethodRef): CraftItem | undefined {
     return this.data.method(m.g, m.n);

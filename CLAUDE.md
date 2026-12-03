@@ -71,6 +71,11 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   do trade (teste em scripts/test-item-text.ts, roda no test:regex). item-card.ts usa as cores do jogo de propósito
   (raridade/mods), como a prévia dos filtros. As bases (classe, atributo pelas tags, ícone, nível) vêm em
   craft-methods.json (campo "bases").
+  Item do guia = estado por passo (item-state.ts: raridade + mods com slot p/s/i/x e origem: normal, essence,
+  crafted, fractured...). Passo sem "st" herda o anterior (stepStates). Escolher Essência/bancada aplica o mod
+  sozinho (applyMethod: essência = tier mais alto com mod para a classe, prefixo/sufixo vindo de tiers[].k do
+  catálogo; bancada = mod crafted). Mod pool = buildFamilies do regex de itens (data/item-mods.json, carregado só
+  quando precisa) no mod-pool-picker.ts.
 - Wiki (GitHub Wiki, PT + EN): fonte em docs/wiki/ (Home, _Sidebar, páginas PT e EN, images/). Ao mudar uma função ou
   tela, atualizar a página dela nas duas línguas e publicar de novo no repositório da wiki
   (https://github.com/GALMelo/exileToolBox.wiki.git: copiar docs/wiki para lá, commit, push).

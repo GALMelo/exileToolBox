@@ -25,7 +25,18 @@ speed", com o item de exemplo.
   - **método de craft**: busque no catálogo (ex.: "Contempt", "Chaos", "Prefixes cannot") e clique para adicionar
     (dá para pôr mais de um);
   - **notas** explicando o passo;
-  - **item depois do passo** (opcional): cole o item como ficou, e ele aparece como no jogo.
+  - **item depois do passo**: o item é montado sozinho. Ao escolher uma **essência**, o mod dela entra no item com a
+    etiqueta *essence* (ex.: Essence of Contempt numa Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); um craft
+    da **bancada** entra como *crafted*. Você também pode:
+    - mudar a **raridade** (Normal, Mágico, Raro);
+    - trocar a **origem** de cada mod (normal, essência, bancada, fraturado, harvest, eldritch, veiled...) ou removê-lo;
+    - **+ Adicionar mod da pool**: prefixos e sufixos que podem rolar na base, com o tier (T1, T2...);
+    - **Colar item do jogo**, se preferir;
+    - **Voltar ao item do passo anterior**.
+    Cada passo herda o item do anterior, e o que mudou aparece destacado.
+
+![Editor do item](images/craft-item.png)
+
 - **+ Adicionar próximo passo** cria o seguinte. Use **▲ ▼** para reordenar e **Excluir** para tirar.
 - O editor **salva sozinho**.
 

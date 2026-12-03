@@ -59,6 +59,9 @@
             </div>
           }
           <app-method-picker (picked)="addMethod(s.id, $event)" />
+          @if (note()?.step === s.id) {
+            <span class="ok-note">{{ note()!.text }}</span>
+          }
         </div>
 
         <label class="field">
@@ -66,15 +69,54 @@
           <textarea rows="3" [value]="s.notes" (input)="setStep(s.id, 'notes', $any($event.target).value)" [placeholder]="i18n.t('cg.notesPh')"></textarea>
         </label>
 
-        <button class="link" (click)="toggleItem(s.id)">
-          {{ itemOpen().has(s.id) ? i18n.t('cg.hideItemBox') : i18n.t('cg.pasteStepItem') }}
-        </button>
-        @if (itemOpen().has(s.id)) {
-          <textarea rows="6" [value]="s.item" (input)="setStep(s.id, 'item', $any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>
-        }
-        @if (s.item.trim()) {
-          <app-item-card [text]="s.item" />
-        }
+        <!-- Item depois deste passo: herda o anterior; mudar aqui guarda o estado deste passo -->
+        <div class="itembox">
+          <div class="item-head">
+            <span class="label">{{ i18n.t('cg.itemAfterStep') }}</span>
+            @if (s.st) {
+              <span class="own">{{ i18n.t('cg.itemChanged') }}</span>
+              <button class="link" (click)="resetItem(s.id)">{{ i18n.t('cg.resetItem') }}</button>
+            } @else {
+              <span class="own muted">{{ i18n.t('cg.itemInherited') }}</span>
+            }
+          </div>
+          <div class="item-grid">
+            <app-item-card [parsed]="parsedAfter(i)" [baseName]="g.base.name" />
+            <div class="item-tools">
+              <div class="seg small">
+                @for (r of rarities; track r) {
+                  <button [class.on]="stateAfter(i)?.r === r" (click)="setRarity(s.id, i, r)">{{ i18n.t($any('cg.rar.' + r)) }}</button>
+                }
+              </div>
+              @if (stateAfter(i)?.mods?.length) {
+                <ul class="mod-rows">
+                  @for (m of stateAfter(i)!.mods; track $index; let k = $index) {
+                    <li>
+                      <span class="slot">{{ slotLabel(m.k) }}</span>
+                      <span class="mt">{{ m.t }}</span>
+                      <select [value]="m.src" (change)="setSource(s.id, i, k, $any($event.target).value)" [attr.aria-label]="i18n.t('cg.modSource')">
+                        @for (src of sources; track src) {
+                          <option [value]="src" [selected]="m.src === src">{{ i18n.t($any('cg.src.' + src)) }}</option>
+                        }
+                      </select>
+                      <button class="x" (click)="removeMod(s.id, i, k)" [attr.aria-label]="i18n.t('flt.remove') + ': ' + m.t">×</button>
+                    </li>
+                  }
+                </ul>
+              }
+              <div class="actions">
+                <button class="mini" (click)="togglePool(s.id)">{{ poolOpen().has(s.id) ? i18n.t('cg.closePool') : '+ ' + i18n.t('cg.addFromPool') }}</button>
+                <button class="mini" (click)="toggleItem(s.id)">{{ itemOpen().has(s.id) ? i18n.t('cg.hideItemBox') : i18n.t('cg.pasteFromGame') }}</button>
+              </div>
+            </div>
+          </div>
+          @if (poolOpen().has(s.id)) {
+            <app-mod-pool-picker [baseName]="g.base.name" (picked)="addMod(s.id, i, $event)" />
+          }
+          @if (itemOpen().has(s.id)) {
+            <textarea rows="6" (input)="pasteItem(s.id, $any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>
+          }
+        </div>
       </section>
     }
 

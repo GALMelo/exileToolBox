@@ -1,0 +1,119 @@
+/**
+ * Estado do item num passo do guia: raridade + mods, cada um com o tipo (prefixo, sufixo, implícito) e a ORIGEM
+ * (como o mod chegou: rolagem normal, essência, bancada, fraturado...). Cada passo herda o estado do anterior;
+ * só guarda um estado próprio quando o autor muda o item naquele passo.
+ */
+import type { CraftItem } from './craft-data.service';
+import type { CraftGuide } from './guides.service';
+import { ItemMod, ParsedItem, parseItemText } from './item-text';
+
+/** p = prefixo, s = sufixo, i = implícito, x = não sei (veio colado do jogo). */
+export type ModSlot = 'p' | 's' | 'i' | 'x';
+export const MOD_SOURCES = ['normal', 'essence', 'crafted', 'fractured', 'harvest', 'eldritch', 'veiled', 'influence', 'corrupted'] as const;
+export type ModSource = (typeof MOD_SOURCES)[number];
+export type StateRarity = 'Normal' | 'Magic' | 'Rare';
+
+export interface StateMod {
+  /** Texto do mod (com as faixas do tier, ex.: "(85-109)% increased Physical Damage"). */
+  t: string;
+  k: ModSlot;
+  src: ModSource;
+  /** Nome do afixo (ex.: "Vicious"), quando veio da mod pool. */
+  n?: string;
+}
+
+export interface ItemState {
+  r: StateRarity;
+  mods: StateMod[];
+}
+
+export const emptyState = (): ItemState => ({ r: 'Normal', mods: [] });
+
+/** Estado a partir de um item colado do jogo/trade. */
+export function stateFromText(text: string, baseNames: readonly string[]): ItemState | null {
+  const p = parseItemText(text, baseNames);
+  if (!p) return null;
+  const r: StateRarity = p.rarity === 'Magic' || p.rarity === 'Rare' ? p.rarity : 'Normal';
+  return {
+    r,
+    mods: p.mods.map((m) => ({
+      t: m.text,
+      k: m.kind === 'implicit' || m.kind === 'enchant' ? 'i' : 'x',
+      src: m.kind === 'fractured' ? 'fractured' : m.kind === 'crafted' ? 'crafted' : 'normal',
+    })),
+  };
+}
+
+const ORDER: Record<ModSlot, number> = { i: 0, p: 1, s: 2, x: 3 };
+
+/** Converte para o formato do cartão de item (como se fosse um item lido do jogo). `fresh` = textos novos no passo. */
+export function stateToParsed(st: ItemState, base: string, cls: string, fresh: Set<string> = new Set()): ParsedItem {
+  const mods: ItemMod[] = [...st.mods]
+    .sort((a, b) => ORDER[a.k] - ORDER[b.k])
+    .map((m) => ({
+      text: m.t,
+      kind: m.k === 'i' ? 'implicit' : m.src === 'fractured' ? 'fractured' : m.src === 'crafted' ? 'crafted' : 'explicit',
+      tag: m.k === 'i' ? 'implicit' : m.src === 'normal' ? '' : m.src,
+      isNew: fresh.has(m.t),
+    }));
+  return {
+    itemClass: cls,
+    rarity: st.r,
+    name: '',
+    typeLine: base,
+    base,
+    props: [],
+    requirements: [],
+    sockets: '',
+    itemLevel: 0,
+    mods,
+    flags: [],
+  };
+}
+
+/** Textos que existem em `now` e não existiam em `before` (para destacar o que mudou no passo). */
+export function newMods(before: ItemState | null, now: ItemState): Set<string> {
+  const had = new Set(before?.mods.map((m) => m.t) ?? []);
+  return new Set(now.mods.filter((m) => !had.has(m.t)).map((m) => m.t));
+}
+
+const clone = (st: ItemState): ItemState => ({ r: st.r, mods: st.mods.map((m) => ({ ...m })) });
+
+/**
+ * Item em cada ponto do guia: [0] = item inicial, [i] = depois do passo i.
+ * Um passo sem estado próprio herda o anterior (ou usa o item colado no modo antigo).
+ */
+export function stepStates(g: CraftGuide, baseNames: readonly string[]): ItemState[] {
+  const out: ItemState[] = [(g.base.item.trim() && stateFromText(g.base.item, baseNames)) || emptyState()];
+  for (const s of g.steps) {
+    const prev = out[out.length - 1];
+    out.push(s.st ? clone(s.st) : (s.item.trim() && stateFromText(s.item, baseNames)) || clone(prev));
+  }
+  return out;
+}
+
+/**
+ * Efeito do método no item, quando dá para saber: essência = mod da essência na classe do item (o tier mais alto
+ * que tem mod para a classe) e o item vira raro; bancada = mod craftado. Os outros métodos não mexem sozinhos.
+ */
+export function applyMethod(st: ItemState, group: string, method: CraftItem, cls: string): ItemState | null {
+  if (group === 'essence') {
+    const tier = [...(method.tiers ?? [])].reverse().find((t) => t.mods[cls]);
+    if (!tier) return null;
+    const text = tier.mods[cls];
+    if (st.mods.some((m) => m.t === text)) return null;
+    const next = clone(st);
+    next.r = 'Rare';
+    next.mods.push({ t: text, k: tier.k?.[cls] ?? 'x', src: 'essence', n: tier.n });
+    return next;
+  }
+  if (group === 'bench' && (method.k === 'p' || method.k === 's')) {
+    if (method.c?.length && !method.c.includes(cls)) return null;
+    if (st.mods.some((m) => m.t === method.n)) return null;
+    const next = clone(st);
+    if (next.r === 'Normal') next.r = 'Magic';
+    next.mods.push({ t: method.n, k: method.k, src: 'crafted' });
+    return next;
+  }
+  return null;
+}

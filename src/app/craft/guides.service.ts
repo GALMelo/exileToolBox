@@ -1,4 +1,5 @@
 import { Injectable, effect, signal } from '@angular/core';
+import { ItemState, MOD_SOURCES, ModSource, StateRarity } from './item-state';
 
 /** Método de craft escolhido num passo (aponta para o catálogo: grupo + nome). */
 export interface MethodRef {
@@ -11,8 +12,10 @@ export interface GuideStep {
   title: string;
   methods: MethodRef[];
   notes: string;
-  /** Item depois deste passo: texto copiado do jogo/trade (opcional). */
+  /** Item depois deste passo: texto copiado do jogo/trade (opcional, modo antigo). */
   item: string;
+  /** Estado do item depois deste passo (montado no editor). Sem ele, o passo herda o item do anterior. */
+  st?: ItemState;
 }
 
 export interface GuideBase {
@@ -137,7 +140,8 @@ function sanitize(raw: unknown): CraftGuide | null {
           return { g: str(y['g'], 40), n: str(y['n'], 300) };
         }).filter((m) => m.g && m.n)
       : [];
-    return { id: str(x['id'], 40) || newId(), title: str(x['title'], 120), methods, notes: str(x['notes'], MAX_TEXT), item: str(x['item'], MAX_TEXT) };
+    const st = sanitizeState(x['st']);
+    return { id: str(x['id'], 40) || newId(), title: str(x['title'], 120), methods, notes: str(x['notes'], MAX_TEXT), item: str(x['item'], MAX_TEXT), ...(st ? { st } : {}) };
   });
   return {
     v: 1,
@@ -149,6 +153,23 @@ function sanitize(raw: unknown): CraftGuide | null {
     created: Number(r['created']) || Date.now(),
     updated: Number(r['updated']) || Date.now(),
   };
+}
+
+const RARITIES: StateRarity[] = ['Normal', 'Magic', 'Rare'];
+
+function sanitizeState(raw: unknown): ItemState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const mods = Array.isArray(r['mods'])
+    ? (r['mods'] as unknown[]).slice(0, 40).map((m) => {
+        const y = (m ?? {}) as Record<string, unknown>;
+        const k = ['p', 's', 'i', 'x'].includes(y['k'] as string) ? (y['k'] as 'p' | 's' | 'i' | 'x') : 'x';
+        const src = (MOD_SOURCES as readonly string[]).includes(y['src'] as string) ? (y['src'] as ModSource) : 'normal';
+        const n = str(y['n'], 60);
+        return { t: str(y['t'], 300), k, src, ...(n ? { n } : {}) };
+      }).filter((m) => m.t)
+    : [];
+  return { r: RARITIES.includes(r['r'] as StateRarity) ? (r['r'] as StateRarity) : 'Normal', mods };
 }
 
 async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {

@@ -24,7 +24,11 @@
           @if (g.notes) {
             <p class="notes">{{ g.notes }}</p>
           }
-          <app-item-card [text]="g.base.item" [baseName]="g.base.name" />
+          @if (startIsPasted()) {
+            <app-item-card [text]="g.base.item" [baseName]="g.base.name" />
+          } @else {
+            <app-item-card [parsed]="currentItem()" [baseName]="g.base.name" />
+          }
           <p class="hint">{{ i18n.t('cg.viewerHint', { n: g.steps.length }) }}</p>
         } @else if (step(); as s) {
           <h3>{{ i18n.t('cg.stepN', { n: page() }) }}@if (s.title) {: {{ s.title }}}</h3>
@@ -49,9 +53,9 @@
           @if (s.notes) {
             <p class="notes">{{ s.notes }}</p>
           }
-          @if (currentItem()) {
-            <p class="hint">{{ s.item.trim() ? i18n.t('cg.itemAfter') : i18n.t('cg.itemSoFar') }}</p>
-            <app-item-card [text]="currentItem()" [baseName]="g.base.name" />
+          @if (currentItem(); as it) {
+            <p class="hint">{{ changed() ? i18n.t('cg.itemAfter') : i18n.t('cg.itemSoFar') }}</p>
+            <app-item-card [parsed]="it" [baseName]="g.base.name" />
           }
         }
       </div>

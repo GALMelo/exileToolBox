@@ -48,7 +48,8 @@ import { ParsedItem, parseItemText } from './item-text';
         @if (it.mods.length) {
           <div class="sec mods">
             @for (m of it.mods; track $index) {
-              <span [class]="'mod ' + m.kind">{{ m.text }}@if (m.kind !== 'explicit') {<em> ({{ m.kind }})</em>}</span>
+              @let tag = m.tag ?? (m.kind !== 'explicit' ? m.kind : '');
+              <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')">{{ m.text }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
             }
           </div>
         }
@@ -138,7 +139,18 @@ import { ParsedItem, parseItemText } from './item-text';
     .mod em {
       font-style: normal;
       font-size: var(--fs-xs);
-      opacity: 0.7;
+      opacity: 0.75;
+    }
+    .mod .tag {
+      margin-left: 0.35rem;
+      padding: 0 0.3rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+    }
+    .mod.new {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 4px;
+      padding: 0 0.3rem;
     }
     .mod.fractured { color: var(--mod-fractured); }
     .mod.crafted { color: var(--mod-crafted); }
@@ -157,9 +169,11 @@ export class ItemCard {
   readonly text = input('');
   /** Base, quando não há texto. */
   readonly baseName = input('');
+  /** Item já montado (estado do guia); tem prioridade sobre o texto. */
+  readonly parsed = input<ParsedItem | null>(null);
 
-  protected readonly item = computed<ParsedItem | null>(() =>
-    this.text().trim() ? parseItemText(this.text(), this.data.baseNames()) : null,
+  protected readonly item = computed<ParsedItem | null>(
+    () => this.parsed() ?? (this.text().trim() ? parseItemText(this.text(), this.data.baseNames()) : null),
   );
 
   protected readonly icon = computed(() => {

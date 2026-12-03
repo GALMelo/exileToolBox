@@ -23,6 +23,15 @@ Versão no código / Version in code: **0.1.4**. Última versão publicada / Las
   copied from the game (Ctrl+C) or trade ("Copy item"). Each step has a title, the crafting method (from the catalog,
   with game icon and text), notes and, optionally, the item after the step. Follow the guide step by step with the
   arrows. Share it as a text code (paste it on Discord) or a .json file, and import other players' guides.
+- **Editor do item no guia / Item editor in guides:** cada passo mostra o item como fica depois dele, sem precisar
+  colar nada. Ao escolher uma essência, o mod dela entra no item com a etiqueta "essence" (ex.: Essence of Contempt
+  numa Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); um craft da bancada entra como "crafted". Dá para
+  mudar a raridade, trocar a origem de cada mod (fraturado, harvest...) e adicionar prefixos e sufixos da mod pool da
+  base, com tier. O que mudou em cada passo aparece destacado.
+  Each step shows the item after it, no pasting needed. Picking an essence adds its mod with an "essence" tag (e.g.
+  Essence of Contempt on a Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); a bench craft is added as "crafted".
+  Change rarity, each mod's source (fractured, harvest...) and add prefixes and suffixes from the base mod pool, with
+  tiers. What changed in each step is highlighted.
 
 - **Assinatura digital / Code signing (aguardando aprovação do SignPath / awaiting SignPath approval):** os EXEs
   passam a ser assinados pelo SignPath Foundation (grátis para open source), depois que o pedido for aprovado.

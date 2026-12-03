@@ -29,6 +29,10 @@ export type ModKind = 'explicit' | 'implicit' | 'enchant' | 'crafted' | 'fractur
 export interface ItemMod {
   text: string;
   kind: ModKind;
+  /** Etiqueta mostrada no cartão (origem do mod no guia: essence, crafted...). */
+  tag?: string;
+  /** Mod que entrou neste passo do guia (destacado). */
+  isNew?: boolean;
 }
 
 export interface ParsedItem {

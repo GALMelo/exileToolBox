@@ -429,3 +429,126 @@ textarea {
   white-space: pre-line;
   line-height: 1.5;
 }
+
+/* ---- item do passo (editor) */
+
+.ok-note {
+  color: var(--ok);
+  font-size: var(--fs-xs);
+}
+
+.itembox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  .label {
+    color: var(--title);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .own {
+    color: var(--accent-2);
+    font-size: var(--fs-xs);
+
+    &.muted {
+      color: var(--muted);
+    }
+  }
+}
+
+.item-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: flex-start;
+
+  app-item-card {
+    flex: 1 1 18rem;
+  }
+}
+
+.item-tools {
+  flex: 1 1 20rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.seg.small {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+
+  button {
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.7rem;
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+
+    &.on {
+      background: var(--accent-dim);
+      color: var(--title);
+    }
+  }
+}
+
+.mod-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .slot {
+    flex: none;
+    width: 1.6rem;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    text-align: center;
+  }
+  .mt {
+    flex: 1;
+    min-width: 0;
+    color: var(--mod);
+    font-size: var(--fs-sm);
+  }
+  select {
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    padding: 0.15rem 0.3rem;
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+  }
+  .x {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-size: var(--fs-md);
+    line-height: 1;
+
+    &:hover {
+      color: var(--danger);
+    }
+  }
+}

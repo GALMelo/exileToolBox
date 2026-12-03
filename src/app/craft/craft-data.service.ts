@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { Family, ItemData, buildFamilies } from '../regex/item-mods';
 
 /** Custo: [nome do item, quantidade, ícone]. */
 export type Cost = [string, number, string];
@@ -12,7 +13,7 @@ export interface CraftItem {
   d?: string;
   legacy?: boolean;
   /** Essência: tiers (Whispering → Deafening) com o mod por classe de item. */
-  tiers?: { n: string; t: number; ilvl: number; mods: Record<string, string> }[];
+  tiers?: { n: string; t: number; ilvl: number; mods: Record<string, string>; k?: Record<string, 'p' | 's'> }[];
   /** Fóssil: efeitos ("More Fire modifiers"). */
   fx?: string[];
   /** Bancada: p = prefixo, s = sufixo, e = encantamento, k = sockets, o = outros. */
@@ -60,6 +61,10 @@ export class CraftDataService {
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly generated = signal('');
+  /** Mods de item (o mesmo arquivo do regex de itens), para a mod pool dos guias. */
+  readonly modData = signal<ItemData | null>(null);
+  private modsLoading: Promise<void> | null = null;
+  private readonly familyCache = new Map<string, Family[]>();
 
   icon(path: string): string {
     return path ? ICON_BASE + path : '';
@@ -72,6 +77,28 @@ export class CraftDataService {
   /** Método do catálogo pelo grupo e nome (como está salvo nos passos do guia). */
   method(group: string, name: string): CraftItem | undefined {
     return this.methodIndex().get(group + '|' + name);
+  }
+
+  /** Carrega public/data/item-mods.json uma vez (só quando o editor do item precisa). */
+  loadMods(): Promise<void> {
+    this.modsLoading ??= fetch('data/item-mods.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: ItemData | null) => this.modData.set(d))
+      .catch(() => this.modData.set(null));
+    return this.modsLoading;
+  }
+
+  /** Famílias de mods que podem rolar na base (regra de peso do jogo, sem influência). */
+  families(baseName: string): Family[] {
+    const data = this.modData();
+    if (!data) return [];
+    let f = this.familyCache.get(baseName);
+    if (!f) {
+      const base = data.bases.find((b) => b.n === baseName);
+      f = base ? buildFamilies(data, base, []) : [];
+      this.familyCache.set(baseName, f);
+    }
+    return f;
   }
 
   async load(): Promise<void> {

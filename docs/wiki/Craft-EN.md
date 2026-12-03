@@ -25,7 +25,18 @@ movement speed", with the example item.
   - the **crafting method**: search the catalog (e.g. "Contempt", "Chaos", "Prefixes cannot") and click to add
     (you can add more than one);
   - **notes** explaining the step;
-  - the **item after the step** (optional): paste the item as it turned out, and it shows like in game.
+  - the **item after the step**: built for you. Picking an **essence** adds its mod with an *essence* tag (e.g.
+    Essence of Contempt on a Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); a **bench** craft is added as
+    *crafted*. You can also:
+    - change the **rarity** (Normal, Magic, Rare);
+    - change each mod's **source** (normal, essence, crafted, fractured, harvest, eldritch, veiled...) or remove it;
+    - **+ Add mod from the pool**: prefixes and suffixes that can roll on the base, with tiers (T1, T2...);
+    - **Paste item from the game**, if you prefer;
+    - **Go back to the previous step item**.
+    Each step inherits the previous item, and what changed is highlighted.
+
+![Item editor](images/craft-item.png)
+
 - **+ Add next step** creates the next one. Use **▲ ▼** to reorder and **Delete** to remove.
 - The editor **saves by itself**.
 

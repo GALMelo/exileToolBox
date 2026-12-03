@@ -94,11 +94,15 @@ for (const [id, e] of Object.entries(essences)) {
   const key = m ? m[2] : b.name; // "Remnant of Corruption" não tem tier
   const card = essenceCards.get(key) ?? { n: key, i: ICON(b.visual_identity?.dds_file), d: clean(b.properties?.description), tiers: [] };
   const byClass = {};
+  const kinds = {}; // prefixo/sufixo do mod da essência em cada classe
   for (const [cls, modId] of Object.entries(e.mods ?? {})) {
     const t = clean(mods[modId]?.text);
-    if (t) byClass[cls] = t;
+    if (!t) continue;
+    byClass[cls] = t;
+    const g = mods[modId]?.generation_type;
+    if (g === 'prefix' || g === 'suffix') kinds[cls] = g[0];
   }
-  card.tiers.push({ n: b.name, t: m?.[1] ? TIER_NAMES.indexOf(m[1]) + 1 : 0, ilvl: e.item_level_restriction ?? 0, mods: byClass });
+  card.tiers.push({ n: b.name, t: m?.[1] ? TIER_NAMES.indexOf(m[1]) + 1 : 0, ilvl: e.item_level_restriction ?? 0, mods: byClass, k: kinds });
   card.i = ICON(b.visual_identity?.dds_file); // fica o ícone do tier mais alto
   essenceCards.set(key, card);
 }
