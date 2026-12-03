@@ -73,6 +73,8 @@ de cima da janela.
 O idioma em que você joga o PoE: **Inglês** (padrão) ou **Português**. Muda o texto do **regex** (a busca do stash
 usa o texto que aparece no jogo) e a leitura do **item copiado** (Ctrl+C) nos guias de craft.
 
-> ⚠️ O cliente em português é **experimental** e ainda não foi testado dentro do jogo. O regex usa os textos oficiais
-> em PT; no regex de mapas só os mods entram (mínimos, estado e tipos de mapa valem no trade) e no regex de itens
+> ⚠️ O cliente em português é **experimental**. O texto foi conferido com itens copiados do cliente em PT, mas a busca
+> do stash ainda não foi testada dentro do jogo. O regex usa os textos oficiais em PT; no regex de mapas entram os mods
+> e os mínimos de Tamanho do Grupo, Raridade e Itens do Atlas (os outros mínimos, o estado e os tipos de mapa valem
+> no trade) e no regex de itens
 > mágicos a busca procura os nomes dos afixos em qualquer lugar do nome. Se algo não casar, abra uma issue.

@@ -72,6 +72,8 @@ top of the window.
 The language you play PoE in: **English** (default) or **Portuguese**. It changes the **regex** text (the stash search
 uses the text shown in game) and how a **copied item** (Ctrl+C) is read in crafting guides.
 
-> ⚠️ The Portuguese client is **experimental** and not tested in game yet. The regex uses the official Portuguese
-> texts; in the map regex only the mods go in (minimums, state and map types apply on trade) and in the magic item
+> ⚠️ The Portuguese client is **experimental**. The text was checked against items copied from the Portuguese client,
+> but the stash search was not tested in game yet. The regex uses the official Portuguese texts; the map regex takes
+> the mods and the Pack Size, Item Rarity and Atlas Drops minimums (other minimums, state and map types apply on
+> trade) and in the magic item
 > regex the search looks for the affix names anywhere in the name. If something does not match, please open an issue.

@@ -23,7 +23,9 @@ português e inglês. Os guias são guardados em inglês, então um guia compart
    cinto), a **classe** (ex.: Two Hand Axe), o **atributo** nas armaduras e escudos (Str, Dex, Int, Str/Dex...) e a
    **base** (ex.: Vaal Axe).
 3. **Ou** clique em **Colar item do jogo ou do trade**: no jogo, passe o mouse no item e aperte **Ctrl+C**; no site de
-   trade, use **Copy item**. O app reconhece a base e o guia começa com esse item.
+   trade, use **Copy item**. O app reconhece a base e o guia começa com esse item. O texto avançado (**Ctrl+Alt+C**)
+   também vale e é até melhor: ele diz quais mods são prefixos e quais são sufixos. Cliente em português também
+   funciona (escolha em Configurações → Idioma do cliente do jogo).
 
 ### Montar os passos
 - **Título do guia** e **Introdução** (objetivo, custo, o que precisa antes).
@@ -40,7 +42,12 @@ português e inglês. Os guias são guardados em inglês, então um guia compart
       removê-lo. Com a origem **implícito**, o mod vai para a seção de implícitos, em cima, separado dos outros;
     - **+ Adicionar mod da pool**: abas **Prefix** e **Suffix** (mods que podem rolar na base, com o tier T1, T2...),
       **Bancada** (crafts da bancada para essa classe, ex.: "Can have up to 3 Crafted Modifiers", entram como *crafted*)
-      e **Essências** (o mod de cada essência e tier para essa classe, entra como *essence*);
+      **Essências** (o mod de cada essência e tier para essa classe, entra como *essence*), **Influência** (mods do
+      Shaper, Elder, Crusader, Redeemer, Hunter e Warlord, os dos Orbes Exaltados de influência; entra como
+      *influência*), **Veiled** (mods revelados no Jun, entram como *veiled*), **Eldritch** (implícitos do Searing
+      Exarch e do Eater of Worlds, do Lesser ao Perfect, inclusive os com chefe por perto; entram como implícito
+      *eldritch*) e **Encantamentos** (Tempering Orb em armas, Tailoring Orb em armaduras de corpo, qualidade do
+      Harvest e encantamentos da bancada; ficam em cima de tudo, como no jogo);
     - o botão **↻** ao lado de um método de essência ou bancada coloca de novo o mod dele no item do passo
       (útil depois de colar um item, que substitui o item do passo);
     - **Colar item do jogo**, se preferir;

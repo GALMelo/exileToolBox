@@ -22,7 +22,9 @@ name smaller below). Guides are stored in English, so a shared guide opens corre
    amulet/ring/belt), the **class** (e.g. Two Hand Axe), the **attribute** for armour and shields (Str, Dex, Int,
    Str/Dex...) and the **base** (e.g. Vaal Axe).
 3. **Or** click **Paste an item from the game or trade**: in game, hover the item and press **Ctrl+C**; on the trade
-   site, use **Copy item**. The app recognises the base and the guide starts with that item.
+   site, use **Copy item**. The app recognises the base and the guide starts with that item. The advanced text
+   (**Ctrl+Alt+C**) works too and is even better: it says which mods are prefixes and which are suffixes. The Portuguese
+   client also works (choose it in Settings → Game client language).
 
 ### Build the steps
 - **Guide title** and **Introduction** (goal, cost, what you need first).
@@ -39,7 +41,12 @@ name smaller below). Guides are stored in English, so a shared guide opens corre
       it. With the **implicit** source the mod moves to the implicit section on top, apart from the others;
     - **+ Add mod from the pool**: **Prefix** and **Suffix** tabs (mods that can roll on the base, with tiers T1, T2...),
       **Bench** (bench crafts for that class, e.g. "Can have up to 3 Crafted Modifiers", added as *crafted*) and
-      **Essences** (each essence and tier mod for that class, added as *essence*);
+      **Essences** (each essence and tier mod for that class, added as *essence*), **Influence** (Shaper, Elder,
+      Crusader, Redeemer, Hunter and Warlord mods, the ones from the influenced Exalted Orbs; added as *influence*),
+      **Veiled** (mods unveiled at Jun, added as *veiled*), **Eldritch** (Searing Exarch and Eater of Worlds implicits,
+      Lesser to Perfect, including the boss-presence ones; added as an *eldritch* implicit) and **Enchantments**
+      (Tempering Orb on weapons, Tailoring Orb on body armours, Harvest quality and bench enchantments; shown at the
+      top, as in game);
     - the **↻** button next to an essence or bench method puts its mod back on the step item (handy after pasting an
       item, which replaces the step item);
     - **Paste item from the game**, if you prefer;

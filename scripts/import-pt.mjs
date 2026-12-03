@@ -8,7 +8,8 @@
 //    mods com "#", para traduzir qualquer mod (inclusive os de itens colados) e voltar do português.
 //  - scripts/pt-manual.mjs: textos que não existem em português nos dados (Harvest, Beastcraft, rótulos da
 //    bancada). Tradução nossa, revisada pelo autor.
-// Uso: npm run data:pt   (rodar a cada liga nova, depois de data:items, data:maps e data:craft)
+// Uso: npm run data:pt   (rodar a cada liga nova, depois de data:items, data:maps e data:craft; usa também
+// public/data/craft-mods.json, gerado pelo data:items)
 //
 // Formato:
 //   names:   { nome em inglês: nome em português }      (itens, moedas, bases, cartas, mapas...)
@@ -121,7 +122,9 @@ function addLine(enLine, ptLine) {
 const MOD_DOMAINS = new Set(['item', 'area', 'crafted', 'flask', 'jewel', 'abyss_jewel', 'misc', 'atlas', 'unveiled', 'delve', 'affliction_jewel']);
 const affix = {};
 const itemMods = JSON.parse(readFileSync('public/data/item-mods.json', 'utf8'));
-const usedAffix = new Set(itemMods.mods.map((m) => m.n));
+// Mods só da mod pool dos guias (veiled, implícitos eldritch, enchants): public/data/craft-mods.json (data:items).
+const craftMods = JSON.parse(readFileSync('public/data/craft-mods.json', 'utf8'));
+const usedAffix = new Set([...itemMods.mods, ...craftMods.veiled].map((m) => m.n));
 for (const [id, m] of Object.entries(en.mods)) {
   const p = pt.mods[id];
   if (!p || !MOD_DOMAINS.has(m.domain)) continue;
@@ -161,6 +164,7 @@ const addText = (t) => {
   for (const l of (t ?? '').split('\n')) if (l) lines.add(key(l));
 };
 for (const m of itemMods.mods) addText(m.t);
+for (const m of [...craftMods.veiled, ...craftMods.eldritch, ...craftMods.enchant]) addText(m.t);
 for (const g of craft.groups) {
   for (const it of g.items) {
     if (g.id === 'bench') addText(it.n);

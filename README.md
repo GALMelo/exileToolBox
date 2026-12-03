@@ -50,7 +50,7 @@ This project uses **SignPath Foundation** for code signing (see [Code signing po
 | `npm run dev` | Abre o app em modo de desenvolvimento (recarrega sozinho). |
 | `npm run build` | Compila só a interface (Angular). |
 | `npm run test:regex` | Testa os geradores de regex (mapas e itens). |
-| `npm run data:items` | Atualiza bases e mods de item (RePoE). Rodar a cada liga. |
+| `npm run data:items` | Atualiza bases e mods de item (RePoE) e os mods extras dos guias de craft (veiled, eldritch, enchants). Rodar a cada liga. |
 | `npm run data:craft` | Atualiza o catálogo da aba Craft (RePoE + Harvest/Beastcraft do poedb). Rodar a cada liga. |
 | `npm run data:maps` | Atualiza os mods de mapa (RePoE + trade da GGG). Rodar a cada liga. |
 | `npm run data:pt` | Atualiza os textos do jogo em português (RePoE em PT + trade da GGG). Rodar a cada liga, depois dos outros. |

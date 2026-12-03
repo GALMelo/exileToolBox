@@ -1,0 +1,43 @@
+Classe do Item: Luvas
+Raridade: Raro
+Viseira da Mágoa
+Manoplas do Leviatã
+--------
+Qualidade: +26% (augmented)
+Armadura: 663 (augmented)
+--------
+Requisitos:
+Nível: 84
+For: 155
+Des: 93
+Int: 98
+--------
+Encaixes: G-R G-R 
+--------
+Nível do Item: 85
+--------
+{ Modificador Implícito do Exarca Cauterizado Maior — Ataque, Velocidade }
+Velocidade de Ataque aumentada em 9%
+{ Modificador Implícito do Devorador de Mundos Excepcional — Físico, Ataque }
+20% de chance de Empalar Inimigos ao Acertar com Ataques
+(Quando um inimigo Empalado é acertado, o Empalamento reflete 10% do dano físico do acerto Empalador ao inimigo. Emapalar dura 5 acertos ou 8 segundos)
+--------
+{ Mod Prefixo "Viril"(Tier: 2) — Vida }
++112(100-114) de vida máxima
+{ Mod Prefixo "do Rinoceronte"(Tier: 3) — Defesas, Armadura }
+Armadura aumentada em 28(27-32)%
+Recuperação de Atordoamentos e Bloqueios aumentada em 13(12-13)%
+{ Criado por Mestre: Mod Prefixo "Melhorada" — Dano, Ataque }
+Dano Corpo a Corpo aumentado em 16(14-16)%
++0.1 metros ao Alcance de Golpes Corpo a Corpo
+(Afeta Golpes Corpo a Corpo, incluindo o Ataque Padrão. Não se aplica à Área de Efeito).
+{ Rompido: Mod Sufixo "de Lioneye"(Tier: 1) — Ataque }
++585(481-600) de Precisão
+{ Mod Sufixo "de Bameth"(Tier: 1) — Caos, Resistência }
++33(31-35)% de Resistência a Caos
+{ Mod Sufixo "de Grão-Maestria"(Tier: 1) — Ataque, Velocidade }
+Velocidade de Ataque aumentada em 15(14-16)%
+Item do Exarca Cauterizado
+Item do Devorador de Mundos
+--------
+Item Fixado

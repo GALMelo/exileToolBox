@@ -1,0 +1,23 @@
+Classe do Item: Mapas
+Raridade: Raro
+Intenção Austera
+Mapa (Nível 16)
+--------
+Itens do Atlas: +73% (augmented)
+Raridade de Itens: +42% (augmented)
+Tamanho do Grupo de Monstros: +27% (augmented)
+--------
+Nível do Item: 85
+--------
+Nível dos Monstros: 83
+--------
+{ Mod Prefixo " Selvagem"(Tier: 1) — Dano }
+Dano de monstro aumentado em 25(22-25)%
+{ Mod Prefixo " Geminada"(Tier: 1) }
+Área contém dois chefes únicos — Valor não escalável
+{ Mod Sufixo "da Congelação"(Tier: 1) }
+Impossível Drenar dos Monstros
+{ Mod Sufixo "da Exposição"(Tier: 1) — Elemental, Resistência }
+Jogadores têm -12(-12--9)% de todos os máximos de Resistências
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.

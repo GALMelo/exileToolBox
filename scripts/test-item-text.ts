@@ -70,5 +70,34 @@ check(magic?.flags.includes('Fractured Item') === true, 'flag Fractured Item');
 
 check(parseItemText('qualquer texto', BASES) === null, 'texto que não é item');
 
+// Texto avançado em inglês (Ctrl+Alt+C): cabeçalhos dão prefixo/sufixo e origem; faixas e explicações saem.
+const adv = parseItemText(
+  `Item Class: Two Hand Axes
+Rarity: Rare
+Doom Edge
+Vaal Axe
+--------
+Item Level: 84
+--------
+{ Implicit Modifier }
+25% chance to Maim on Hit
+--------
+{ Prefix Modifier "Virile" (Tier: 2) — Life }
++112(100-114) to maximum Life
+{ Master Crafted Prefix Modifier "Upgraded" — Damage, Attack }
+16(14-16)% increased Melee Damage
++0.1 metres to Melee Strike Range
+(Affects Melee Strike skills, including Default Attack.)
+{ Suffix Modifier "of Exposure" (Tier: 1) }
+Players have -12(-12--9)% to all maximum Resistances — Unscalable Value`,
+  BASES,
+);
+const am = adv?.mods ?? [];
+check(am.length === 5, `avançado: 5 linhas de mod (${am.map((m) => m.text).join(' | ')})`);
+check(am[0]?.kind === 'implicit' && am[0].text === '25% chance to Maim on Hit', 'avançado: implícito');
+check(am[1]?.text === '+112 to maximum Life' && am[1].slot === 'p' && am[1].kind === 'explicit', 'avançado: prefixo sem faixa');
+check(am[2]?.kind === 'crafted' && am[3]?.text === '+0.1 metres to Melee Strike Range', 'avançado: bancada, sem explicação');
+check(am[4]?.text === 'Players have -12% to all maximum Resistances' && am[4].slot === 's', 'avançado: sufixo, faixa negativa e "Unscalable Value"');
+
 if (fails) process.exit(1);
-console.log('ok: leitor de item (raro do trade, mágico com implícito/fraturado, texto inválido)');
+console.log('ok: leitor de item (raro do trade, mágico com implícito/fraturado, texto avançado, texto inválido)');

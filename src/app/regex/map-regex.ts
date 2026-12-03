@@ -127,11 +127,13 @@ export class MapRegex implements OnInit {
 
   protected readonly search = computed(() => {
     const s = this.state();
-    // No cliente em português os rótulos do mapa (mínimos, corrompido, tipos) não foram conferidos: só no trade.
+    // Cliente em português: mínimos só com os rótulos conferidos (pacote, raridade, Atlas); corrompido e tipos de
+    // mapa não foram conferidos e ficam só no trade.
     if (this.ptClient()) {
       return buildMapSearch(
-        { avoid: s.avoid, want: s.want, wantMode: s.wantMode, mins: {}, corrupted: 'any', unidentified: 'any', mapTypes: {} },
+        { avoid: s.avoid, want: s.want, wantMode: s.wantMode, mins: s.mins, corrupted: 'any', unidentified: 'any', mapTypes: {} },
         this.tokens(),
+        true,
       );
     }
     return buildMapSearch(

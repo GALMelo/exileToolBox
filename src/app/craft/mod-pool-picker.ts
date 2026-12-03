@@ -1,22 +1,49 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
-import { Family } from '../regex/item-mods';
+import { Family, INFLUENCES, Influence } from '../regex/item-mods';
 import { CraftDataService } from './craft-data.service';
 import { MOD_SOURCES, ModSource, StateMod } from './item-state';
 
-/** Mod pool da base (os mesmos dados do regex de itens): escolher prefixo/sufixo e o tier. */
+type PoolTab = 'p' | 's' | 'bench' | 'essence' | 'infl' | 'veiled' | 'eldritch' | 'enchant';
+const TABS: { id: PoolTab; label: string }[] = [
+  { id: 'p', label: 'craft.kind.p' },
+  { id: 's', label: 'craft.kind.s' },
+  { id: 'bench', label: 'cg.poolBench' },
+  { id: 'essence', label: 'cg.poolEssence' },
+  { id: 'infl', label: 'cg.poolInfl' },
+  { id: 'veiled', label: 'cg.poolVeiled' },
+  { id: 'eldritch', label: 'cg.poolEldritch' },
+  { id: 'enchant', label: 'cg.poolEnchant' },
+];
+
+/**
+ * Mod pool da base (os mesmos dados do regex de itens): prefixos/sufixos, bancada, essências, mods de influência,
+ * veiled, implícitos eldritch (Searing Exarch / Eater of Worlds) e enchants (Tempering, Tailoring, Harvest, bancada).
+ */
 @Component({
   selector: 'app-mod-pool-picker',
   template: `
     <div class="pool">
       <div class="bar">
         <div class="seg">
-          <button type="button" [class.on]="kind() === 'p'" (click)="kind.set('p')">{{ i18n.t('craft.kind.p') }}</button>
-          <button type="button" [class.on]="kind() === 's'" (click)="kind.set('s')">{{ i18n.t('craft.kind.s') }}</button>
-          <button type="button" [class.on]="kind() === 'bench'" (click)="kind.set('bench')">{{ i18n.t('cg.poolBench') }}</button>
-          <button type="button" [class.on]="kind() === 'essence'" (click)="kind.set('essence')">{{ i18n.t('cg.poolEssence') }}</button>
+          @for (t of tabs; track t.id) {
+            <button type="button" [class.on]="kind() === t.id" (click)="setKind(t.id)">{{ i18n.t($any(t.label)) }}</button>
+          }
         </div>
+        @if (kind() === 'infl') {
+          <select [value]="infl()" (change)="infl.set($any($event.target).value)" [attr.aria-label]="i18n.t('cg.poolInfl')">
+            @for (x of influences; track x.key) {
+              <option [value]="x.key" [selected]="infl() === x.key">{{ gt.pt() ? x.pt + ' (' + x.label + ')' : x.label }}</option>
+            }
+          </select>
+        }
+        @if (kind() === 'eldritch') {
+          <div class="seg">
+            <button type="button" [class.on]="side() === 'p'" (click)="side.set('p')">Searing Exarch</button>
+            <button type="button" [class.on]="side() === 's'" (click)="side.set('s')">Eater of Worlds</button>
+          </div>
+        }
         <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="i18n.t('cg.modSearch')" [attr.aria-label]="i18n.t('cg.modSearch')" />
         @if (kind() === 'p' || kind() === 's') {
         <label class="src">
@@ -64,18 +91,41 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
             <li class="hint">{{ i18n.t('craft.none') }}</li>
           }
         </ul>
-      } @else if (!data.modData()) {
+      } @else if (!data.modData() || (needsCraftMods() && !data.craftMods())) {
         <p class="hint">{{ i18n.t('craft.loading') }}</p>
+      } @else if (kind() === 'enchant') {
+        <!-- Enchants da base: entram como "enchant" (acima dos implícitos) -->
+        <ul class="fams">
+          @for (e of enchantList(); track $index) {
+            <li>
+              <button type="button" class="tier" (click)="pickEnchant(e.t)">
+                <span class="tn">{{ i18n.t($any('cg.ench.' + e.s)) }}{{ e.n ? ' · ' + e.n : '' }}</span>
+                <span class="tt">{{ gt.text(e.t) }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="hint">{{ i18n.t('craft.none') }}</li>
+          }
+        </ul>
       } @else {
         <ul class="fams">
           @for (f of list(); track f.id) {
             <li>
-              <button type="button" class="fam" [class.open]="open() === f.id" (click)="open.set(open() === f.id ? null : f.id)">{{ gt.text(f.label) }}</button>
+              <button type="button" class="fam" [class.open]="open() === f.id" (click)="open.set(open() === f.id ? null : f.id)">
+                @if (kind() === 'infl' || kind() === 'veiled') {
+                  <span class="kt">{{ i18n.t($any('craft.kind.' + f.kind)) }}</span>
+                }
+                {{ gt.text(f.label) }}
+              </button>
               @if (open() === f.id) {
                 <div class="tiers">
                   @for (t of f.tiers; track t.name + t.level; let i = $index) {
                     <button type="button" class="tier" (click)="pick(f, i)">
-                      <span class="tn">T{{ i + 1 }} · {{ affixName(t.name) }} · {{ i18n.t('cg.ilvl', { n: t.level }) }}</span>
+                      @if (kind() === 'eldritch') {
+                        <span class="tn">{{ t.name }}</span>
+                      } @else {
+                        <span class="tn">T{{ i + 1 }} · {{ affixName(t.name) }} · {{ i18n.t('cg.ilvl', { n: t.level }) }}</span>
+                      }
                       <span class="tt">{{ gt.text(t.text) }}</span>
                     </button>
                   }
@@ -160,6 +210,11 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
       text-align: left;
       font-size: var(--fs-sm);
     }
+    .kt {
+      margin-right: 0.3rem;
+      color: var(--muted);
+      font-size: var(--fs-xs);
+    }
     .fam:hover,
     .fam.open {
       background: var(--panel-2);
@@ -208,7 +263,14 @@ export class ModPoolPicker {
   readonly picked = output<StateMod>();
 
   protected readonly sources = MOD_SOURCES;
-  protected readonly kind = signal<'p' | 's' | 'bench' | 'essence'>('p');
+  protected readonly tabs = TABS;
+  protected readonly influences = INFLUENCES;
+  protected readonly kind = signal<PoolTab>('p');
+  /** Aba Influência: qual influência. */
+  protected readonly infl = signal<Influence>('shaper');
+  /** Aba Eldritch: p = Searing Exarch, s = Eater of Worlds. */
+  protected readonly side = signal<'p' | 's'>('p');
+  protected readonly needsCraftMods = computed(() => ['veiled', 'eldritch', 'enchant'].includes(this.kind()));
   protected readonly query = signal('');
   protected readonly source = signal<ModSource>('normal');
   protected readonly open = signal<string | null>(null);
@@ -250,13 +312,39 @@ export class ModPoolPicker {
     this.picked.emit({ t, k, src: 'essence', n });
   }
 
+  protected pickEnchant(t: string): void {
+    this.picked.emit({ t, k: 'i', src: 'enchant' });
+  }
+
+  protected setKind(k: PoolTab): void {
+    this.kind.set(k);
+    this.open.set(null);
+    if (['veiled', 'eldritch', 'enchant'].includes(k)) void this.data.loadCraftMods();
+  }
+
+  /** Enchants da base (Tempering, Tailoring, Harvest) + enchants da bancada da classe. */
+  protected readonly enchantList = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const bench = (this.data.groups().find((x) => x.id === 'bench')?.items ?? [])
+      .filter((b) => b.k === 'e' && (!b.c?.length || b.c.includes(this.cls())))
+      .map((b) => ({ s: 'bench', n: '', t: b.n }));
+    const all: { s: string; n: string; t: string }[] = [...this.data.enchants(this.baseName()), ...bench];
+    return all.filter((e) => !q || this.has(e.t, q) || e.n.toLowerCase().includes(q));
+  });
+
   protected readonly list = computed(() => {
     const q = this.query().trim().toLowerCase();
     const kind = this.kind();
-    if (kind !== 'p' && kind !== 's') return [];
-    return this.data
-      .families(this.baseName())
-      .filter((f) => f.kind === kind && (!q || this.has(f.label, q) || f.tiers.some((t) => t.name.toLowerCase().includes(q) || this.affixName(t.name).toLowerCase().includes(q))));
+    const base = this.baseName();
+    let fams: Family[];
+    if (kind === 'p' || kind === 's') fams = this.data.families(base).filter((f) => f.kind === kind);
+    else if (kind === 'infl') fams = this.data.specialFamilies(base, this.infl());
+    else if (kind === 'veiled') fams = this.data.specialFamilies(base, 'veiled');
+    else if (kind === 'eldritch') fams = this.data.specialFamilies(base, 'eldritch').filter((f) => f.kind === this.side());
+    else return [];
+    return fams.filter(
+      (f) => !q || this.has(f.label, q) || f.tiers.some((t) => t.name.toLowerCase().includes(q) || this.affixName(t.name).toLowerCase().includes(q)),
+    );
   });
 
   /** Busca no texto em inglês e, com a interface em português, no texto em PT. */
@@ -278,6 +366,10 @@ export class ModPoolPicker {
 
   protected pick(f: Family, i: number): void {
     const t = f.tiers[i];
-    this.picked.emit({ t: t.text, k: f.kind, src: this.source(), n: t.name });
+    const kind = this.kind();
+    if (kind === 'eldritch') this.picked.emit({ t: t.text, k: 'i', src: 'eldritch' });
+    else if (kind === 'infl') this.picked.emit({ t: t.text, k: f.kind, src: 'influence', n: t.name });
+    else if (kind === 'veiled') this.picked.emit({ t: t.text, k: f.kind, src: 'veiled', n: t.name });
+    else this.picked.emit({ t: t.text, k: f.kind, src: this.source(), n: t.name });
   }
 }

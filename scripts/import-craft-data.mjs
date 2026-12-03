@@ -18,7 +18,13 @@ const OUT = 'public/data/craft-methods.json';
 const ICON = (dds) => (dds ? 'Art/' + dds.replace(/^Art\//, '').replace(/\.dds$/, '.png') : '');
 
 /** Itens que o autor marcou como legado (ainda existem no jogo, mas não caem mais). */
-const LEGACY = new Set([]);
+const LEGACY = new Set([
+  'Djinn-Touched Vaal Orb',
+  'Augmentation Implant', 'Regal Implant', 'Exalted Implant', 'Unstable Implant',
+  'Armour Recombinator', 'Weapon Recombinator', 'Jewellery Recombinator',
+]);
+/** Todos os ressonadores alquímicos (Alchemical Resonator), confirmados pelo autor como legado. */
+const isLegacy = (name) => LEGACY.has(name) || /Alchemical Resonator$/.test(name);
 
 /** Grupos de itens de craft, pela ordem em que aparecem na aba. */
 const ITEM_GROUPS = {
@@ -69,7 +75,7 @@ const item = (b) => ({
   n: b.name,
   i: ICON(b.visual_identity?.dds_file),
   d: clean(b.properties?.description),
-  ...(LEGACY.has(b.name) ? { legacy: true } : {}),
+  ...(isLegacy(b.name) ? { legacy: true } : {}),
 });
 
 const missing = [];

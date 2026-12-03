@@ -65,13 +65,17 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   gt.text(mod/descrição), gt.label/name(nome), gt.cls(classe), componente <app-gname> (PT + inglês menor).
   Idioma do cliente do jogo (Configurações, localStorage "ec.gameLang" en|pt, experimental): regex de mapas/itens com o
   texto em PT (buildMapTokens(defs, lang), buildFamilies(..., client), buildMagicSearchLoose) e item colado em PT
-  (item-text.ts com rótulos do trade em PT; core/client-text.ts volta mods/base para o inglês). No regex de mapas em PT
-  só os mods entram (rótulos do cliente PT não conferidos). Falta conferir com um item real copiado do cliente PT.
+  (item-text.ts; core/client-text.ts volta mods/base para o inglês). item-text.ts lê também o texto avançado
+  (Ctrl+Alt+C: cabeçalhos "{ Mod Prefixo ... }" dão tipo p/s e origem, faixas "+112(100-114)" e explicações entre
+  parênteses saem). Conferido com itens reais do cliente PT em scripts/fixtures/pt-*.txt (luvas e mapa, testados no
+  test-pt-text.ts). No regex de mapas em PT entram os mods e os mínimos com rótulo conferido (MAP_PROPS.prefixPt:
+  pacote, raridade, Atlas); estado e tipos de mapa só no trade.
 - Aba Craft (src/app/craft/, serviço craft-data.service.ts): catálogo em public/data/craft-methods.json, GERADO por
   `npm run data:craft` (scripts/import-craft-data.mjs: RePoE = itens de craft, essências, fósseis, bancada; ícones em
   web.poecdn.com/image/<dds→png>; scripts/craft-manual.mjs = Harvest e Beastcraft escritos à mão a partir do poedb).
   Baixado só quando a aba abre (input active). Grupos de itens = listas de NOMES que existem no jogo (o script avisa se
-  um nome sumir); omens só os "when you use"; LEGACY = lista que o AUTOR confirma (não marcar por conta própria).
+  um nome sumir); omens só os "when you use"; LEGACY = lista que o AUTOR confirma (não marcar por conta própria): hoje Djinn-Touched Vaal Orb, Implants, Recombinators e
+  todos os Alchemical Resonators.
   Textos do jogo em inglês. Craft of Exile é só referência (não copiar dados). Não usar @use '../regex/regex-common' no
   craft.scss: travou o `ng build` sem erro.
 - Guias de craft (src/app/craft/: craft.ts = tela inicial + subabas Guias/Catálogo; guide-new = assistente
@@ -87,7 +91,13 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   sozinho (applyMethod: essência = tier mais alto com mod para a classe, prefixo/sufixo vindo de tiers[].k do
   catálogo; bancada = mod crafted). Mod pool = buildFamilies do regex de itens (data/item-mods.json, carregado só
   quando precisa) no mod-pool-picker.ts, que tem também as abas Bancada (mods p/s da bancada da classe, entram
-  "crafted") e Essências (mod de cada tier na classe, entra "essence"). Origem "implicit" (withSource) leva o mod para
+  "crafted"), Essências (mod de cada tier na classe, entra "essence"), Influência (buildFamilies com uma influência),
+  Veiled, Eldritch e Encantamentos. Veiled/eldritch/enchants vêm de public/data/craft-mods.json (GERADO pelo
+  `npm run data:items`, fora do item-mods.json para o regex de itens não mudar; baixado só quando essas abas abrem):
+  veiled = domínio "unveiled"; eldritch = implícitos do Exarch (k "p") e do Eater (k "s"), tier 1-6 pelo fim do id,
+  versões "Presence" com a condição no começo da linha; enchants = Heist de arma (Tempering) e de armadura de corpo
+  (Tailoring) e qualidade alternativa do Harvest, filtrados pela tag da base. Origem "enchant" fica acima dos
+  implícitos (rank em item-state.ts). Origem "implicit" (withSource) leva o mod para
   k = "i" (seção de implícitos no cartão, em cima) e guarda o slot em "pk" para voltar. O botão ↻ do método (essência/
   bancada) reaplica o mod no item do passo.
   Mods sempre na ordem do jogo (sortMods: implícitos, prefixos, sufixos); mods colados sem tipo ("x") ganham p/s pela

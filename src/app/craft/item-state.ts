@@ -10,7 +10,7 @@ import { ItemMod, ParsedItem, parseItemText } from './item-text';
 
 /** p = prefixo, s = sufixo, i = implícito, x = não sei (veio colado do jogo). */
 export type ModSlot = 'p' | 's' | 'i' | 'x';
-export const MOD_SOURCES = ['normal', 'implicit', 'essence', 'crafted', 'fractured', 'harvest', 'eldritch', 'veiled', 'influence', 'corrupted'] as const;
+export const MOD_SOURCES = ['normal', 'implicit', 'essence', 'crafted', 'fractured', 'harvest', 'eldritch', 'veiled', 'influence', 'corrupted', 'enchant'] as const;
 export type ModSource = (typeof MOD_SOURCES)[number];
 export type StateRarity = 'Normal' | 'Magic' | 'Rare';
 
@@ -41,22 +41,24 @@ export function stateFromText(text: string, baseNames: readonly string[]): ItemS
     r,
     mods: p.mods.map((m) => ({
       t: m.text,
-      k: m.kind === 'implicit' || m.kind === 'enchant' ? 'i' : 'x',
-      src: m.kind === 'implicit' ? 'implicit' : m.kind === 'fractured' ? 'fractured' : m.kind === 'crafted' ? 'crafted' : 'normal',
+      k: m.kind === 'implicit' || m.kind === 'enchant' ? 'i' : (m.slot ?? 'x'),
+      src: m.kind === 'implicit' ? 'implicit' : m.kind === 'enchant' ? 'enchant' : m.kind === 'fractured' ? 'fractured' : m.kind === 'crafted' ? 'crafted' : 'normal',
     })),
   };
 }
 
 const ORDER: Record<ModSlot, number> = { i: 0, p: 1, s: 2, x: 3 };
+/** Posição no item: enchants vêm antes dos implícitos (como no jogo). */
+const rank = (m: StateMod) => (m.src === 'enchant' ? -1 : ORDER[m.k]);
 
 /** Converte para o formato do cartão de item (como se fosse um item lido do jogo). `fresh` = textos novos no passo. */
 export function stateToParsed(st: ItemState, base: string, cls: string, fresh: Set<string> = new Set()): ParsedItem {
   const mods: ItemMod[] = [...st.mods]
-    .sort((a, b) => ORDER[a.k] - ORDER[b.k])
+    .sort((a, b) => rank(a) - rank(b))
     .map((m) => ({
       text: m.t,
-      kind: m.k === 'i' ? 'implicit' : m.src === 'fractured' ? 'fractured' : m.src === 'crafted' ? 'crafted' : 'explicit',
-      tag: m.src === 'normal' || (m.k === 'i' && m.src === 'implicit') ? '' : m.src,
+      kind: m.src === 'enchant' ? 'enchant' : m.k === 'i' ? 'implicit' : m.src === 'fractured' ? 'fractured' : m.src === 'crafted' ? 'crafted' : 'explicit',
+      tag: m.src === 'normal' || m.src === 'enchant' || (m.k === 'i' && m.src === 'implicit') ? '' : m.src,
       isNew: fresh.has(m.t),
     }));
   return {
@@ -74,9 +76,13 @@ export function stateToParsed(st: ItemState, base: string, cls: string, fresh: S
   };
 }
 
-/** Troca a origem do mod; "implicit" leva o mod para a seção de implícitos (e volta ao slot antigo ao sair). */
+/**
+ * Troca a origem do mod; "implicit" e "enchant" levam o mod para a seção de implícitos (e ele volta ao slot antigo
+ * ao sair). Um implícito que vira "eldritch" continua implícito (implícitos do Searing Exarch/Eater of Worlds).
+ */
 export function withSource(m: StateMod, src: ModSource): StateMod {
-  if (src === 'implicit') return { ...m, src, k: 'i', pk: m.k === 'i' ? m.pk : m.k };
+  if (src === 'implicit' || src === 'enchant') return { ...m, src, k: 'i', pk: m.k === 'i' ? m.pk : m.k };
+  if (m.k === 'i' && src === 'eldritch') return { ...m, src };
   if (m.k === 'i') {
     const { pk, ...rest } = m;
     return { ...rest, src, k: pk ?? 'x' };
@@ -92,9 +98,9 @@ export function newMods(before: ItemState | null, now: ItemState): Set<string> {
 
 const clone = (st: ItemState): ItemState => ({ r: st.r, mods: st.mods.map((m) => ({ ...m })) });
 
-/** Ordem do jogo: implícitos, prefixos, sufixos (e os de tipo desconhecido por último). */
+/** Ordem do jogo: enchants, implícitos, prefixos, sufixos (e os de tipo desconhecido por último). */
 export function sortMods(st: ItemState): ItemState {
-  return { ...st, mods: [...st.mods].sort((a, b) => ORDER[a.k] - ORDER[b.k]) };
+  return { ...st, mods: [...st.mods].sort((a, b) => rank(a) - rank(b)) };
 }
 
 /** Descobre prefixo/sufixo dos mods sem tipo (colados do jogo) comparando o texto com a mod pool da base. */

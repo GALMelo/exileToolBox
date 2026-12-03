@@ -1,5 +1,29 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Family, ItemData, buildFamilies } from '../regex/item-mods';
+import { Family, Influence, ItemData, RawMod, buildFamilies } from '../regex/item-mods';
+
+/** Enchant de Tempering Orb (arma), Tailoring Orb (armadura de corpo) ou Harvest (tipo de qualidade). */
+export interface EnchantMod {
+  s: 'tempering' | 'tailoring' | 'harvest';
+  n: string;
+  l: number;
+  t: string;
+  /** Tag que a base precisa ter: weapon, body_armour, armour. */
+  tag: string;
+}
+
+/**
+ * Mods que só a mod pool dos guias usa (public/data/craft-mods.json, gerado por `npm run data:items`).
+ * eldritch: k = "p" para o Searing Exarch e "s" para o Eater of Worlds; n = tier (Lesser...Perfect).
+ */
+export interface CraftMods {
+  generated: string;
+  veiled: RawMod[];
+  eldritch: RawMod[];
+  enchant: EnchantMod[];
+}
+
+/** Grupo especial da mod pool: uma influência, veiled ou implícitos eldritch. */
+export type SpecialPool = Influence | 'veiled' | 'eldritch';
 
 /** Custo: [nome do item, quantidade, ícone]. */
 export type Cost = [string, number, string];
@@ -65,6 +89,13 @@ export class CraftDataService {
   readonly modData = signal<ItemData | null>(null);
   private modsLoading: Promise<void> | null = null;
   private readonly familyCache = new Map<string, Family[]>();
+  /** Mods especiais (veiled, eldritch, enchants), carregados só quando a mod pool abre essas abas. */
+  readonly craftMods = signal<CraftMods | null>(null);
+  private craftModsLoading: Promise<void> | null = null;
+  // Os mesmos dados do regex com outra lista de mods (para usar buildFamilies). Um objeto por lista: o
+  // buildFamilies guarda cache por objeto.
+  private readonly veiledData = computed(() => this.withMods((c) => c.veiled));
+  private readonly eldritchData = computed(() => this.withMods((c) => c.eldritch));
 
   icon(path: string): string {
     return path ? ICON_BASE + path : '';
@@ -99,6 +130,47 @@ export class CraftDataService {
       this.familyCache.set(baseName, f);
     }
     return f;
+  }
+
+  /** Carrega public/data/craft-mods.json uma vez. */
+  loadCraftMods(): Promise<void> {
+    this.craftModsLoading ??= fetch('data/craft-mods.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: CraftMods | null) => this.craftMods.set(d))
+      .catch(() => this.craftMods.set(null));
+    return this.craftModsLoading;
+  }
+
+  private withMods(pick: (c: CraftMods) => RawMod[]): ItemData | null {
+    const data = this.modData();
+    const c = this.craftMods();
+    return data && c ? { ...data, mods: pick(c) } : null;
+  }
+
+  /**
+   * Famílias especiais da base: só os mods de uma influência (Orbes Exaltados de influência), veiled (Aisling e
+   * Veiled Orbs) ou implícitos eldritch (p = Searing Exarch, s = Eater of Worlds).
+   */
+  specialFamilies(baseName: string, pool: SpecialPool): Family[] {
+    const src = pool === 'veiled' ? this.veiledData() : pool === 'eldritch' ? this.eldritchData() : this.modData();
+    if (!src) return [];
+    const key = baseName + '|' + pool;
+    let f = this.familyCache.get(key);
+    if (!f) {
+      const base = src.bases.find((b) => b.n === baseName);
+      if (!base) f = [];
+      else if (pool === 'veiled' || pool === 'eldritch') f = buildFamilies(src, base, []);
+      else f = buildFamilies(src, base, [pool]).filter((x) => x.influence === pool);
+      this.familyCache.set(key, f);
+    }
+    return f;
+  }
+
+  /** Enchants que a base aceita (Tempering, Tailoring, Harvest), pela tag da base. */
+  enchants(baseName: string): EnchantMod[] {
+    const base = this.modData()?.bases.find((b) => b.n === baseName);
+    const list = this.craftMods()?.enchant ?? [];
+    return base ? list.filter((e) => base.t.includes(e.tag)) : [];
   }
 
   async load(): Promise<void> {

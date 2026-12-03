@@ -81,16 +81,21 @@ function segments(line: string): string[] {
  * Damos preferência às linhas que só esse mod tem. Mods sem token ficam de fora.
  */
 /**
- * Cliente em português: rótulos que todo mapa tem. São os do site de trade em PT (o rótulo exato no cliente não foi
- * conferido); as linhas de recompensa e os nomes dos mapas vêm traduzidos dos dados do jogo.
+ * Cliente em português: rótulos que todo mapa tem. "Itens do Atlas", "Raridade de Itens", "Tamanho do Grupo de
+ * Monstros", "Nível dos Monstros" e a descrição foram conferidos com um mapa copiado do cliente em PT; os outros
+ * são os do site de trade em PT. As linhas de recompensa e os nomes dos mapas vêm traduzidos dos dados do jogo.
  */
 export const COMMON_PT_LABELS = [
   'tier do mapa',
   'quantidade de itens',
   'raridade de itens',
-  'tamanho do grupo',
+  'tamanho do grupo de monstros',
   'tamanho de grupo',
   'itens do atlas',
+  'nível dos monstros',
+  'use isto em um dispositivo de mapas pessoal para ir a um mapa deste nível ou inferior',
+  'mapas são de uso único',
+  'mapa (nível',
   'nível da área',
   'nível do item',
   'qualidade',
@@ -191,11 +196,14 @@ export function buildMapTokens(defs: MapModDef[], lang?: MapTokenLang): Map<stri
 
 export type PropKey = 'pack' | 'rarity' | 'atlas' | 'maps' | 'currency' | 'scarabs' | 'divination';
 
-/** Propriedades com mínimo: começo da busca (trecho do rótulo no mapa) e filtro do trade, se houver. */
-export const MAP_PROPS: { key: PropKey; label: string; prefix: string; trade: string | null }[] = [
-  { key: 'pack', label: 'Monster Pack Size', prefix: 'r pa', trade: 'map_packsize' },
-  { key: 'rarity', label: 'Item Rarity', prefix: 'm rar', trade: 'map_iir' },
-  { key: 'atlas', label: 'Atlas Drops', prefix: 'as d', trade: 'map_bonus' },
+/**
+ * Propriedades com mínimo: começo da busca (trecho do rótulo no mapa) e filtro do trade, se houver.
+ * prefixPt = rótulo no cliente em português (só os conferidos com um mapa real; os outros ficam só no trade).
+ */
+export const MAP_PROPS: { key: PropKey; label: string; prefix: string; prefixPt?: string; trade: string | null }[] = [
+  { key: 'pack', label: 'Monster Pack Size', prefix: 'r pa', prefixPt: 'grupo de monstros:', trade: 'map_packsize' },
+  { key: 'rarity', label: 'Item Rarity', prefix: 'm rar', prefixPt: 'raridade de itens:', trade: 'map_iir' },
+  { key: 'atlas', label: 'Atlas Drops', prefix: 'as d', prefixPt: 'itens do atlas:', trade: 'map_bonus' },
   { key: 'maps', label: 'More Maps', prefix: 're maps', trade: null },
   { key: 'currency', label: 'More Currency', prefix: 'cy:', trade: null },
   { key: 'scarabs', label: 'More Scarabs', prefix: 'e sca', trade: null },
@@ -232,9 +240,11 @@ export function atLeastNum(n: number): string {
   return `(${parts.join('|')})`;
 }
 
-export function minTerm(key: PropKey, min: number): string {
+/** Termo do mínimo; no cliente em português (pt), só as propriedades com rótulo conferido. */
+export function minTerm(key: PropKey, min: number, pt = false): string {
   const p = MAP_PROPS.find((x) => x.key === key);
-  return p && min > 0 ? `"${p.prefix}.*${atLeastNum(min)}%"` : '';
+  const prefix = pt ? p?.prefixPt : p?.prefix;
+  return prefix && min > 0 ? `"${prefix}.*${atLeastNum(min)}%"` : '';
 }
 
 /* ---------------- Montagem da busca ---------------- */
@@ -283,7 +293,8 @@ export interface MapSearch {
   cut: string[];
 }
 
-export function buildMapSearch(input: MapSearchInput, tokens: Map<string, string>): MapSearch {
+/** pt = cliente em português: mínimos pelos rótulos em PT (estado e tipos de mapa ficam de fora: não conferidos). */
+export function buildMapSearch(input: MapSearchInput, tokens: Map<string, string>, pt = false): MapSearch {
   const res: MapSearch = { text: '', noToken: [], cut: [] };
   const terms: string[] = [];
   const total = (extra: string[]) => [...terms, ...extra].filter(Boolean).join(' ').length;
@@ -296,7 +307,7 @@ export function buildMapSearch(input: MapSearchInput, tokens: Map<string, string
   if (input.corrupted === 'exclude') push('"!corrupted"');
   if (input.unidentified === 'only') push('"unidentified"');
   if (input.unidentified === 'exclude') push('"!unidentified"');
-  for (const p of MAP_PROPS) push(minTerm(p.key, input.mins[p.key] ?? 0));
+  for (const p of MAP_PROPS) push(minTerm(p.key, input.mins[p.key] ?? 0, pt));
 
   // Evitar: um termo só, "!a|b|c". Os tipos de mapa excluídos entram primeiro (são curtos).
   const avoid: string[] = MAP_TYPES.filter((t) => input.mapTypes[t.key] === 'exclude').map((t) => t.regex);
