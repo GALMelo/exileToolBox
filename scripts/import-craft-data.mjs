@@ -85,6 +85,7 @@ for (const [id, names] of Object.entries(ITEM_GROUPS)) {
 }
 
 // ---------------------------------------------------------------- essências (um cartão por essência, com os tiers)
+const ESSENCE_CLASS_ALIAS = { Warstaff: 'Staff', 'Rune Dagger': 'Dagger' };
 const TIER_NAMES = ['Whispering', 'Muttering', 'Weeping', 'Wailing', 'Screaming', 'Shrieking', 'Deafening'];
 const essenceCards = new Map();
 for (const [id, e] of Object.entries(essences)) {
@@ -101,6 +102,13 @@ for (const [id, e] of Object.entries(essences)) {
     byClass[cls] = t;
     const g = mods[modId]?.generation_type;
     if (g === 'prefix' || g === 'suffix') kinds[cls] = g[0];
+  }
+  // A tabela de essências do jogo não tem colunas para Warstaff e Rune Dagger: elas usam as de Staff e Dagger.
+  for (const [cls, from] of Object.entries(ESSENCE_CLASS_ALIAS)) {
+    if (!byClass[cls] && byClass[from]) {
+      byClass[cls] = byClass[from];
+      if (kinds[from]) kinds[cls] = kinds[from];
+    }
   }
   card.tiers.push({ n: b.name, t: m?.[1] ? TIER_NAMES.indexOf(m[1]) + 1 : 0, ilvl: e.item_level_restriction ?? 0, mods: byClass, k: kinds });
   card.i = ICON(b.visual_identity?.dds_file); // fica o ícone do tier mais alto

@@ -25,6 +25,11 @@ const contempt = find('essence', 'Essence of Contempt');
 const b = applyMethod(emptyState(), 'essence', contempt, 'Two Hand Axe');
 check(b?.r === 'Rare' && b.mods[0].src === 'essence' && b.mods[0].k === 'p' && /Physical Damage/.test(b.mods[0].t), 'Contempt: prefixo de dano físico, raro');
 
+// Warstaff (Ezomyte Staff) e Rune Dagger usam os mods de essência de Staff e Dagger.
+for (const cls of ['Warstaff', 'Rune Dagger']) {
+  const e = applyMethod(emptyState(), 'essence', contempt, cls);
+  check(!!e && /Physical Damage/.test(e.mods[0].t), `essência aplica em ${cls}`);
+}
 // Origem "implicit": vai para os implícitos (seção de cima) e volta ao slot antigo.
 const imp = withSource(b!.mods[0], 'implicit');
 check(imp.k === 'i' && imp.pk === 'p', 'implicit leva para k=i guardando o slot');
