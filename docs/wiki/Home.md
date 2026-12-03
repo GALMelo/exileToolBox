@@ -21,6 +21,7 @@ in Portuguese and English.
 | [Regex](Regex) | [Regex](Regex-EN) |
 | [Filtros](Filtros) | [Filters](Filters) |
 | [Trade](Trade) | [Trade](Trade-EN) |
+| [Craft](Craft) | [Craft](Craft-EN) |
 | [Configurações](Configuracoes) (aparência, tema, atalho) | [Settings](Settings) (appearance, theme, shortcut) |
 
 ## Download

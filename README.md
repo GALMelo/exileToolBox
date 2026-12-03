@@ -11,8 +11,8 @@ exilado durante a liga.
 Toolbox for **Path of Exile 1**. Exile Toolbox is an aggregator: it brings together features that are usually
 spread across several platforms (prices, filters, regex, trade), to make the exile's life easier during the league.
 
-> Versão 0.1.3, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens), **Filtros** (personalizar filtros do FilterBlade/NeverSink) e **Trade** (links do trade salvos em grupos).
-> Version 0.1.3, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items), **Filters** (customize FilterBlade/NeverSink filters) and **Trade** (saved trade links in groups).
+> Versão 0.1.4, em desenvolvimento. Abas: **Economia** (preços do poe.ninja), **Regex** (mapas e itens), **Filtros** (personalizar filtros do FilterBlade/NeverSink), **Trade** (links do trade salvos em grupos) e **Craft** (catálogo dos métodos de craft).
+> Version 0.1.4, in development. Tabs: **Economy** (poe.ninja prices), **Regex** (maps and items), **Filters** (customize FilterBlade/NeverSink filters), **Trade** (saved trade links in groups) and **Craft** (catalog of crafting methods).
 
 ## Wiki
 Como instalar e usar cada função: **[Wiki do Exile Toolbox](https://github.com/GALMelo/exileToolBox/wiki)**
@@ -51,6 +51,7 @@ This project uses **SignPath Foundation** for code signing (see [Code signing po
 | `npm run build` | Compila só a interface (Angular). |
 | `npm run test:regex` | Testa os geradores de regex (mapas e itens). |
 | `npm run data:items` | Atualiza bases e mods de item (RePoE). Rodar a cada liga. |
+| `npm run data:craft` | Atualiza o catálogo da aba Craft (RePoE + Harvest/Beastcraft do poedb). Rodar a cada liga. |
 | `npm run data:maps` | Atualiza os mods de mapa (RePoE + trade da GGG). Rodar a cada liga. |
 | `npm run check:i18n` | Confere se todo texto está em português e inglês. |
 | `npm run dist:teste` | Gera o instalador e o portátil em `src-tauri/target/release/bundle/nsis/`. |
@@ -82,6 +83,7 @@ Quatro aparências embutidas (Toolbox, a padrão com as cores do ícone, Exilado
 ## Créditos / Credits
 - Preços: [poe.ninja](https://poe.ninja). Ícones: Grinding Gear Games.
 - Mods de mapa: [RePoE](https://github.com/repoe-fork/repoe) (MIT). Ideia da aba Regex: [poe.re](https://poe.re) (código não reaproveitado).
+- Craft: itens de craft, essências, fósseis e bancada do [RePoE](https://github.com/repoe-fork/repoe) (MIT); Harvest e Beastcraft com base no [poedb](https://poedb.tw). Referência de organização: [Craft of Exile](https://www.craftofexile.com) (nenhum dado copiado).
 - Filtros: feitos para os filtros do [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter) gerados no [FilterBlade](https://www.filterblade.xyz).
 - [Guia do Exilado](https://github.com/zahduk/guia-do-exilado) (MIT, de outro autor, para o PoE2): o regex de mapas,
   a paleta e a escala de fontes da aparência "Exilado" e os scripts de release foram adaptados dele.

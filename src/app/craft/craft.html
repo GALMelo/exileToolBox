@@ -1,0 +1,177 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>{{ i18n.t('craft.title') }}</h1>
+      <p class="sub">{{ i18n.t('craft.subtitle') }}</p>
+    </div>
+    <input class="search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="i18n.t('craft.search')" />
+  </header>
+
+  @if (data.loading()) {
+    <p class="hint">{{ i18n.t('craft.loading') }}</p>
+  } @else if (data.error()) {
+    <p class="err">{{ i18n.t('craft.loadError') }}</p>
+  } @else if (groups().length) {
+    <div class="body">
+      <nav class="groups" [attr.aria-label]="i18n.t('craft.title')">
+        @for (g of groups(); track g.id) {
+          <button [class.on]="!query() && group() === g.id" (click)="pick(g.id)">
+            <span>{{ groupLabel(g.id) }}</span>
+            <span class="n">{{ g.items.length }}</span>
+          </button>
+        }
+      </nav>
+
+      <div class="main">
+        @if (query()) {
+          <p class="hint">{{ i18n.t('craft.results', { n: rows().length }) }}</p>
+        } @else {
+          <p class="hint">{{ i18n.t($any('craft.help.' + group())) }}</p>
+        }
+
+        <!-- Filtros da bancada -->
+        @if (!query() && group() === 'bench') {
+          <div class="filters">
+            <select [value]="benchClass()" (change)="benchClass.set($any($event.target).value)" [attr.aria-label]="i18n.t('craft.itemClass')">
+              <option value="">{{ i18n.t('craft.allClasses') }}</option>
+              @for (c of benchClasses(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+            <div class="chips">
+              @for (k of benchKinds; track k) {
+                <button [class.on]="benchKind() === k" (click)="benchKind.set($any(k))">{{ k ? kindLabel(k) : i18n.t('craft.allKinds') }}</button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Essências: escolher tier e classe para ver o mod -->
+        @if (!query() && group() === 'essence') {
+          <div class="filters">
+            <label class="inline">
+              {{ i18n.t('craft.tier') }}
+              <select [value]="essenceTier()" (change)="essenceTier.set(+$any($event.target).value)">
+                @for (t of essenceTiers; track t) {
+                  <option [value]="t" [selected]="essenceTier() === t">{{ i18n.t($any('craft.essTier.' + t)) }}</option>
+                }
+              </select>
+            </label>
+            <label class="inline">
+              {{ i18n.t('craft.itemClass') }}
+              <select [value]="essenceClass()" (change)="essenceClass.set($any($event.target).value)">
+                @for (c of essenceClasses(); track c) {
+                  <option [value]="c" [selected]="essenceClass() === c">{{ c }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        }
+
+        @if (!rows().length) {
+          <p class="hint">{{ i18n.t('craft.none') }}</p>
+        }
+
+        @if (isList() && !query()) {
+          <ul class="list">
+            @for (r of rows(); track r.item) {
+              <ng-container *ngTemplateOutlet="row; context: { $implicit: r }" />
+            }
+          </ul>
+        } @else {
+          <div class="grid">
+            @for (r of rows(); track r.item) {
+              @if (r.group === 'bench' || r.group === 'harvest' || r.group === 'beast') {
+                <ul class="list span"><ng-container *ngTemplateOutlet="row; context: { $implicit: r }" /></ul>
+              } @else {
+                <article class="card" [class.legacy]="r.item.legacy">
+                  <div class="card-head">
+                    @if (r.item.i) {
+                      <img [src]="data.icon(r.item.i)" alt="" loading="lazy" />
+                    }
+                    <div class="titles">
+                      <h3>{{ r.item.n }}</h3>
+                      <div class="tags">
+                        @if (query()) {
+                          <span class="tag">{{ groupLabel(r.group) }}</span>
+                        }
+                        @if (r.item.legacy) {
+                          <span class="tag legacy">{{ i18n.t('craft.legacy') }}</span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  @if (r.item.d) {
+                    <p class="desc">{{ r.item.d }}</p>
+                  }
+                  @if (r.item.fx?.length) {
+                    <ul class="fx">
+                      @for (f of r.item.fx; track f) {
+                        <li [class.neg]="f.startsWith('No ') || f.startsWith('Less ')">{{ f }}</li>
+                      }
+                    </ul>
+                  }
+                  @if (r.item.tiers?.length) {
+                    @let em = essenceMod(r.item);
+                    @if (em) {
+                      <p class="mod">
+                        <span class="muted">{{ em.tier }} · {{ essenceClass() }}</span>
+                        <span>{{ em.mod || i18n.t('craft.noModForClass') }}</span>
+                      </p>
+                    }
+                  }
+                </article>
+              }
+            }
+          </div>
+        }
+
+        <p class="credit">{{ i18n.t('craft.credit', { date: data.generated() }) }}</p>
+      </div>
+    </div>
+  }
+</section>
+
+<!-- Linha de lista (bancada, Harvest, Beastcraft) -->
+<ng-template #row let-r>
+  <li class="row" [class.legacy]="r.item.legacy">
+    @if (r.item.i) {
+      <img [src]="data.icon(r.item.i)" alt="" loading="lazy" />
+    }
+    <div class="row-main">
+      <span class="row-name">{{ r.item.n }}</span>
+      <span class="row-meta">
+        @if (query()) {
+          <span class="tag">{{ groupLabel(r.group) }}</span>
+        }
+        @if (r.item.k) {
+          <span [class]="'tag kind-' + r.item.k">{{ kindLabel(r.item.k) }}</span>
+        }
+        @if (r.item.g) {
+          <span class="tag">{{ subLabel(r.group, r.item.g) }}</span>
+        }
+        @if (r.item.c?.length) {
+          <span class="muted" [title]="r.item.c.join(', ')">{{ classesShort(r.item.c) }}</span>
+        }
+        @if (r.item.beasts?.length) {
+          <span class="muted">{{ i18n.t('craft.beasts') }}: {{ r.item.beasts.join(', ') }}</span>
+        }
+        @if (r.item.note) {
+          <span class="muted">{{ r.item.note }}</span>
+        }
+      </span>
+    </div>
+    @if (r.item.cost?.length) {
+      <span class="cost">
+        @for (c of r.item.cost; track $index) {
+          <span class="cost-item" [title]="c[0]">
+            @if (c[2]) {
+              <img [src]="data.icon(c[2])" [alt]="c[0]" loading="lazy" />
+            }
+            {{ c[1] }}×
+          </span>
+        }
+      </span>
+    }
+  </li>
+</ng-template>

@@ -6,6 +6,7 @@
 - [Regex](Regex)
 - [Filtros](Filtros)
 - [Trade](Trade)
+- [Craft](Craft)
 - [Configurações](Configuracoes)
 
 **English**
@@ -14,6 +15,7 @@
 - [Regex](Regex-EN)
 - [Filters](Filters)
 - [Trade](Trade-EN)
+- [Craft](Craft-EN)
 - [Settings](Settings)
 
 [Download](https://github.com/GALMelo/exileToolBox/releases/latest)

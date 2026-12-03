@@ -1,0 +1,130 @@
+// Métodos de craft que NÃO são itens do jogo (não vêm no RePoE): Harvest (Horticrafting) e Beastcraft (Bestiário).
+// Listas escritas à mão a partir do poedb (https://poedb.tw/us/Horticrafting e https://poedb.tw/us/Bestiary_Recipe),
+// consultado em 2026-12-03. O texto de cada craft é o do jogo (em inglês). Dados do jogo © Grinding Gear Games.
+// Revisar a cada liga: o poedb não marca o que foi removido.
+
+/** Custo em lifeforce: [tipo, quantidade]. W = Wild, V = Vivid, P = Primal, S = Sacred, R = Crystallised Rancour. */
+const reforgeTag = (tag, cost) => ({
+  n: `Reforge a Rare item with random modifiers, including a ${tag} modifier`,
+  g: 'reforge',
+  cost,
+});
+const addRemove = (tag, cost) => ({
+  n: `Add a new ${tag} modifier and remove another random modifier from a non-Influenced item`,
+  g: 'addRemove',
+  cost,
+});
+const resist = (a, b, cost) => ({
+  n: `Change a modifier that grants ${a} Resistance into a similar-tier modifier that grants ${b} Resistance`,
+  g: 'resist',
+  cost,
+});
+const damage = (a, b, cost) => ({
+  n: `Change a modifier that grants ${a} Damage into a similar-tier modifier that grants ${b} Damage`,
+  g: 'damage',
+  cost,
+});
+const bodyEnchant = (what, life) => ({
+  n: `Enchant Body Armour. Quality does not increase its Defences, grants ${what} per 2% quality`,
+  g: 'enchantBody',
+  cost: [[life, 3250]],
+});
+const weaponEnchant = (n, life) => ({ n, g: 'enchantWeapon', cost: [[life, 5000]] });
+
+export const HARVEST = [
+  reforgeTag('Fire', [['W', 50]]),
+  reforgeTag('Cold', [['V', 50]]),
+  reforgeTag('Lightning', [['P', 50]]),
+  reforgeTag('Physical', [['V', 50]]),
+  reforgeTag('Life', [['W', 75]]),
+  reforgeTag('Defence', [['P', 75]]),
+  reforgeTag('Chaos', [['V', 100]]),
+  reforgeTag('Attack', [['W', 75]]),
+  reforgeTag('Caster', [['P', 75]]),
+  reforgeTag('Speed', [['V', 150]]),
+  reforgeTag('Critical', [['P', 150]]),
+  reforgeTag('Minion', [['P', 200], ['R', 3]]),
+  reforgeTag('Elemental', [['W', 200], ['R', 1]]),
+  reforgeTag('Attribute', [['V', 200], ['R', 2]]),
+  reforgeTag('Mana', [['P', 200], ['R', 2]]),
+  reforgeTag('Drop', [['V', 200], ['R', 1]]),
+  { n: 'Reforge a Rare item, being more likely to receive the same modifier types', g: 'reforgeOther', cost: [['W', 200]] },
+  { n: 'Reforge a Rare item, being less likely to receive the same modifier types', g: 'reforgeOther', cost: [['W', 200]] },
+  { n: 'Reforge an Influenced Rare item with random modifiers, including a Influence modifier', g: 'reforgeOther', cost: [['P', 5000], ['S', 1]] },
+  { n: 'Randomise the Influence types on an Influenced Normal, Magic or Rare Item, as well as reforging it', g: 'reforgeOther', cost: [['P', 1000]] },
+  addRemove('Fire', [['W', 15000], ['S', 1]]),
+  addRemove('Cold', [['V', 15000], ['S', 1]]),
+  addRemove('Lightning', [['P', 15000], ['S', 1]]),
+  addRemove('Physical', [['V', 15000], ['S', 1]]),
+  addRemove('Life', [['W', 17500], ['S', 1]]),
+  addRemove('Defence', [['P', 17500], ['S', 1]]),
+  addRemove('Chaos', [['V', 17500], ['S', 1]]),
+  addRemove('Attack', [['W', 17500], ['S', 1]]),
+  addRemove('Caster', [['P', 17500], ['S', 1]]),
+  addRemove('Speed', [['V', 20000], ['S', 1]]),
+  addRemove('Critical', [['P', 20000], ['S', 1]]),
+  resist('Cold', 'Fire', [['P', 300], ['W', 300]]),
+  resist('Lightning', 'Fire', [['V', 300], ['W', 300]]),
+  resist('Fire', 'Cold', [['W', 300], ['P', 300]]),
+  resist('Lightning', 'Cold', [['V', 300], ['P', 300]]),
+  resist('Fire', 'Lightning', [['W', 300], ['V', 300]]),
+  resist('Cold', 'Lightning', [['P', 300], ['V', 300]]),
+  damage('Cold', 'Fire', [['P', 300], ['W', 300], ['R', 1]]),
+  damage('Lightning', 'Fire', [['V', 300], ['W', 300], ['R', 1]]),
+  damage('Fire', 'Cold', [['W', 300], ['P', 300], ['R', 1]]),
+  damage('Lightning', 'Cold', [['V', 300], ['P', 300], ['R', 1]]),
+  damage('Fire', 'Lightning', [['W', 300], ['V', 300], ['R', 1]]),
+  damage('Cold', 'Lightning', [['P', 300], ['V', 300], ['R', 1]]),
+  bodyEnchant('+1 Maximum Life', 'W'),
+  bodyEnchant('+1 Maximum Mana', 'P'),
+  bodyEnchant('+1 Strength', 'W'),
+  bodyEnchant('+1 Dexterity', 'V'),
+  bodyEnchant('+1 Intelligence', 'P'),
+  bodyEnchant('+1% Fire Resistance', 'W'),
+  bodyEnchant('+1% Cold Resistance', 'V'),
+  bodyEnchant('+1% Lightning Resistance', 'P'),
+  weaponEnchant('Enchant a Melee Weapon: +0.1 metres to Weapon Range per 10% Quality', 'W'),
+  weaponEnchant('Enchant a Weapon: 1% increased Area of Effect per 4% Quality', 'W'),
+  weaponEnchant('Enchant a Weapon: 1% increased Accuracy per 2% Quality', 'V'),
+  weaponEnchant('Enchant a Weapon: 1% increased Attack Speed per 8% Quality', 'V'),
+  weaponEnchant('Enchant a Weapon: 1% increased Critical Strike Chance per 4% Quality', 'P'),
+  weaponEnchant('Enchant a Weapon: 1% increased Elemental Damage per 2% Quality', 'P'),
+  { n: 'Change a stack of Fossils into a different type of Fossil', g: 'stack', cost: [['W', 30]] },
+  { n: 'Change a stack of Catalysts into a different type of Catalyst', g: 'stack', cost: [['V', 30]] },
+  { n: 'Change a stack of Essences into another Essence of the same tier', g: 'stack', cost: [['P', 30]] },
+];
+
+/** Receitas do Bestiário para craft de itens (sem as de mapa, de único e de portal). */
+export const BEASTCRAFT = [
+  { n: 'Modify Mods on an Item: Add a Suffix, Remove a Random Prefix', g: 'mods', note: 'Rare items', beasts: ['Farric Lynx Alpha'] },
+  { n: 'Modify Mods on an Item: Add a Prefix, Remove a Random Suffix', g: 'mods', note: 'Rare items', beasts: ['Farric Wolf Alpha'] },
+  { n: 'Modify Mods on an Item: Add a crafted Meta-modifier to a non-Unique Item', g: 'mods', beasts: ['Wild Bristle Matron'] },
+  { n: 'Modify Mods on an Item: Add a Mod to a Shaper Item', g: 'influence', beasts: ['Fenumal Devourer', 'Craicic Maw'] },
+  { n: 'Modify Mods on an Item: Add a Mod to an Elder Item', g: 'influence', beasts: ['Saqawine Blood Viper', 'Craicic Maw'] },
+  { n: 'Modify Mods on an Item: Add a Mod to a Crusader Item', g: 'influence', beasts: ['Farric Goliath', 'Craicic Maw'] },
+  { n: 'Modify Mods on an Item: Add a Mod to a Redeemer Item', g: 'influence', beasts: ['Fenumal Queen', 'Craicic Maw'] },
+  { n: 'Modify Mods on an Item: Add a Mod to a Hunter Item', g: 'influence', beasts: ['Craicic Watcher', 'Craicic Maw'] },
+  { n: 'Modify Mods on an Item: Add a Mod to a Warlord Item', g: 'influence', beasts: ['Fenumal Scrabbler', 'Craicic Maw'] },
+  { n: 'Create an Imprint: Of a Magic Item', g: 'imprint', beasts: ['Craicic Croaker'] },
+  { n: 'Create an Imprint: Of a Rare Talisman', g: 'imprint', beasts: ['Fenumal Plagued Arachnid'] },
+  { n: 'Apply a Hinekora\'s Lock: To a Magic Item', g: 'imprint', beasts: ['Craicic Croaker', 'Black Mórrigan'] },
+  { n: 'Fracture a Modifier: On a Rare Talisman with at least 4 modifiers', g: 'talisman', note: 'Not Influenced or Fractured', beasts: ['Farric Frost Hellion Alpha'] },
+  { n: 'Fracture two Modifiers: On a Rare Talisman with at least 6 modifiers', g: 'talisman', beasts: ['Fenumal Plagued Arachnid', 'Black Mórrigan'] },
+  { n: 'Transform an Item: Reroll a Talisman Base Type', g: 'talisman', note: 'Retains Implicit and Explicit Modifiers', beasts: ['Craicic Squid'] },
+  { n: 'Modify an Item: to Have Maximum Possible Links', g: 'sockets', beasts: ['Craicic Sand Spitter', 'Black Mórrigan'] },
+  { n: 'Modify an Item: to Have Maximum Possible Number of Sockets', g: 'sockets', beasts: ['Craicic Shield Crab', 'Black Mórrigan'] },
+  { n: 'Create an Item: Fully-linked Six-socket Rare', g: 'sockets', beasts: ['Saqawine Vulture'] },
+  { n: 'Create a Rare: Four-Linked Helmet', g: 'sockets', beasts: ['Saqawine Rhoa'] },
+  { n: 'Modify Mods on an Item: Reroll a Watcher\'s Eye Modifier', g: 'unique', note: 'Cannot reroll Maximum Life, Mana or Energy Shield modifiers', beasts: ['Wild Hellion Alpha'] },
+  { n: 'Transform an Item: Reroll a Synthesis Implicit Modifier on a Unique Item', g: 'unique', beasts: ['Vivid Vulture'] },
+  { n: 'Craft an Aspect Skill onto an Item: Aspect of the Cat', g: 'aspect', beasts: ['Farrul, First of the Plains'] },
+  { n: 'Craft an Aspect Skill onto an Item: Aspect of the Avian', g: 'aspect', beasts: ['Saqawal, First of the Sky'] },
+  { n: 'Craft an Aspect Skill onto an Item: Aspect of the Spider', g: 'aspect', beasts: ['Fenumus, First of the Night'] },
+  { n: 'Craft an Aspect Skill onto an Item: Aspect of the Crab', g: 'aspect', beasts: ['Craiceann, First of the Deep'] },
+  ...['of Convection', 'of Damping', 'of Sealing', 'of Earthing', 'of the Antitoxin', 'of Warding'].map((s) => ({
+    n: `Add a Mod to a Life or Mana Flask: Adds "${s}"`, g: 'flask', note: 'Requires no existing Suffix', beasts: [],
+  })),
+  ...['of the Lizard', 'of the Skunk', 'of the Conger', 'of the Deer', 'of the Urchin'].map((s) => ({
+    n: `Add a Mod to a Utility Flask: Adds "${s}"`, g: 'flask', note: 'Requires no existing Suffix', beasts: [],
+  })),
+];

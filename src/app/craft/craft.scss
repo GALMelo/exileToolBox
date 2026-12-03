@@ -1,0 +1,350 @@
+// Aba Craft: catálogo de métodos de craft. (Não usar @use do regex-common aqui: travava o build.)
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.2rem var(--page-x) 0.8rem;
+  gap: 0.8rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+
+  .search {
+    width: 20rem;
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.55rem;
+    color: var(--text);
+    outline: none;
+
+    &:focus {
+      border-color: var(--accent);
+    }
+  }
+}
+
+h1 {
+  font-family: var(--font-title);
+  font-size: var(--fs-2xl);
+  color: var(--title);
+}
+
+.sub,
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.err {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 1rem;
+}
+
+/* ---- grupos (menu da esquerda) */
+
+.groups {
+  flex: 0 0 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow: auto;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.7rem;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    text-align: left;
+
+    &:hover {
+      background: var(--panel);
+      color: var(--title);
+    }
+    &.on {
+      border-color: var(--accent);
+      background: var(--panel-2);
+      color: var(--accent-2);
+    }
+  }
+  .n {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding-right: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+
+  select {
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    padding: 0.3rem 0.5rem;
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+  .inline {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  button {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-size: var(--fs-xs);
+    color: var(--text-2);
+
+    &.on {
+      border-color: var(--accent);
+      background: var(--panel-2);
+      color: var(--accent-2);
+    }
+  }
+}
+
+/* ---- grade de cartões */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.6rem;
+  align-items: start;
+
+  .span {
+    grid-column: 1 / -1;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+
+  &:hover {
+    border-color: var(--line-2);
+  }
+  &.legacy {
+    opacity: 0.75;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  img {
+    width: 2.6rem;
+    height: 2.6rem;
+    object-fit: contain;
+    flex: none;
+  }
+}
+
+.titles {
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    color: var(--title);
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.tag {
+  padding: 0.02rem 0.45rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+
+  &.legacy {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  &.kind-p,
+  &.kind-s {
+    border-color: var(--accent-dim);
+    color: var(--accent-2);
+  }
+  &.kind-e {
+    color: var(--mod);
+  }
+}
+
+.desc {
+  margin: 0;
+  color: var(--mod);
+  font-size: var(--fs-sm);
+  white-space: pre-line;
+}
+
+.fx {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ok);
+  font-size: var(--fs-sm);
+
+  .neg {
+    color: var(--danger);
+  }
+}
+
+.mod {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--mod);
+  font-size: var(--fs-sm);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* ---- lista (bancada, Harvest, Beastcraft) */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+
+  > img {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+    flex: none;
+  }
+  &.legacy {
+    opacity: 0.75;
+  }
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.row-name {
+  color: var(--mod);
+  font-size: var(--fs-sm);
+}
+
+.row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex: none;
+}
+
+.cost-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+
+  img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+  }
+}
+
+.credit {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

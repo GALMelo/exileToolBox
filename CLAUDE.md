@@ -9,7 +9,8 @@ serve só de referência. Nunca tratá-lo como projeto do autor nem usar a reput
 Stack: Tauri 2 (Rust, em src-tauri/) + Angular standalone/zoneless (src/).
 
 Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink),
-aba Regex (mapas e itens, no estilo do poe.re) e aba Trade (grupos de links salvos do trade oficial).
+aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvos do trade oficial) e aba Craft
+(catálogo dos métodos de craft; próximo passo: guias de craft passo a passo, sem emulador).
 - Bandeja (lib.rs): fechar a janela (X) só esconde; o app fica na bandeja (clique esquerdo abre; menu "Abrir" e
   "Sair", que encerra de vez). Textos do menu vêm da interface (comando tray_labels, chaves tray.* no i18n).
   tauri-plugin-single-instance: abrir o EXE de novo mostra a janela existente.
@@ -55,10 +56,17 @@ aba Regex (mapas e itens, no estilo do poe.re) e aba Trade (grupos de links salv
 - Aba Trade (src/app/trade/, serviço trade-links.service.ts, localStorage "ec.tradeGroups"): grupos com links do
   trade. Só aceita https em pathofexile.com (ou subdomínio) com caminho /trade/ (PoE2 /trade2/ fica de fora); a regra
   vale na interface (normalize) e no Rust (trade::link_url, comando trade_open_link), que abre no navegador.
+- Aba Craft (src/app/craft/, serviço craft-data.service.ts): catálogo em public/data/craft-methods.json, GERADO por
+  `npm run data:craft` (scripts/import-craft-data.mjs: RePoE = itens de craft, essências, fósseis, bancada; ícones em
+  web.poecdn.com/image/<dds→png>; scripts/craft-manual.mjs = Harvest e Beastcraft escritos à mão a partir do poedb).
+  Baixado só quando a aba abre (input active). Grupos de itens = listas de NOMES que existem no jogo (o script avisa se
+  um nome sumir); omens só os "when you use"; LEGACY = lista que o AUTOR confirma (não marcar por conta própria).
+  Textos do jogo em inglês. Craft of Exile é só referência (não copiar dados). Não usar @use '../regex/regex-common' no
+  craft.scss: travou o `ng build` sem erro.
 - Wiki (GitHub Wiki, PT + EN): fonte em docs/wiki/ (Home, _Sidebar, páginas PT e EN, images/). Ao mudar uma função ou
   tela, atualizar a página dela nas duas línguas e publicar de novo no repositório da wiki
   (https://github.com/GALMelo/exileToolBox.wiki.git: copiar docs/wiki para lá, commit, push).
-- Abas do menu: ordem padrão Economia → Regex → Filtros → Trade; o jogador muda a ordem e liga/desliga cada uma em
+- Abas do menu: ordem padrão Economia → Regex → Filtros → Trade → Craft; o jogador muda a ordem e liga/desliga cada uma em
   ⚙ Configurações (src/app/settings/, serviço core/tabs.service.ts, localStorage "ec.tabs"). Aba desligada
   nem é criada. Ao criar aba nova: incluir em DEFAULT_TABS e nos rótulos (app.ts, settings.ts).
 - Aparências: core/theme.service.ts (Toolbox = padrão, Exilado, Minimal, Atlas; escuro/claro/sistema) aplica os tokens no <html>.
@@ -109,4 +117,6 @@ Regras do projeto (várias vieram como referência do Guia do Exilado):
   (confere product-name "Exile Toolbox" e product-version = versão). Publicar com publish-release.ps1 -SignedDir.
   O README precisa manter as seções "Privacidade" e "Code signing policy" (exigência do SignPath); ao mudar o que
   o app acessa na rede, atualizar a seção Privacidade.
+- PowerShell 5.1: Get-Content/Set-Content sem -Encoding leem/gravam ANSI e põem BOM: estragam acentos e o
+  tauri.conf.json. Editar arquivos com Edit, node ou sed.
 - Responder em português do Brasil. Dizer claramente o que não foi testado dentro do jogo.

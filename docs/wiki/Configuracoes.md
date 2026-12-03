@@ -59,7 +59,7 @@ Padrão: **Ctrl + Espaço**.
 
 Mude a ordem das abas com as setas **▲ ▼** e mostre ou esconda cada uma com o interruptor. Abas desligadas não
 carregam nada. Pelo menos uma aba fica sempre ligada. **Restaurar padrão** volta para Economia → Regex → Filtros →
-Trade.
+Trade → Craft.
 
 ## Idioma da interface
 

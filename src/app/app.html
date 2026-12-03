@@ -23,6 +23,9 @@
   @if (tabs.isEnabled('trade')) {
     <app-trade [hidden]="page() !== 'trade'" />
   }
+  @if (tabs.isEnabled('craft')) {
+    <app-craft [hidden]="page() !== 'craft'" [active]="page() === 'craft'" />
+  }
   @if (page() === 'settings') {
     <app-settings />
   }

@@ -58,7 +58,7 @@ Default: **Ctrl + Space**.
 ## Menu tabs
 
 Change the tab order with the **▲ ▼** arrows and show or hide each tab with its switch. Disabled tabs load nothing.
-At least one tab always stays on. **Restore default** goes back to Economy → Regex → Filters → Trade.
+At least one tab always stays on. **Restore default** goes back to Economy → Regex → Filters → Trade → Craft.
 
 ## Interface language
 
