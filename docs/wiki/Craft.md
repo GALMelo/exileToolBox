@@ -43,6 +43,10 @@ speed", com o item de exemplo.
 ![Editor do item](images/craft-item.png)
 
 - **+ Adicionar próximo passo** cria o seguinte. Use **▲ ▼** para reordenar e **Excluir** para tirar.
+- **✓ Finalizar guia**, ao lado, marca o guia como pronto e abre ele: aparece a página **Item final** (o item pronto e o
+  resumo dos passos) e o resultado final já na primeira página. Na lista, o guia fica como **Finalizado** (os outros
+  aparecem **Em andamento**).
+- No item, os **prefixos ficam sempre acima dos sufixos**, como no jogo.
 - O editor **salva sozinho**.
 
 ### Seguir um guia

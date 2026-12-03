@@ -555,3 +555,27 @@ textarea {
     }
   }
 }
+
+.end-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+
+  .btn {
+    align-self: auto;
+  }
+}
+
+.summary {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--text);
+  font-size: var(--fs-sm);
+
+  .muted {
+    color: var(--muted);
+  }
+}

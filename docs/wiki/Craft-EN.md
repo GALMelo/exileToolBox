@@ -43,6 +43,10 @@ movement speed", with the example item.
 ![Item editor](images/craft-item.png)
 
 - **+ Add next step** creates the next one. Use **▲ ▼** to reorder and **Delete** to remove.
+- **✓ Finish guide**, next to it, marks the guide as done and opens it: a **Final item** page appears (the finished item
+  and a summary of the steps) and the final result shows on the first page. In the list, the guide shows as
+  **Finished** (the others show **In progress**).
+- On the item, **prefixes always stay above suffixes**, as in game.
 - The editor **saves by itself**.
 
 ### Follow a guide

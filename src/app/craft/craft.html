@@ -71,7 +71,10 @@
                   }
                   <span class="gt">
                     <span class="gname">{{ g.title || g.base.name }}</span>
-                    <span class="gmeta">{{ g.base.name }} · {{ i18n.t('cg.stepsCount', { n: g.steps.length }) }} · {{ date(g.updated) }}</span>
+                    <span class="gmeta">
+                      <span [class]="'state ' + (g.done ? 'done' : 'draft')">{{ g.done ? i18n.t('cg.stateDone') : i18n.t('cg.stateDraft') }}</span>
+                      {{ g.base.name }} · {{ i18n.t('cg.stepsCount', { n: g.steps.length }) }} · {{ date(g.updated) }}
+                    </span>
                   </span>
                 </button>
                 <div class="gactions">

@@ -50,7 +50,8 @@ export interface ThemeDef {
 
 const GARAMOND = "'EB Garamond', Garamond, Georgia, serif";
 const CINZEL = "'Cinzel', 'Trajan Pro', Georgia, serif";
-const SANS = "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif";
+/** Fonte padrão do app (embutida via @fontsource): Source Sans 3. */
+const SANS = "'Source Sans 3', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif";
 
 export const BUILT_IN_THEMES: ThemeDef[] = [
   {
@@ -201,7 +202,7 @@ export const BUILT_IN_THEMES: ThemeDef[] = [
     nameKey: 'theme.atlas',
     descKey: 'theme.atlas.desc',
     builtIn: true,
-    fonts: { title: "Bahnschrift, 'Segoe UI', system-ui, sans-serif", body: "'Segoe UI', system-ui, sans-serif" },
+    fonts: { title: "Bahnschrift, 'Source Sans 3', 'Segoe UI', system-ui, sans-serif", body: SANS },
     radius: '2px',
     radiusSm: '2px',
     dark: {

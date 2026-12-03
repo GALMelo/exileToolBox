@@ -123,6 +123,9 @@
       </section>
     }
 
-    <button class="btn add" (click)="addStep()">+ {{ i18n.t('cg.addStep') }}</button>
+    <div class="end-actions">
+      <button class="btn ghost" (click)="addStep()">+ {{ i18n.t('cg.addStep') }}</button>
+      <button class="btn" (click)="finish()">✓ {{ g.done ? i18n.t('cg.finishAgain') : i18n.t('cg.finish') }}</button>
+    </div>
   </div>
 }

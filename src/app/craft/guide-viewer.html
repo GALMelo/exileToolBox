@@ -9,8 +9,8 @@
     <!-- Progresso: clique num número para pular -->
     <nav class="progress" [attr.aria-label]="i18n.t('cg.progress')">
       @for (i of pages(); track i) {
-        <button [class.on]="page() === i" [class.done]="page() > i" (click)="page.set(i)" [attr.aria-label]="i === 0 ? i18n.t('cg.startItem') : i18n.t('cg.stepN', { n: i })">
-          {{ i === 0 ? '★' : i }}
+        <button [class.on]="page() === i" [class.done]="page() > i" (click)="page.set(i)" [attr.aria-label]="i === 0 ? i18n.t('cg.startItem') : i === finalPage() ? i18n.t('cg.finalItem') : i18n.t('cg.stepN', { n: i })">
+          {{ i === 0 ? '★' : i === finalPage() ? '✓' : i }}
         </button>
       }
     </nav>
@@ -29,7 +29,24 @@
           } @else {
             <app-item-card [parsed]="currentItem()" [baseName]="g.base.name" />
           }
+          @if (g.done && finalItem(); as fin) {
+            <p class="hint">{{ i18n.t('cg.goal') }}</p>
+            <app-item-card [parsed]="fin" [baseName]="g.base.name" />
+          }
           <p class="hint">{{ i18n.t('cg.viewerHint', { n: g.steps.length }) }}</p>
+        } @else if (page() === finalPage()) {
+          <h3>✓ {{ i18n.t('cg.finalItem') }}</h3>
+          <app-item-card [parsed]="finalItem()" [baseName]="g.base.name" />
+          <ol class="summary">
+            @for (s of g.steps; track s.id; let k = $index) {
+              <li>
+                <button class="link" (click)="page.set(k + 1)">{{ s.title || i18n.t('cg.stepN', { n: k + 1 }) }}</button>
+                @if (s.methods.length) {
+                  <span class="muted"> · {{ methodNames(s.methods) }}</span>
+                }
+              </li>
+            }
+          </ol>
         } @else if (step(); as s) {
           <h3>{{ i18n.t('cg.stepN', { n: page() }) }}@if (s.title) {: {{ s.title }}}</h3>
           @if (s.methods.length) {
@@ -64,5 +81,8 @@
     </div>
 
     <p class="hint center">{{ i18n.t('cg.pageOf', { n: page(), total: total() - 1 }) }} · {{ i18n.t('cg.keysHint') }}</p>
+    @if (!g.done) {
+      <p class="hint center">{{ i18n.t('cg.notFinished') }}</p>
+    }
   </div>
 }

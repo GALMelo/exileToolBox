@@ -30,6 +30,11 @@ for (const cls of ['Warstaff', 'Rune Dagger']) {
   const e = applyMethod(emptyState(), 'essence', contempt, cls);
   check(!!e && /Physical Damage/.test(e.mods[0].t), `essência aplica em ${cls}`);
 }
+// Prefixos sempre acima dos sufixos: sufixo da bancada primeiro, depois a essência (prefixo).
+const c1 = applyMethod(emptyState(), 'bench', meta, 'Two Hand Axe')!;
+const c2 = applyMethod(c1, 'essence', contempt, 'Two Hand Axe')!;
+check(c2.mods.map((m) => m.k).join('') === 'ps', 'prefixo da essência fica acima do sufixo da bancada');
+
 // Origem "implicit": vai para os implícitos (seção de cima) e volta ao slot antigo.
 const imp = withSource(b!.mods[0], 'implicit');
 check(imp.k === 'i' && imp.pk === 'p', 'implicit leva para k=i guardando o slot');

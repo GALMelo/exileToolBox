@@ -79,6 +79,9 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   "crafted") e Essências (mod de cada tier na classe, entra "essence"). Origem "implicit" (withSource) leva o mod para
   k = "i" (seção de implícitos no cartão, em cima) e guarda o slot em "pk" para voltar. O botão ↻ do método (essência/
   bancada) reaplica o mod no item do passo.
+  Mods sempre na ordem do jogo (sortMods: implícitos, prefixos, sufixos); mods colados sem tipo ("x") ganham p/s pela
+  mod pool da base (slotClassifier). "Finalizar guia" grava done = true: o visualizador ganha a página "Item final"
+  (último estado + resumo dos passos) e a introdução mostra o resultado final.
   Essências: a tabela do jogo não tem Warstaff nem Rune Dagger; o importador copia de Staff e Dagger (ESSENCE_CLASS_ALIAS). Colar item do jogo SUBSTITUI o item do passo. Teste: scripts/test-item-state.ts.
 - Wiki (GitHub Wiki, PT + EN): fonte em docs/wiki/ (Home, _Sidebar, páginas PT e EN, images/). Ao mudar uma função ou
   tela, atualizar a página dela nas duas línguas e publicar de novo no repositório da wiki
@@ -98,6 +101,8 @@ Regras do projeto (várias vieram como referência do Guia do Exilado):
 - Autor público: GALMelo (conta do GitHub do autor).
   Nunca expor nome real, e-mail ou caminhos pessoais.
 - Creditar fontes (Exile-UI, PoB, poedb, poe.ninja) e manter avisos de copyright de código portado.
+- Fonte padrão: Source Sans 3 (@fontsource/source-sans-3, pesos 400/600/700 em angular.json), na Toolbox, Minimal e
+  Atlas (constante SANS em theme.service.ts e valores iniciais em styles.scss). A Exilado continua serifada.
 - Design: aparência padrão "Toolbox" (cores do ícone: primary #3B82F6, fundo #0B1B2B, accent #60A5FA, texto #F8FAFC,
   muted #94A3B8; filtro #22C55E, trade #EF4444, regex #A855F7). "Exilado" (cobre, serifada) é opção.
   Os valores iniciais em src/styles.scss espelham o Toolbox escuro. Usuários com "exilado" salvo antes da troca

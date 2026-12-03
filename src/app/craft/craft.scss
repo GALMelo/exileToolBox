@@ -271,3 +271,19 @@ app-craft-catalog {
     color: var(--danger);
   }
 }
+
+.state {
+  margin-right: 0.35rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+
+  &.done {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  &.draft {
+    color: var(--muted);
+  }
+}

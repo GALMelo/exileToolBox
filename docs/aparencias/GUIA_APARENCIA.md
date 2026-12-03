@@ -34,8 +34,8 @@ use **Excluir** no cartão dela.
   "author": "Seu nick",
   "description": "Uma frase sobre o visual.",
   "fonts": {
-    "title": "'Segoe UI', system-ui, sans-serif",
-    "body": "'Segoe UI', system-ui, sans-serif"
+    "title": "'Source Sans 3', 'Segoe UI', sans-serif",
+    "body": "'Source Sans 3', 'Segoe UI', sans-serif"
   },
   "radius": "8px",
   "radiusSmall": "6px",
@@ -49,8 +49,8 @@ use **Excluir** no cartão dela.
 | `name` | **sim** | Nome que aparece no cartão (até 40 letras). |
 | `author` | não | Quem criou. Aparece como "por …". |
 | `description` | não | Uma frase curta sobre o visual. |
-| `fonts.title` | não | Fonte dos títulos e abas. Padrão: Segoe UI. |
-| `fonts.body` | não | Fonte do resto do texto. Padrão: Segoe UI. |
+| `fonts.title` | não | Fonte dos títulos e abas. Padrão: Source Sans 3. |
+| `fonts.body` | não | Fonte do resto do texto. Padrão: Source Sans 3. |
 | `radius` | não | Canto dos cartões. Ex.: `"10px"` (redondo) ou `"0"` (reto). |
 | `radiusSmall` | não | Canto dos botões e campos. Ex.: `"6px"`. |
 | `dark` | **sim** | As 16 cores do modo escuro. |
@@ -81,7 +81,7 @@ use **Excluir** no cartão dela.
 como `white`. Por segurança, o app recusa qualquer coisa com `url(`, `;`, `{` ou `}`.
 
 **Fontes:** use fontes instaladas no Windows (Segoe UI, Bahnschrift, Georgia, Consolas, Cambria…) ou as
-que vêm com o app: `'Cinzel'` e `'EB Garamond'`. Não dá para baixar fonte da internet.
+que vêm com o app: `'Source Sans 3'`, `'Cinzel'` e `'EB Garamond'`. Não dá para baixar fonte da internet.
 
 ### Regras para ficar bonito e legível
 
@@ -110,7 +110,7 @@ Formato obrigatório:
   "name": string (até 40 letras),
   "author": string,
   "description": string (uma frase),
-  "fonts": { "title": string, "body": string },   // só fontes do Windows ou 'Cinzel' / 'EB Garamond'
+  "fonts": { "title": string, "body": string },   // só fontes do Windows ou 'Source Sans 3' / 'Cinzel' / 'EB Garamond'
   "radius": string,       // ex.: "8px"
   "radiusSmall": string,  // ex.: "6px"
   "dark":  { 16 cores },

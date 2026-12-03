@@ -34,8 +34,8 @@ it, use **Delete** on its card.
   "author": "Your nickname",
   "description": "One sentence about the look.",
   "fonts": {
-    "title": "'Segoe UI', system-ui, sans-serif",
-    "body": "'Segoe UI', system-ui, sans-serif"
+    "title": "'Source Sans 3', 'Segoe UI', sans-serif",
+    "body": "'Source Sans 3', 'Segoe UI', sans-serif"
   },
   "radius": "8px",
   "radiusSmall": "6px",
@@ -49,8 +49,8 @@ it, use **Delete** on its card.
 | `name` | **yes** | Name shown on the card (up to 40 characters). |
 | `author` | no | Who made it. Shown as "by …". |
 | `description` | no | One short sentence about the look. |
-| `fonts.title` | no | Font for titles and tabs. Default: Segoe UI. |
-| `fonts.body` | no | Font for the rest of the text. Default: Segoe UI. |
+| `fonts.title` | no | Font for titles and tabs. Default: Source Sans 3. |
+| `fonts.body` | no | Font for the rest of the text. Default: Source Sans 3. |
 | `radius` | no | Card corners. E.g. `"10px"` (round) or `"0"` (sharp). |
 | `radiusSmall` | no | Button and field corners. E.g. `"6px"`. |
 | `dark` | **yes** | The 16 dark mode colors. |
@@ -81,7 +81,7 @@ it, use **Delete** on its card.
 like `white`. For safety, the app rejects anything with `url(`, `;`, `{` or `}`.
 
 **Fonts:** use fonts installed on Windows (Segoe UI, Bahnschrift, Georgia, Consolas, Cambria…) or the ones
-bundled with the app: `'Cinzel'` and `'EB Garamond'`. Fonts cannot be downloaded from the internet.
+bundled with the app: `'Source Sans 3'`, `'Cinzel'` and `'EB Garamond'`. Fonts cannot be downloaded from the internet.
 
 ### Rules for a good, readable look
 
@@ -111,7 +111,7 @@ Required format:
   "name": string (up to 40 characters),
   "author": string,
   "description": string (one sentence),
-  "fonts": { "title": string, "body": string },   // Windows fonts only, or 'Cinzel' / 'EB Garamond'
+  "fonts": { "title": string, "body": string },   // Windows fonts only, or 'Source Sans 3' / 'Cinzel' / 'EB Garamond'
   "radius": string,       // e.g. "8px"
   "radiusSmall": string,  // e.g. "6px"
   "dark":  { 16 colors },

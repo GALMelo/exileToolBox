@@ -36,6 +36,12 @@ Versão no código / Version in code: **0.1.4**. Última versão publicada / Las
   **Essências** no seletor de mods (ex.: "Can have up to 3 Crafted Modifiers"); botão **↻** no método para reaplicar o
   mod no item. / **implicit** source (moves the mod to the implicit section on top); **Bench** and **Essences** tabs in
   the mod picker; **↻** button on a method to re-apply its mod to the item.
+  Ajustes / Tweaks: prefixos sempre acima dos sufixos no item; botão **Finalizar guia** (o guia ganha a página
+  "Item final" e mostra o resultado na introdução); guias marcados como Finalizado / Em andamento.
+  Prefixes always above suffixes; **Finish guide** button (adds a "Final item" page and shows the result in the intro);
+  guides marked Finished / In progress.
+- **Fonte nova / New font:** Source Sans 3 em todo o app (mais nítida que a Segoe UI); a aparência Exilado continua
+  serifada. Source Sans 3 across the app (crisper than Segoe UI); the Exile appearance stays serif.
 
 - **Assinatura digital / Code signing (aguardando aprovação do SignPath / awaiting SignPath approval):** os EXEs
   passam a ser assinados pelo SignPath Foundation (grátis para open source), depois que o pedido for aprovado.

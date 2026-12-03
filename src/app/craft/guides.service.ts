@@ -37,6 +37,8 @@ export interface CraftGuide {
   notes: string;
   base: GuideBase;
   steps: GuideStep[];
+  /** O autor clicou em "Finalizar guia": o guia mostra a página do item final. */
+  done?: boolean;
   created: number;
   updated: number;
 }
@@ -150,6 +152,7 @@ function sanitize(raw: unknown): CraftGuide | null {
     notes: str(r['notes'], MAX_TEXT),
     base: { cls: str(b['cls'], 60), name: str(b['name'], 120), attr: str(b['attr'], 20), item: str(b['item'], MAX_TEXT) },
     steps,
+    ...(r['done'] === true ? { done: true } : {}),
     created: Number(r['created']) || Date.now(),
     updated: Number(r['updated']) || Date.now(),
   };

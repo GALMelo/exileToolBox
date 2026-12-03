@@ -3,7 +3,7 @@ import { I18n } from '../i18n/i18n.service';
 import { CraftDataService } from './craft-data.service';
 import { CraftGuide, GuideStep, GuidesService, MethodRef, emptyStep } from './guides.service';
 import { ItemCard } from './item-card';
-import { ItemState, MOD_SOURCES, ModSource, StateMod, StateRarity, applyMethod, newMods, stateFromText, stateToParsed, stepStates, withSource } from './item-state';
+import { ItemState, MOD_SOURCES, ModSource, StateMod, StateRarity, applyMethod, newMods, stateFromText, stateToParsed, slotClassifier, sortMods, stepStates, withSource } from './item-state';
 import { MethodPicker } from './method-picker';
 import { ModPoolPicker } from './mod-pool-picker';
 
@@ -24,6 +24,10 @@ export class GuideEditor {
   readonly close = output<void>();
 
   protected readonly guide = computed(() => this.guides.get(this.guideId()));
+
+  constructor() {
+    void this.data.loadMods();
+  }
   /** Passos com a caixa "item depois do passo" aberta. */
   protected readonly itemOpen = signal<Set<string>>(new Set());
   protected readonly startItemOpen = signal(false);
@@ -38,7 +42,7 @@ export class GuideEditor {
   /** Item em cada ponto: [0] = inicial, [i + 1] = depois do passo i. */
   protected readonly states = computed(() => {
     const g = this.guide();
-    return g ? stepStates(g, this.data.baseNames()) : [];
+    return g ? stepStates(g, this.data.baseNames(), slotClassifier(this.data.families(g.base.name))) : [];
   });
 
   /** Item depois do passo i, no formato do cartão (com o que entrou no passo destacado). */
@@ -57,7 +61,7 @@ export class GuideEditor {
   private editState(id: string, i: number, fn: (st: ItemState) => ItemState): void {
     const cur = this.states()[i + 1];
     if (!cur) return;
-    this.patchStep(id, (s) => ({ ...s, item: '', st: fn({ r: cur.r, mods: cur.mods.map((m) => ({ ...m })) }) }));
+    this.patchStep(id, (s) => ({ ...s, item: '', st: sortMods(fn({ r: cur.r, mods: cur.mods.map((m) => ({ ...m })) })) }));
   }
 
   protected setRarity(id: string, i: number, r: StateRarity): void {
@@ -153,6 +157,14 @@ export class GuideEditor {
 
   protected removeMethod(id: string, i: number): void {
     this.patchStep(id, (s) => ({ ...s, methods: s.methods.filter((_, k) => k !== i) }));
+  }
+
+  /** Marca o guia como finalizado e abre ele (com a página do item final). */
+  protected finish(): void {
+    const g = this.guide();
+    if (!g) return;
+    this.patch((x) => ({ ...x, done: true }));
+    this.view.emit(g.id);
   }
 
   protected addStep(): void {

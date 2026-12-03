@@ -5,6 +5,7 @@
  */
 import type { CraftItem } from './craft-data.service';
 import type { CraftGuide } from './guides.service';
+import { Family, normLine } from '../regex/item-mods';
 import { ItemMod, ParsedItem, parseItemText } from './item-text';
 
 /** p = prefixo, s = sufixo, i = implícito, x = não sei (veio colado do jogo). */
@@ -91,15 +92,29 @@ export function newMods(before: ItemState | null, now: ItemState): Set<string> {
 
 const clone = (st: ItemState): ItemState => ({ r: st.r, mods: st.mods.map((m) => ({ ...m })) });
 
+/** Ordem do jogo: implícitos, prefixos, sufixos (e os de tipo desconhecido por último). */
+export function sortMods(st: ItemState): ItemState {
+  return { ...st, mods: [...st.mods].sort((a, b) => ORDER[a.k] - ORDER[b.k]) };
+}
+
+/** Descobre prefixo/sufixo dos mods sem tipo (colados do jogo) comparando o texto com a mod pool da base. */
+export function slotClassifier(families: Family[]): (text: string) => 'p' | 's' | null {
+  const map = new Map<string, 'p' | 's'>();
+  for (const f of families) map.set(f.patterns.join('/'), f.kind);
+  return (text) => map.get(text.split(/\r?\n/).map(normLine).join('/')) ?? null;
+}
+
 /**
  * Item em cada ponto do guia: [0] = item inicial, [i] = depois do passo i.
  * Um passo sem estado próprio herda o anterior (ou usa o item colado no modo antigo).
  */
-export function stepStates(g: CraftGuide, baseNames: readonly string[]): ItemState[] {
-  const out: ItemState[] = [(g.base.item.trim() && stateFromText(g.base.item, baseNames)) || emptyState()];
+export function stepStates(g: CraftGuide, baseNames: readonly string[], slotOf?: (text: string) => 'p' | 's' | null): ItemState[] {
+  const fix = (st: ItemState): ItemState =>
+    sortMods(slotOf ? { ...st, mods: st.mods.map((m) => (m.k === 'x' ? { ...m, k: slotOf(m.t) ?? 'x' } : m)) } : st);
+  const out: ItemState[] = [fix((g.base.item.trim() && stateFromText(g.base.item, baseNames)) || emptyState())];
   for (const s of g.steps) {
     const prev = out[out.length - 1];
-    out.push(s.st ? clone(s.st) : (s.item.trim() && stateFromText(s.item, baseNames)) || clone(prev));
+    out.push(fix(s.st ? clone(s.st) : (s.item.trim() && stateFromText(s.item, baseNames)) || clone(prev)));
   }
   return out;
 }
@@ -117,7 +132,7 @@ export function applyMethod(st: ItemState, group: string, method: CraftItem, cls
     const next = clone(st);
     next.r = 'Rare';
     next.mods.push({ t: text, k: tier.k?.[cls] ?? 'x', src: 'essence', n: tier.n });
-    return next;
+    return sortMods(next);
   }
   if (group === 'bench' && (method.k === 'p' || method.k === 's')) {
     if (method.c?.length && !method.c.includes(cls)) return null;
@@ -125,7 +140,7 @@ export function applyMethod(st: ItemState, group: string, method: CraftItem, cls
     const next = clone(st);
     if (next.r === 'Normal') next.r = 'Magic';
     next.mods.push({ t: method.n, k: method.k, src: 'crafted' });
-    return next;
+    return sortMods(next);
   }
   return null;
 }

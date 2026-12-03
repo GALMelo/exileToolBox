@@ -3,8 +3,8 @@
   "author": "Seu nick",
   "description": "Uma frase sobre o visual.",
   "fonts": {
-    "title": "'Segoe UI', system-ui, sans-serif",
-    "body": "'Segoe UI', system-ui, sans-serif"
+    "title": "'Source Sans 3', 'Segoe UI', sans-serif",
+    "body": "'Source Sans 3', 'Segoe UI', sans-serif"
   },
   "radius": "8px",
   "radiusSmall": "6px",
