@@ -143,6 +143,8 @@ import { ParsedItem, parseItemText } from './item-text';
     }
     .mod {
       color: var(--mod-blue);
+      /* mods de duas linhas (ex.: dano físico + precisão) ficam em duas linhas, como no jogo */
+      white-space: pre-line;
     }
     .mod em {
       font-style: normal;
