@@ -32,6 +32,10 @@ Versão no código / Version in code: **0.1.4**. Última versão publicada / Las
   Essence of Contempt on a Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); a bench craft is added as "crafted".
   Change rarity, each mod's source (fractured, harvest...) and add prefixes and suffixes from the base mod pool, with
   tiers. What changed in each step is highlighted.
+  Também / Also: origem **implícito** (o mod vai para a seção de implícitos, em cima); abas **Bancada** e
+  **Essências** no seletor de mods (ex.: "Can have up to 3 Crafted Modifiers"); botão **↻** no método para reaplicar o
+  mod no item. / **implicit** source (moves the mod to the implicit section on top); **Bench** and **Essences** tabs in
+  the mod picker; **↻** button on a method to re-apply its mod to the item.
 
 - **Assinatura digital / Code signing (aguardando aprovação do SignPath / awaiting SignPath approval):** os EXEs
   passam a ser assinados pelo SignPath Foundation (grátis para open source), depois que o pedido for aprovado.

@@ -75,7 +75,10 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   crafted, fractured...). Passo sem "st" herda o anterior (stepStates). Escolher Essência/bancada aplica o mod
   sozinho (applyMethod: essência = tier mais alto com mod para a classe, prefixo/sufixo vindo de tiers[].k do
   catálogo; bancada = mod crafted). Mod pool = buildFamilies do regex de itens (data/item-mods.json, carregado só
-  quando precisa) no mod-pool-picker.ts.
+  quando precisa) no mod-pool-picker.ts, que tem também as abas Bancada (mods p/s da bancada da classe, entram
+  "crafted") e Essências (mod de cada tier na classe, entra "essence"). Origem "implicit" (withSource) leva o mod para
+  k = "i" (seção de implícitos no cartão, em cima) e guarda o slot em "pk" para voltar. O botão ↻ do método (essência/
+  bancada) reaplica o mod no item do passo. Colar item do jogo SUBSTITUI o item do passo. Teste: scripts/test-item-state.ts.
 - Wiki (GitHub Wiki, PT + EN): fonte em docs/wiki/ (Home, _Sidebar, páginas PT e EN, images/). Ao mudar uma função ou
   tela, atualizar a página dela nas duas línguas e publicar de novo no repositório da wiki
   (https://github.com/GALMelo/exileToolBox.wiki.git: copiar docs/wiki para lá, commit, push).

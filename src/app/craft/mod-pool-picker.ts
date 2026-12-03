@@ -13,8 +13,11 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
         <div class="seg">
           <button type="button" [class.on]="kind() === 'p'" (click)="kind.set('p')">{{ i18n.t('craft.kind.p') }}</button>
           <button type="button" [class.on]="kind() === 's'" (click)="kind.set('s')">{{ i18n.t('craft.kind.s') }}</button>
+          <button type="button" [class.on]="kind() === 'bench'" (click)="kind.set('bench')">{{ i18n.t('cg.poolBench') }}</button>
+          <button type="button" [class.on]="kind() === 'essence'" (click)="kind.set('essence')">{{ i18n.t('cg.poolEssence') }}</button>
         </div>
         <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="i18n.t('cg.modSearch')" [attr.aria-label]="i18n.t('cg.modSearch')" />
+        @if (kind() === 'p' || kind() === 's') {
         <label class="src">
           {{ i18n.t('cg.modSource') }}
           <select [value]="source()" (change)="source.set($any($event.target).value)">
@@ -23,8 +26,44 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
             }
           </select>
         </label>
+        }
       </div>
-      @if (!data.modData()) {
+      @if (kind() === 'bench') {
+        <!-- Mods da bancada que valem para a classe do item: entram como "crafted" -->
+        <ul class="fams">
+          @for (b of benchList(); track $index) {
+            <li>
+              <button type="button" class="tier" (click)="pickBench(b.n, b.k)">
+                <span class="tn">{{ i18n.t($any('craft.kind.' + b.k)) }} · {{ costText(b) }}</span>
+                <span class="tt">{{ b.n }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="hint">{{ i18n.t('craft.none') }}</li>
+          }
+        </ul>
+      } @else if (kind() === 'essence') {
+        <!-- Mod de cada essência na classe do item, por tier: entra como "essence" -->
+        <ul class="fams">
+          @for (e of essenceList(); track e.name) {
+            <li>
+              <button type="button" class="fam" [class.open]="open() === e.name" (click)="open.set(open() === e.name ? null : e.name)">{{ e.name }}</button>
+              @if (open() === e.name) {
+                <div class="tiers">
+                  @for (t of e.tiers; track t.n) {
+                    <button type="button" class="tier" (click)="pickEssence(t.n, t.text, t.k)">
+                      <span class="tn">{{ t.n }} · {{ i18n.t($any('craft.kind.' + t.k)) }}</span>
+                      <span class="tt">{{ t.text }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          } @empty {
+            <li class="hint">{{ i18n.t('craft.none') }}</li>
+          }
+        </ul>
+      } @else if (!data.modData()) {
         <p class="hint">{{ i18n.t('craft.loading') }}</p>
       } @else {
         <ul class="fams">
@@ -162,19 +201,60 @@ export class ModPoolPicker {
   protected readonly i18n = inject(I18n);
   protected readonly data = inject(CraftDataService);
   readonly baseName = input.required<string>();
+  /** Classe do item (para filtrar bancada e essências). */
+  readonly cls = input.required<string>();
   readonly picked = output<StateMod>();
 
   protected readonly sources = MOD_SOURCES;
-  protected readonly kind = signal<'p' | 's'>('p');
+  protected readonly kind = signal<'p' | 's' | 'bench' | 'essence'>('p');
   protected readonly query = signal('');
   protected readonly source = signal<ModSource>('normal');
   protected readonly open = signal<string | null>(null);
 
+  /** Mods da bancada (prefixo/sufixo) que valem para a classe. */
+  protected readonly benchList = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const g = this.data.groups().find((x) => x.id === 'bench');
+    return (g?.items ?? []).filter(
+      (b) => (b.k === 'p' || b.k === 's') && (!b.c?.length || b.c.includes(this.cls())) && (!q || b.n.toLowerCase().includes(q)),
+    ) as { n: string; k: 'p' | 's'; cost?: [string, number, string][] }[];
+  });
+
+  /** Essências com mod para a classe, cada tier com o texto e se é prefixo/sufixo. */
+  protected readonly essenceList = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const g = this.data.groups().find((x) => x.id === 'essence');
+    const cls = this.cls();
+    return (g?.items ?? [])
+      .map((e) => ({
+        name: e.n,
+        tiers: [...(e.tiers ?? [])]
+          .reverse()
+          .filter((t) => t.mods[cls])
+          .map((t) => ({ n: t.n, text: t.mods[cls], k: (t.k?.[cls] ?? 'p') as 'p' | 's' })),
+      }))
+      .filter((e) => e.tiers.length && (!q || e.name.toLowerCase().includes(q) || e.tiers.some((t) => t.text.toLowerCase().includes(q))));
+  });
+
+  protected costText(b: { cost?: [string, number, string][] }): string {
+    return (b.cost ?? []).map(([n, q]) => `${q}× ${n}`).join(' + ');
+  }
+
+  protected pickBench(t: string, k: 'p' | 's'): void {
+    this.picked.emit({ t, k, src: 'crafted' });
+  }
+
+  protected pickEssence(n: string, t: string, k: 'p' | 's'): void {
+    this.picked.emit({ t, k, src: 'essence', n });
+  }
+
   protected readonly list = computed(() => {
     const q = this.query().trim().toLowerCase();
+    const kind = this.kind();
+    if (kind !== 'p' && kind !== 's') return [];
     return this.data
       .families(this.baseName())
-      .filter((f) => f.kind === this.kind() && (!q || f.label.toLowerCase().includes(q) || f.tiers.some((t) => t.name.toLowerCase().includes(q))));
+      .filter((f) => f.kind === kind && (!q || f.label.toLowerCase().includes(q) || f.tiers.some((t) => t.name.toLowerCase().includes(q))));
   });
 
   constructor() {

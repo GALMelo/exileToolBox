@@ -303,6 +303,9 @@ textarea {
     &:hover {
       color: var(--danger);
     }
+    &.apply:hover {
+      color: var(--accent-2);
+    }
   }
 }
 

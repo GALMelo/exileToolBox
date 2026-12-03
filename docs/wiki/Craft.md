@@ -29,8 +29,13 @@ speed", com o item de exemplo.
     etiqueta *essence* (ex.: Essence of Contempt numa Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); um craft
     da **bancada** entra como *crafted*. Você também pode:
     - mudar a **raridade** (Normal, Mágico, Raro);
-    - trocar a **origem** de cada mod (normal, essência, bancada, fraturado, harvest, eldritch, veiled...) ou removê-lo;
-    - **+ Adicionar mod da pool**: prefixos e sufixos que podem rolar na base, com o tier (T1, T2...);
+    - trocar a **origem** de cada mod (normal, implícito, essência, bancada, fraturado, harvest, eldritch, veiled...) ou
+      removê-lo. Com a origem **implícito**, o mod vai para a seção de implícitos, em cima, separado dos outros;
+    - **+ Adicionar mod da pool**: abas **Prefix** e **Suffix** (mods que podem rolar na base, com o tier T1, T2...),
+      **Bancada** (crafts da bancada para essa classe, ex.: "Can have up to 3 Crafted Modifiers", entram como *crafted*)
+      e **Essências** (o mod de cada essência e tier para essa classe, entra como *essence*);
+    - o botão **↻** ao lado de um método de essência ou bancada coloca de novo o mod dele no item do passo
+      (útil depois de colar um item, que substitui o item do passo);
     - **Colar item do jogo**, se preferir;
     - **Voltar ao item do passo anterior**.
     Cada passo herda o item do anterior, e o que mudou aparece destacado.

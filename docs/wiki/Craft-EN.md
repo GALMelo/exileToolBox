@@ -29,8 +29,13 @@ movement speed", with the example item.
     Essence of Contempt on a Vaal Axe → "Adds (31-42) to (65-75) Physical Damage"); a **bench** craft is added as
     *crafted*. You can also:
     - change the **rarity** (Normal, Magic, Rare);
-    - change each mod's **source** (normal, essence, crafted, fractured, harvest, eldritch, veiled...) or remove it;
-    - **+ Add mod from the pool**: prefixes and suffixes that can roll on the base, with tiers (T1, T2...);
+    - change each mod's **source** (normal, implicit, essence, crafted, fractured, harvest, eldritch, veiled...) or remove
+      it. With the **implicit** source the mod moves to the implicit section on top, apart from the others;
+    - **+ Add mod from the pool**: **Prefix** and **Suffix** tabs (mods that can roll on the base, with tiers T1, T2...),
+      **Bench** (bench crafts for that class, e.g. "Can have up to 3 Crafted Modifiers", added as *crafted*) and
+      **Essences** (each essence and tier mod for that class, added as *essence*);
+    - the **↻** button next to an essence or bench method puts its mod back on the step item (handy after pasting an
+      item, which replaces the step item);
     - **Paste item from the game**, if you prefer;
     - **Go back to the previous step item**.
     Each step inherits the previous item, and what changed is highlighted.

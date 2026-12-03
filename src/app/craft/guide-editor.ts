@@ -3,7 +3,7 @@ import { I18n } from '../i18n/i18n.service';
 import { CraftDataService } from './craft-data.service';
 import { CraftGuide, GuideStep, GuidesService, MethodRef, emptyStep } from './guides.service';
 import { ItemCard } from './item-card';
-import { ItemState, MOD_SOURCES, ModSource, StateMod, StateRarity, applyMethod, newMods, stateFromText, stateToParsed, stepStates } from './item-state';
+import { ItemState, MOD_SOURCES, ModSource, StateMod, StateRarity, applyMethod, newMods, stateFromText, stateToParsed, stepStates, withSource } from './item-state';
 import { MethodPicker } from './method-picker';
 import { ModPoolPicker } from './mod-pool-picker';
 
@@ -73,7 +73,7 @@ export class GuideEditor {
   }
 
   protected setSource(id: string, i: number, k: number, src: ModSource): void {
-    this.editState(id, i, (st) => ({ ...st, mods: st.mods.map((m, j) => (j === k ? { ...m, src } : m)) }));
+    this.editState(id, i, (st) => ({ ...st, mods: st.mods.map((m, j) => (j === k ? withSource(m, src) : m)) }));
   }
 
   /** Volta a herdar o item do passo anterior. */
@@ -128,17 +128,27 @@ export class GuideEditor {
 
   protected addMethod(id: string, m: MethodRef): void {
     this.patchStep(id, (s) => (s.methods.some((x) => x.g === m.g && x.n === m.n) ? s : { ...s, methods: [...s.methods, m] }));
-    // Essência e bancada: o mod já entra no item deste passo.
+    this.applyToItem(id, m);
+  }
+
+  /** Método que mexe no item de forma conhecida (essência, bancada): dá para (re)aplicar no item do passo. */
+  protected canApply(m: MethodRef): boolean {
+    return m.g === 'essence' || (m.g === 'bench' && ['p', 's'].includes(this.data.method(m.g, m.n)?.k ?? ''));
+  }
+
+  /** Essência e bancada: o mod entra no item deste passo. */
+  protected applyToItem(id: string, m: MethodRef): void {
     const g = this.guide();
     const i = g?.steps.findIndex((s) => s.id === id) ?? -1;
     const method = this.data.method(m.g, m.n);
     const cur = this.states()[i + 1];
-    if (!g || i < 0 || !method || !cur) return;
+    if (!g || i < 0 || !method || !cur || !this.canApply(m)) return;
     const next = applyMethod(cur, m.g, method, g.base.cls);
-    if (!next) return;
-    this.patchStep(id, (s) => ({ ...s, item: '', st: next }));
-    this.note.set({ step: id, text: this.i18n.t('cg.modApplied') });
-    setTimeout(() => this.note()?.step === id && this.note.set(null), 3000);
+    if (next) this.patchStep(id, (s) => ({ ...s, item: '', st: next }));
+    // Sem mudança: o mod já está no item ou o método não vale para esta classe.
+    const text = this.i18n.t(next ? 'cg.modApplied' : 'cg.modNotApplied');
+    this.note.set({ step: id, text });
+    setTimeout(() => this.note()?.text === text && this.note.set(null), 3000);
   }
 
   protected removeMethod(id: string, i: number): void {

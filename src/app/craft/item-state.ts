@@ -9,7 +9,7 @@ import { ItemMod, ParsedItem, parseItemText } from './item-text';
 
 /** p = prefixo, s = sufixo, i = implícito, x = não sei (veio colado do jogo). */
 export type ModSlot = 'p' | 's' | 'i' | 'x';
-export const MOD_SOURCES = ['normal', 'essence', 'crafted', 'fractured', 'harvest', 'eldritch', 'veiled', 'influence', 'corrupted'] as const;
+export const MOD_SOURCES = ['normal', 'implicit', 'essence', 'crafted', 'fractured', 'harvest', 'eldritch', 'veiled', 'influence', 'corrupted'] as const;
 export type ModSource = (typeof MOD_SOURCES)[number];
 export type StateRarity = 'Normal' | 'Magic' | 'Rare';
 
@@ -20,6 +20,8 @@ export interface StateMod {
   src: ModSource;
   /** Nome do afixo (ex.: "Vicious"), quando veio da mod pool. */
   n?: string;
+  /** Slot antes de virar implícito (para voltar a prefixo/sufixo ao trocar a origem). */
+  pk?: ModSlot;
 }
 
 export interface ItemState {
@@ -39,7 +41,7 @@ export function stateFromText(text: string, baseNames: readonly string[]): ItemS
     mods: p.mods.map((m) => ({
       t: m.text,
       k: m.kind === 'implicit' || m.kind === 'enchant' ? 'i' : 'x',
-      src: m.kind === 'fractured' ? 'fractured' : m.kind === 'crafted' ? 'crafted' : 'normal',
+      src: m.kind === 'implicit' ? 'implicit' : m.kind === 'fractured' ? 'fractured' : m.kind === 'crafted' ? 'crafted' : 'normal',
     })),
   };
 }
@@ -53,7 +55,7 @@ export function stateToParsed(st: ItemState, base: string, cls: string, fresh: S
     .map((m) => ({
       text: m.t,
       kind: m.k === 'i' ? 'implicit' : m.src === 'fractured' ? 'fractured' : m.src === 'crafted' ? 'crafted' : 'explicit',
-      tag: m.k === 'i' ? 'implicit' : m.src === 'normal' ? '' : m.src,
+      tag: m.src === 'normal' || (m.k === 'i' && m.src === 'implicit') ? '' : m.src,
       isNew: fresh.has(m.t),
     }));
   return {
@@ -69,6 +71,16 @@ export function stateToParsed(st: ItemState, base: string, cls: string, fresh: S
     mods,
     flags: [],
   };
+}
+
+/** Troca a origem do mod; "implicit" leva o mod para a seção de implícitos (e volta ao slot antigo ao sair). */
+export function withSource(m: StateMod, src: ModSource): StateMod {
+  if (src === 'implicit') return { ...m, src, k: 'i', pk: m.k === 'i' ? m.pk : m.k };
+  if (m.k === 'i') {
+    const { pk, ...rest } = m;
+    return { ...rest, src, k: pk ?? 'x' };
+  }
+  return { ...m, src };
 }
 
 /** Textos que existem em `now` e não existiam em `before` (para destacar o que mudou no passo). */

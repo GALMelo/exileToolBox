@@ -166,7 +166,8 @@ function sanitizeState(raw: unknown): ItemState | null {
         const k = ['p', 's', 'i', 'x'].includes(y['k'] as string) ? (y['k'] as 'p' | 's' | 'i' | 'x') : 'x';
         const src = (MOD_SOURCES as readonly string[]).includes(y['src'] as string) ? (y['src'] as ModSource) : 'normal';
         const n = str(y['n'], 60);
-        return { t: str(y['t'], 300), k, src, ...(n ? { n } : {}) };
+        const pk = ['p', 's', 'x'].includes(y['pk'] as string) ? (y['pk'] as 'p' | 's' | 'x') : undefined;
+        return { t: str(y['t'], 300), k, src, ...(n ? { n } : {}), ...(pk ? { pk } : {}) };
       }).filter((m) => m.t)
     : [];
   return { r: RARITIES.includes(r['r'] as StateRarity) ? (r['r'] as StateRarity) : 'Normal', mods };

@@ -53,6 +53,9 @@
                     <img [src]="icon(m)" alt="" />
                   }
                   {{ m.n }}
+                  @if (canApply(m)) {
+                    <button class="x apply" (click)="applyToItem(s.id, m)" [title]="i18n.t('cg.applyToItem')" [attr.aria-label]="i18n.t('cg.applyToItem') + ': ' + m.n">↻</button>
+                  }
                   <button class="x" (click)="removeMethod(s.id, k)" [attr.aria-label]="i18n.t('flt.remove') + ': ' + m.n">×</button>
                 </span>
               }
@@ -111,7 +114,7 @@
             </div>
           </div>
           @if (poolOpen().has(s.id)) {
-            <app-mod-pool-picker [baseName]="g.base.name" (picked)="addMod(s.id, i, $event)" />
+            <app-mod-pool-picker [baseName]="g.base.name" [cls]="g.base.cls" (picked)="addMod(s.id, i, $event)" />
           }
           @if (itemOpen().has(s.id)) {
             <textarea rows="6" (input)="pasteItem(s.id, $any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>

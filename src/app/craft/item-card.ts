@@ -45,9 +45,17 @@ import { ParsedItem, parseItemText } from './item-text';
             }
           </div>
         }
-        @if (it.mods.length) {
+        @if (implicits().length) {
           <div class="sec mods">
-            @for (m of it.mods; track $index) {
+            @for (m of implicits(); track $index) {
+              @let tag = m.tag ?? '';
+              <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')">{{ m.text }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
+            }
+          </div>
+        }
+        @if (explicits().length) {
+          <div class="sec mods">
+            @for (m of explicits(); track $index) {
               @let tag = m.tag ?? (m.kind !== 'explicit' ? m.kind : '');
               <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')">{{ m.text }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
             }
@@ -182,4 +190,8 @@ export class ItemCard {
   });
 
   protected readonly rarityClass = computed(() => (this.item()?.rarity || 'Normal').toLowerCase());
+
+  /** Implícitos e encantamentos ficam numa seção própria, em cima (como no jogo). */
+  protected readonly implicits = computed(() => this.item()?.mods.filter((m) => m.kind === 'implicit' || m.kind === 'enchant') ?? []);
+  protected readonly explicits = computed(() => this.item()?.mods.filter((m) => m.kind !== 'implicit' && m.kind !== 'enchant') ?? []);
 }

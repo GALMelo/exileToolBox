@@ -48,3 +48,6 @@ Thumbs.db
 
 # Termos pessoais procurados no pacote antes de publicar (nunca vai para o repositório)
 /scripts/.privacy-patterns.txt
+
+# Configura??o local do Claude Code (pr?via no navegador)
+/.claude/
