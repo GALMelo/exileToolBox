@@ -1,0 +1,83 @@
+@if (guide(); as g) {
+  <div class="panel">
+    <div class="panel-head">
+      <button class="btn ghost" (click)="close.emit()">← {{ i18n.t('cg.myGuides') }}</button>
+      <span class="saved">{{ i18n.t('cg.autosave') }}</span>
+      <button class="btn" (click)="view.emit(g.id)">▶ {{ i18n.t('cg.preview') }}</button>
+    </div>
+
+    <label class="field">
+      <span>{{ i18n.t('cg.guideTitle') }}</span>
+      <input [value]="g.title" (input)="setTitle($any($event.target).value)" maxlength="120" [placeholder]="i18n.t('cg.guideTitlePh')" />
+    </label>
+    <label class="field">
+      <span>{{ i18n.t('cg.intro') }}</span>
+      <textarea rows="3" [value]="g.notes" (input)="setNotes($any($event.target).value)" [placeholder]="i18n.t('cg.introPh')"></textarea>
+    </label>
+
+    <!-- Item inicial -->
+    <section class="step start">
+      <h3>{{ i18n.t('cg.startItem') }}</h3>
+      <app-item-card [text]="g.base.item" [baseName]="g.base.name" />
+      <button class="link" (click)="startItemOpen.set(!startItemOpen())">
+        {{ startItemOpen() ? i18n.t('cg.hideItemBox') : i18n.t('cg.pasteStartItem') }}
+      </button>
+      @if (startItemOpen()) {
+        <textarea rows="6" [value]="g.base.item" (input)="setStartItem($any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>
+      }
+    </section>
+
+    <!-- Passos -->
+    @for (s of g.steps; track s.id; let i = $index, first = $first, last = $last) {
+      <section class="step">
+        <div class="step-head">
+          <span class="num">{{ i + 1 }}</span>
+          <input class="step-title" [value]="s.title" (input)="setStep(s.id, 'title', $any($event.target).value)" maxlength="120" [placeholder]="i18n.t('cg.stepTitlePh')" />
+          <button class="mini" (click)="moveStep(s.id, -1)" [disabled]="first" [attr.aria-label]="i18n.t('set.up')">▲</button>
+          <button class="mini" (click)="moveStep(s.id, 1)" [disabled]="last" [attr.aria-label]="i18n.t('set.down')">▼</button>
+          @if (confirmStep() === s.id) {
+            <button class="mini danger" (click)="removeStep(s.id)">{{ i18n.t('fav.yesDelete') }}</button>
+            <button class="mini" (click)="confirmStep.set(null)">{{ i18n.t('flt.cancel') }}</button>
+          } @else {
+            <button class="mini" (click)="confirmStep.set(s.id)">{{ i18n.t('fav.delete') }}</button>
+          }
+        </div>
+
+        <div class="field">
+          <span>{{ i18n.t('cg.methods') }}</span>
+          @if (s.methods.length) {
+            <div class="methods">
+              @for (m of s.methods; track m.g + m.n; let k = $index) {
+                <span class="method">
+                  @if (icon(m)) {
+                    <img [src]="icon(m)" alt="" />
+                  }
+                  {{ m.n }}
+                  <button class="x" (click)="removeMethod(s.id, k)" [attr.aria-label]="i18n.t('flt.remove') + ': ' + m.n">×</button>
+                </span>
+              }
+            </div>
+          }
+          <app-method-picker (picked)="addMethod(s.id, $event)" />
+        </div>
+
+        <label class="field">
+          <span>{{ i18n.t('cg.notes') }}</span>
+          <textarea rows="3" [value]="s.notes" (input)="setStep(s.id, 'notes', $any($event.target).value)" [placeholder]="i18n.t('cg.notesPh')"></textarea>
+        </label>
+
+        <button class="link" (click)="toggleItem(s.id)">
+          {{ itemOpen().has(s.id) ? i18n.t('cg.hideItemBox') : i18n.t('cg.pasteStepItem') }}
+        </button>
+        @if (itemOpen().has(s.id)) {
+          <textarea rows="6" [value]="s.item" (input)="setStep(s.id, 'item', $any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>
+        }
+        @if (s.item.trim()) {
+          <app-item-card [text]="s.item" />
+        }
+      </section>
+    }
+
+    <button class="btn add" (click)="addStep()">+ {{ i18n.t('cg.addStep') }}</button>
+  </div>
+}

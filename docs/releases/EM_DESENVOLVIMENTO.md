@@ -14,6 +14,15 @@ Versão no código / Version in code: **0.1.4**. Última versão publicada / Las
   see the mod), fossils and resonators, catalysts, Eldritch, Tainted, omens, implants, recombinators, the crafting
   bench (772 options, filter by class and type), Harvest and Beastcraft. Search everything. Game texts and icons.
   Next step: step-by-step crafting guides.
+- **Guias de craft passo a passo / Step-by-step crafting guides:** na aba Craft, crie um guia escolhendo o tipo de
+  item, a classe, o atributo (armaduras) e a base, ou colando o item copiado do jogo (Ctrl+C) ou do trade ("Copy
+  item"). Cada passo tem título, o método de craft (do catálogo, com ícone e texto do jogo), notas e, se quiser, o
+  item como ficou depois do passo. Siga o guia passo a passo com as setas. Compartilhe com um código de texto
+  (cola no Discord) ou um arquivo .json, e importe os guias de outros jogadores.
+  In the Craft tab, create a guide by picking the item type, class, attribute (armour) and base, or by pasting an item
+  copied from the game (Ctrl+C) or trade ("Copy item"). Each step has a title, the crafting method (from the catalog,
+  with game icon and text), notes and, optionally, the item after the step. Follow the guide step by step with the
+  arrows. Share it as a text code (paste it on Discord) or a .json file, and import other players' guides.
 
 - **Assinatura digital / Code signing (aguardando aprovação do SignPath / awaiting SignPath approval):** os EXEs
   passam a ser assinados pelo SignPath Foundation (grátis para open source), depois que o pedido for aprovado.

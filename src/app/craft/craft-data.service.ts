@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
 /** Custo: [nome do item, quantidade, ícone]. */
 export type Cost = [string, number, string];
@@ -26,6 +26,15 @@ export interface CraftItem {
   beasts?: string[];
 }
 
+/** Base de item (para escolher o item do guia). a = atributo (str, dex, int, str_dex... ward). */
+export interface CraftBase {
+  n: string;
+  c: string;
+  a: string;
+  i: string;
+  l: number;
+}
+
 export interface CraftGroup {
   id: string;
   items: CraftItem[];
@@ -40,12 +49,29 @@ const ICON_BASE = 'https://web.poecdn.com/image/';
 @Injectable({ providedIn: 'root' })
 export class CraftDataService {
   readonly groups = signal<CraftGroup[]>([]);
+  readonly bases = signal<CraftBase[]>([]);
+  readonly baseNames = computed(() => this.bases().map((b) => b.n));
+  private readonly baseIndex = computed(() => new Map(this.bases().map((b) => [b.n, b])));
+  private readonly methodIndex = computed(() => {
+    const m = new Map<string, CraftItem>();
+    for (const g of this.groups()) for (const it of g.items) m.set(g.id + '|' + it.n, it);
+    return m;
+  });
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly generated = signal('');
 
   icon(path: string): string {
     return path ? ICON_BASE + path : '';
+  }
+
+  base(name: string): CraftBase | undefined {
+    return this.baseIndex().get(name);
+  }
+
+  /** Método do catálogo pelo grupo e nome (como está salvo nos passos do guia). */
+  method(group: string, name: string): CraftItem | undefined {
+    return this.methodIndex().get(group + '|' + name);
   }
 
   async load(): Promise<void> {
@@ -55,8 +81,9 @@ export class CraftDataService {
     try {
       const r = await fetch('data/craft-methods.json');
       if (!r.ok) throw new Error(String(r.status));
-      const d = (await r.json()) as { generated: string; groups: CraftGroup[] };
+      const d = (await r.json()) as { generated: string; groups: CraftGroup[]; bases: CraftBase[] };
       this.groups.set(d.groups);
+      this.bases.set(d.bases ?? []);
       this.generated.set(d.generated);
     } catch {
       this.error.set(true);

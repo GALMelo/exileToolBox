@@ -10,7 +10,7 @@ Stack: Tauri 2 (Rust, em src-tauri/) + Angular standalone/zoneless (src/).
 
 Hoje tem: aba Economia (preços do poe.ninja), aba Filtros (editar filtros .filter do FilterBlade/NeverSink),
 aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvos do trade oficial) e aba Craft
-(catálogo dos métodos de craft; próximo passo: guias de craft passo a passo, sem emulador).
+(guias de craft passo a passo, sem emulador, + catálogo dos métodos de craft).
 - Bandeja (lib.rs): fechar a janela (X) só esconde; o app fica na bandeja (clique esquerdo abre; menu "Abrir" e
   "Sair", que encerra de vez). Textos do menu vêm da interface (comando tray_labels, chaves tray.* no i18n).
   tauri-plugin-single-instance: abrir o EXE de novo mostra a janela existente.
@@ -63,6 +63,14 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   um nome sumir); omens só os "when you use"; LEGACY = lista que o AUTOR confirma (não marcar por conta própria).
   Textos do jogo em inglês. Craft of Exile é só referência (não copiar dados). Não usar @use '../regex/regex-common' no
   craft.scss: travou o `ng build` sem erro.
+- Guias de craft (src/app/craft/: craft.ts = tela inicial + subabas Guias/Catálogo; guide-new = assistente
+  tipo → classe → atributo (craft-types.ts) → base, ou item colado; guide-editor salva sozinho; guide-viewer = um passo
+  por página, setas e ← →; guides.service.ts = localStorage "ec.craftGuides", compartilhar = código "ETG1." (JSON
+  deflate-raw em base64url) ou .json, importar sempre ganha id novo e passa por sanitize). Passo = título, métodos
+  (referência grupo+nome do catálogo), notas e item colado (opcional). item-text.ts lê o texto do Ctrl+C / "Copy item"
+  do trade (teste em scripts/test-item-text.ts, roda no test:regex). item-card.ts usa as cores do jogo de propósito
+  (raridade/mods), como a prévia dos filtros. As bases (classe, atributo pelas tags, ícone, nível) vêm em
+  craft-methods.json (campo "bases").
 - Wiki (GitHub Wiki, PT + EN): fonte em docs/wiki/ (Home, _Sidebar, páginas PT e EN, images/). Ao mudar uma função ou
   tela, atualizar a página dela nas duas línguas e publicar de novo no repositório da wiki
   (https://github.com/GALMelo/exileToolBox.wiki.git: copiar docs/wiki para lá, commit, push).

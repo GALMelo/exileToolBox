@@ -2,13 +2,47 @@
 
 > Português: [Craft](Craft)
 
-Every PoE1 crafting method in one place, with the **game's name, icon and description**. It is the base for the
-**step-by-step crafting guides** coming next (no emulator: a guide shows what to do at each step, such as "use
-Essence of Contempt until you hit this mod").
+The Craft tab has two parts: **Guides** (step-by-step crafting guides) and **Catalog** (every crafting method in the
+game). It is not an emulator: a guide shows **what to do at each step**, such as "use Essence of Zeal until you hit
+movement speed", with the example item.
 
-![Craft tab](images/craft.png)
+![Crafting guide](images/craft-guia.png)
 
-## Groups
+## Crafting guides
+
+### Create a guide
+1. In **Guides**, click **+ New crafting guide**.
+2. Pick the **type** (one-handed weapon, two-handed weapon, shield or quiver, body armour, helmet, gloves, boots,
+   amulet/ring/belt), the **class** (e.g. Two Hand Axe), the **attribute** for armour and shields (Str, Dex, Int,
+   Str/Dex...) and the **base** (e.g. Vaal Axe).
+3. **Or** click **Paste an item from the game or trade**: in game, hover the item and press **Ctrl+C**; on the trade
+   site, use **Copy item**. The app recognises the base and the guide starts with that item.
+
+### Build the steps
+- **Guide title** and **Introduction** (goal, cost, what you need first).
+- Each step has:
+  - a **title** (e.g. "Use Contempt Essences until you hit the mod");
+  - the **crafting method**: search the catalog (e.g. "Contempt", "Chaos", "Prefixes cannot") and click to add
+    (you can add more than one);
+  - **notes** explaining the step;
+  - the **item after the step** (optional): paste the item as it turned out, and it shows like in game.
+- **+ Add next step** creates the next one. Use **▲ ▼** to reorder and **Delete** to remove.
+- The editor **saves by itself**.
+
+### Follow a guide
+Click the guide in the list (or **View guide**). The first page shows the introduction and the starting item; then
+one step per page. Move with the **‹ ›** arrows, the **← →** keys or by clicking the numbers at the top.
+
+### Share and import
+- **Copy code**: copies a text code (starts with `ETG1.`) to send on Discord, for example.
+- **Save .json**: saves the guide to a file.
+- **Import guide**: paste the code or open the .json file. The imported guide becomes your own copy.
+
+## Catalog
+
+![Catalog](images/craft.png)
+
+### Groups
 
 | Group | Contents |
 |---|---|
@@ -21,12 +55,12 @@ Essence of Contempt until you hit this mod").
 | **Harvest** | Horticrafting crafts with their lifeforce cost. |
 | **Beastcraft** | Bestiary recipes for item crafting, with the required beasts. |
 
-## Search
+### Search
 
 **Search method, mod or beast…** searches every group at once: name, description, fossil effects, beast names and
 essence tiers.
 
-## Where the data comes from
+### Where the data comes from
 
 - Crafting items, essences, fossils and the bench: **RePoE** (MIT), extracted from the game itself. The data date is
   shown at the bottom of the page.

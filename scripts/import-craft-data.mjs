@@ -198,7 +198,21 @@ groups.push({
   items: BEASTCRAFT.map((b) => ({ n: b.n, g: b.g, ...(b.note ? { note: b.note } : {}), beasts: b.beasts, i: beastIcon })),
 });
 
+// ---------------------------------------------------------------- bases (para escolher o item do guia)
+// a = atributo da armadura/escudo pelas tags do jogo (str, dex, int, str_dex, str_int, dex_int, str_dex_int, ward).
+const ATTR = /^(str_dex_int|str_dex|str_int|dex_int|str|dex|int|ward)_(armour|shield)$/;
+const baseSeen = new Set();
+const baseList = released
+  .map(([, b]) => b)
+  .filter((b) => b.domain === 'item' && !['HiddenItem', 'FishingRod'].includes(b.item_class))
+  .filter((b) => (baseSeen.has(b.name) ? false : baseSeen.add(b.name)))
+  .map((b) => {
+    const attr = b.tags.map((t) => ATTR.exec(t)?.[1]).find(Boolean) ?? '';
+    return { n: b.name, c: b.item_class, a: attr, i: ICON(b.visual_identity?.dds_file), l: b.requirements?.level ?? 0 };
+  })
+  .sort((x, y) => x.c.localeCompare(y.c) || x.l - y.l || x.n.localeCompare(y.n));
+
 for (const n of missing) console.warn(`aviso: "${n}" não está nos dados do jogo (removido ou renomeado?)`);
 mkdirSync('public/data', { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), groups }));
-console.log(groups.map((g) => `${g.id}: ${g.items.length}`).join(', '), '→', OUT);
+writeFileSync(OUT, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), groups, bases: baseList }));
+console.log(groups.map((g) => `${g.id}: ${g.items.length}`).join(', '), `| bases: ${baseList.length}`, '→', OUT);

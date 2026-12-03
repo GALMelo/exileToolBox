@@ -1,0 +1,64 @@
+@if (guide(); as g) {
+  <div class="panel viewer">
+    <div class="panel-head">
+      <button class="btn ghost" (click)="close.emit()">← {{ i18n.t('cg.myGuides') }}</button>
+      <h2 class="vtitle">{{ g.title || g.base.name }}</h2>
+      <button class="btn ghost" (click)="edit.emit(g.id)">{{ i18n.t('trd.edit') }}</button>
+    </div>
+
+    <!-- Progresso: clique num número para pular -->
+    <nav class="progress" [attr.aria-label]="i18n.t('cg.progress')">
+      @for (i of pages(); track i) {
+        <button [class.on]="page() === i" [class.done]="page() > i" (click)="page.set(i)" [attr.aria-label]="i === 0 ? i18n.t('cg.startItem') : i18n.t('cg.stepN', { n: i })">
+          {{ i === 0 ? '★' : i }}
+        </button>
+      }
+    </nav>
+
+    <div class="vbody">
+      <button class="arrow" (click)="go(-1)" [disabled]="page() === 0" [attr.aria-label]="i18n.t('cg.prev')">‹</button>
+
+      <div class="vcontent">
+        @if (page() === 0) {
+          <h3>{{ i18n.t('cg.startItem') }}</h3>
+          @if (g.notes) {
+            <p class="notes">{{ g.notes }}</p>
+          }
+          <app-item-card [text]="g.base.item" [baseName]="g.base.name" />
+          <p class="hint">{{ i18n.t('cg.viewerHint', { n: g.steps.length }) }}</p>
+        } @else if (step(); as s) {
+          <h3>{{ i18n.t('cg.stepN', { n: page() }) }}@if (s.title) {: {{ s.title }}}</h3>
+          @if (s.methods.length) {
+            <div class="vmethods">
+              @for (m of s.methods; track m.g + m.n) {
+                @let it = method(m);
+                <div class="vmethod">
+                  @if (it?.i) {
+                    <img [src]="data.icon(it!.i)" alt="" />
+                  }
+                  <div>
+                    <span class="mn">{{ m.n }}</span>
+                    @if (it?.d) {
+                      <span class="md">{{ it!.d }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          @if (s.notes) {
+            <p class="notes">{{ s.notes }}</p>
+          }
+          @if (currentItem()) {
+            <p class="hint">{{ s.item.trim() ? i18n.t('cg.itemAfter') : i18n.t('cg.itemSoFar') }}</p>
+            <app-item-card [text]="currentItem()" [baseName]="g.base.name" />
+          }
+        }
+      </div>
+
+      <button class="arrow" (click)="go(1)" [disabled]="page() === total() - 1" [attr.aria-label]="i18n.t('cg.next')">›</button>
+    </div>
+
+    <p class="hint center">{{ i18n.t('cg.pageOf', { n: page(), total: total() - 1 }) }} · {{ i18n.t('cg.keysHint') }}</p>
+  </div>
+}

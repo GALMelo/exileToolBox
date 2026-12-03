@@ -1,0 +1,89 @@
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ i18n.t('cg.newTitle') }}</h2>
+    <button class="btn ghost" (click)="cancel.emit()">{{ i18n.t('flt.cancel') }}</button>
+  </div>
+
+  @switch (stage()) {
+    @case ('type') {
+      <p class="hint">{{ i18n.t('cg.pickType') }}</p>
+      <div class="choices">
+        @for (t of types; track t.id) {
+          <button class="choice" (click)="pickType(t.id)">{{ typeLabel(t.id) }}</button>
+        }
+      </div>
+      <div class="or">
+        <span>{{ i18n.t('cg.or') }}</span>
+      </div>
+      <button class="btn" (click)="stage.set('import')">{{ i18n.t('cg.importItem') }}</button>
+      <p class="hint">{{ i18n.t('cg.importItemHint') }}</p>
+    }
+
+    @case ('class') {
+      <p class="hint">{{ typeLabel(type()) }} → {{ i18n.t('cg.pickClass') }}</p>
+      <div class="choices">
+        @for (c of classes(); track c) {
+          <button class="choice" (click)="pickClass(c)">{{ c }}</button>
+        }
+      </div>
+      <button class="btn ghost" (click)="back()">← {{ i18n.t('cg.back') }}</button>
+    }
+
+    @case ('attr') {
+      <p class="hint">{{ cls() }} → {{ i18n.t('cg.pickAttr') }}</p>
+      <div class="choices">
+        @for (a of attrs(); track a) {
+          <button class="choice" (click)="pickAttr(a)">{{ attrLabel(a) }}</button>
+        }
+      </div>
+      <button class="btn ghost" (click)="back()">← {{ i18n.t('cg.back') }}</button>
+    }
+
+    @case ('base') {
+      <p class="hint">
+        {{ cls() }}
+        @if (attr()) {
+          · {{ attrLabel(attr()) }}
+        }
+        → {{ i18n.t('cg.pickBase') }}
+      </p>
+      <div class="row-tools">
+        <button class="btn ghost" (click)="back()">← {{ i18n.t('cg.back') }}</button>
+        <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="i18n.t('cg.baseSearch')" />
+      </div>
+      <div class="bases">
+        @for (b of baseList(); track b.n) {
+          <button class="base" (click)="pickBase(b)">
+            @if (b.i) {
+              <img [src]="data.icon(b.i)" alt="" loading="lazy" />
+            }
+            <span class="bn">{{ b.n }}</span>
+            <span class="bl">{{ i18n.t('cg.reqLevel', { n: b.l }) }}</span>
+          </button>
+        } @empty {
+          <p class="hint">{{ i18n.t('craft.none') }}</p>
+        }
+      </div>
+    }
+
+    @case ('import') {
+      <p class="hint">{{ i18n.t('cg.pasteItemHelp') }}</p>
+      <textarea rows="10" [value]="pasted()" (input)="pasted.set($any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>
+      @if (pasted().trim()) {
+        @if (parsed(); as p) {
+          @if (p.base) {
+            <app-item-card [text]="pasted()" />
+          } @else {
+            <p class="err">{{ i18n.t('cg.baseNotFound') }}</p>
+          }
+        } @else {
+          <p class="err">{{ i18n.t('cg.notAnItem') }}</p>
+        }
+      }
+      <div class="actions">
+        <button class="btn" (click)="useImported()" [disabled]="!parsed()?.base">{{ i18n.t('cg.useItem') }}</button>
+        <button class="btn ghost" (click)="stage.set('type')">← {{ i18n.t('cg.back') }}</button>
+      </div>
+    }
+  }
+</div>
