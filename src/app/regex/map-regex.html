@@ -20,6 +20,9 @@
       <span class="toast">{{ toast() }}</span>
     }
   </div>
+  @if (ptClient()) {
+    <p class="hint">{{ i18n.t('rx.ptClient') }}</p>
+  }
   @if (cutNames().length) {
     <p class="warn">{{ i18n.t('rx.cut', { n: cutNames().length }) }} {{ cutNames().join(' · ') }}</p>
   }
@@ -97,7 +100,7 @@
     </div>
 
     <p class="foot">{{ i18n.t('rx.footStar') }}</p>
-    <p class="foot">{{ i18n.t('rx.footLang') }}</p>
+    <p class="foot">{{ i18n.t(ptClient() ? 'rx.footLangPt' : 'rx.footLang') }}</p>
   </aside>
 
   <!-- Lista de mods -->

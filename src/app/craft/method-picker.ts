@@ -1,4 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
+import { GameName } from '../core/game-name';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftDataService, CraftItem } from './craft-data.service';
 import { MethodRef } from './guides.service';
@@ -6,6 +8,7 @@ import { MethodRef } from './guides.service';
 /** Busca no catálogo de craft para escolher o método de um passo do guia. */
 @Component({
   selector: 'app-method-picker',
+  imports: [GameName],
   template: `
     <div class="picker">
       <input
@@ -23,7 +26,11 @@ import { MethodRef } from './guides.service';
                 @if (r.it.i) {
                   <img [src]="data.icon(r.it.i)" alt="" loading="lazy" />
                 }
-                <span class="n">{{ r.it.n }}</span>
+                @if (r.g === 'bench' || r.g === 'harvest' || r.g === 'beast') {
+                  <span class="n">{{ gt.text(r.it.n) }}</span>
+                } @else {
+                  <app-gname class="n" [en]="r.it.n" />
+                }
                 <span class="g">{{ i18n.t($any('craft.g.' + r.g)) }}</span>
               </button>
             </li>
@@ -100,6 +107,7 @@ import { MethodRef } from './guides.service';
 export class MethodPicker {
   protected readonly i18n = inject(I18n);
   protected readonly data = inject(CraftDataService);
+  protected readonly gt = inject(GameText);
   readonly picked = output<MethodRef>();
 
   protected readonly query = signal('');
@@ -110,7 +118,8 @@ export class MethodPicker {
     const out: { g: string; it: CraftItem }[] = [];
     for (const g of this.data.groups()) {
       for (const it of g.items) {
-        if (it.n.toLowerCase().includes(q) || it.d?.toLowerCase().includes(q)) out.push({ g: g.id, it });
+        const pt = this.gt.pt() ? [this.gt.name(it.n), this.gt.text(it.n), it.d && this.gt.text(it.d)] : [];
+        if ([it.n, it.d, ...pt].some((t) => t?.toLowerCase().includes(q))) out.push({ g: g.id, it });
         if (out.length >= 40) return out;
       }
     }

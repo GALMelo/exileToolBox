@@ -21,7 +21,13 @@
  *
  * Seções separadas por "--------". Mods podem vir com marcas no fim: (implicit), (enchant), (crafted), (fractured).
  * Sem acesso ao jogo: só lê o texto que o jogador colou.
+ *
+ * Cliente em português (experimental, não conferido com um item real): os rótulos em PT são os do site de trade
+ * em PT ("Raridade", "Nível do Item"...). A base e os mods voltam para o inglês pelo tradutor do cliente
+ * (core/client-text.ts), porque o app guarda tudo em inglês.
  */
+
+import { clientTranslator } from '../core/client-text';
 
 export type Rarity = 'Normal' | 'Magic' | 'Rare' | 'Unique' | 'Gem' | 'Currency' | '';
 export type ModKind = 'explicit' | 'implicit' | 'enchant' | 'crafted' | 'fractured';
@@ -54,8 +60,42 @@ export interface ParsedItem {
 }
 
 const SEP = /^-{4,}\s*$/;
-const FLAG_LINE = /^(Corrupted|Mirrored|Split|Unidentified|Fractured Item|Synthesised Item|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item|Foulborn Item)$/;
-const MARK = /\s*\((implicit|enchant|crafted|fractured)\)\s*$/i;
+const FLAG_LINE =
+  /^(Corrupted|Mirrored|Split|Unidentified|Fractured Item|Synthesised Item|Shaper Item|Elder Item|Crusader Item|Hunter Item|Redeemer Item|Warlord Item|Searing Exarch Item|Eater of Worlds Item|Foulborn Item|Corrompido|Espelhado|Não Identificado|Item Trincado|Item Sintetizado)$/i;
+const MARK = /\s*\((implicit|enchant|crafted|fractured|implícito|encantamento|refinado|trincado)\)\s*$/i;
+const MARK_KIND: Record<string, ModKind> = {
+  implicit: 'implicit',
+  enchant: 'enchant',
+  crafted: 'crafted',
+  fractured: 'fractured',
+  implícito: 'implicit',
+  encantamento: 'enchant',
+  refinado: 'crafted',
+  trincado: 'fractured',
+};
+
+/** Rótulos do texto copiado: inglês e português (os do site de trade em PT). */
+const LABEL = {
+  cls: ['Item Class:', 'Classe do Item:'],
+  rarity: ['Rarity:', 'Raridade:'],
+  req: ['Requirements:', 'Requerimentos:', 'Requisitos:'],
+  sockets: ['Sockets:', 'Encaixes:'],
+  ilvl: ['Item Level:', 'Nível do Item:'],
+};
+const NOTE = /^(Note|Price|Nota|Preço):/;
+const RARITY_PT: Record<string, Rarity> = {
+  normal: 'Normal',
+  mágico: 'Magic',
+  raro: 'Rare',
+  único: 'Unique',
+  gema: 'Gem',
+};
+
+const startsWithAny = (l: string, list: string[]) => list.find((p) => l.startsWith(p));
+const after = (l: string, list: string[]) => {
+  const p = startsWithAny(l, list);
+  return p ? l.slice(p.length).trim() : '';
+};
 
 /** Lê o texto; devolve null se não parecer um item do PoE1. */
 export function parseItemText(text: string, baseNames: readonly string[] = []): ParsedItem | null {
@@ -66,13 +106,17 @@ export function parseItemText(text: string, baseNames: readonly string[] = []): 
     else if (l.trim()) sections[sections.length - 1].push(l.trim());
   }
   const head = sections[0];
-  const cls = head.find((l) => l.startsWith('Item Class:'));
-  const rar = head.find((l) => l.startsWith('Rarity:'));
+  const cls = head.find((l) => startsWithAny(l, LABEL.cls));
+  const rar = head.find((l) => startsWithAny(l, LABEL.rarity));
   if (!rar) return null;
+  // Texto do cliente em português: os rótulos em PT mostram (o tradutor devolve a base e os mods em inglês).
+  const pt = rar.startsWith('Raridade:');
+  const tr = pt ? clientTranslator() : null;
+  const rarityText = after(rar, LABEL.rarity);
 
   const item: ParsedItem = {
-    itemClass: cls ? cls.slice('Item Class:'.length).trim() : '',
-    rarity: rar.slice('Rarity:'.length).trim() as Rarity,
+    itemClass: cls ? after(cls, LABEL.cls) : '',
+    rarity: pt ? (RARITY_PT[rarityText.toLowerCase()] ?? (rarityText as Rarity)) : (rarityText as Rarity),
     name: '',
     typeLine: '',
     base: '',
@@ -83,7 +127,7 @@ export function parseItemText(text: string, baseNames: readonly string[] = []): 
     mods: [],
     flags: [],
   };
-  const names = head.filter((l) => !l.startsWith('Item Class:') && !l.startsWith('Rarity:'));
+  const names = head.filter((l) => !startsWithAny(l, LABEL.cls) && !startsWithAny(l, LABEL.rarity));
   if ((item.rarity === 'Rare' || item.rarity === 'Unique') && names.length >= 2) {
     item.name = names[0];
     item.typeLine = names[1];
@@ -91,23 +135,24 @@ export function parseItemText(text: string, baseNames: readonly string[] = []): 
     item.typeLine = names[0] ?? '';
   }
   item.base = findBase(item.typeLine, baseNames);
+  if (!item.base && tr) item.base = tr.name(item.typeLine) ?? findBasePt(item.typeLine, baseNames, tr.ptOf);
 
   let seenItemLevel = false;
   for (const sec of sections.slice(1)) {
     const first = sec[0] ?? '';
     if (!first) continue;
-    if (first.startsWith('Requirements:')) {
+    if (startsWithAny(first, LABEL.req)) {
       item.requirements = sec.slice(1);
-    } else if (first.startsWith('Sockets:')) {
-      item.sockets = first.slice('Sockets:'.length).trim();
-    } else if (first.startsWith('Item Level:')) {
-      item.itemLevel = parseInt(first.slice('Item Level:'.length), 10) || 0;
+    } else if (startsWithAny(first, LABEL.sockets)) {
+      item.sockets = after(first, LABEL.sockets);
+    } else if (startsWithAny(first, LABEL.ilvl)) {
+      item.itemLevel = parseInt(after(first, LABEL.ilvl), 10) || 0;
       seenItemLevel = true;
-    } else if (/^(Note|Price):/.test(first)) {
+    } else if (NOTE.test(first)) {
       // preço do trade: ignora
     } else if (sec.every((l) => FLAG_LINE.test(l))) {
       item.flags.push(...sec);
-    } else if (!seenItemLevel && sec.every((l) => /^[^:]+: .+/.test(l) || /^Quality/.test(l))) {
+    } else if (!seenItemLevel && sec.every((l) => /^[^:]+: .+/.test(l) || /^(Quality|Qualidade)/.test(l))) {
       item.props.push(...sec);
     } else if (seenItemLevel || sec.some((l) => MARK.test(l))) {
       for (const l of sec) {
@@ -116,7 +161,10 @@ export function parseItemText(text: string, baseNames: readonly string[] = []): 
           continue;
         }
         const m = MARK.exec(l);
-        item.mods.push({ text: l.replace(MARK, ''), kind: (m?.[1].toLowerCase() as ModKind) ?? 'explicit' });
+        const raw = l.replace(MARK, '');
+        // Mod em português: volta para o inglês quando há tradução (o resto fica como veio).
+        const text = tr ? (tr.line(raw) ?? raw) : raw;
+        item.mods.push({ text, kind: m ? (MARK_KIND[m[1].toLowerCase()] ?? 'explicit') : 'explicit' });
       }
     } else {
       item.props.push(...sec);
@@ -131,5 +179,20 @@ export function findBase(typeLine: string, baseNames: readonly string[]): string
   if (baseNames.includes(typeLine)) return typeLine;
   let best = '';
   for (const b of baseNames) if (b.length > best.length && typeLine.includes(b)) best = b;
+  return best;
+}
+
+/** Como findBase, com o nome em português: devolve a base em inglês cujo nome em PT está no nome do item. */
+function findBasePt(typeLine: string, baseNames: readonly string[], ptOf: (en: string) => string | null): string {
+  if (!typeLine) return '';
+  let best = '';
+  let bestLen = 0;
+  for (const b of baseNames) {
+    const p = ptOf(b);
+    if (p && p.length > bestLen && typeLine.includes(p)) {
+      best = b;
+      bestLen = p.length;
+    }
+  }
   return best;
 }

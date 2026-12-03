@@ -5,7 +5,9 @@
 Monte buscas para colar no **stash** ou no **vendedor** do jogo (Ctrl+F), sem decorar sintaxe. A aba tem três
 partes: **★ Favoritos**, **Mapas** e **Itens**.
 
-**Importante:** o regex usa os textos do jogo **em inglês**, então funciona com o cliente do PoE em inglês. A busca
+**Importante:** o regex usa os textos do jogo **em inglês** (cliente em inglês). Joga com o cliente em português?
+Mude em [Configurações → Idioma do cliente do jogo](Configuracoes) (experimental). Com a interface em português, os
+mods aparecem com o texto oficial em PT. A busca
 do jogo aceita no máximo **250 caracteres**; o app mostra o tamanho e avisa o que não coube.
 
 ## Mapas

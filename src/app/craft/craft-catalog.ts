@@ -1,5 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { GameName } from '../core/game-name';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftDataService, CraftItem } from './craft-data.service';
 
@@ -11,17 +13,18 @@ const LIST_GROUPS = new Set(['bench', 'harvest', 'beast']);
 
 /**
  * Catálogo dos métodos de craft do jogo (subaba da aba Craft): consulta e fonte dos métodos dos guias.
- * Nomes e descrições são o texto do jogo (inglês).
+ * Nomes e descrições são o texto do jogo: em inglês, ou em português (oficial) quando a interface está em PT.
  */
 @Component({
   selector: 'app-craft-catalog',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, GameName],
   templateUrl: './craft-catalog.html',
   styleUrl: './craft-catalog.scss',
 })
 export class CraftCatalog {
   protected readonly i18n = inject(I18n);
   protected readonly data = inject(CraftDataService);
+  protected readonly gt = inject(GameText);
   protected readonly benchKinds = ['', 'p', 's', 'e', 'k', 'o'] as const;
   protected readonly essenceTiers = [1, 2, 3, 4, 5, 6, 7];
   protected readonly group = signal('currency');
@@ -63,13 +66,15 @@ export class CraftCatalog {
   /** Classes de item que aparecem na bancada (para o filtro). */
   protected readonly benchClasses = computed(() => {
     const g = this.data.groups().find((x) => x.id === 'bench');
-    return [...new Set(g?.items.flatMap((i) => i.c ?? []) ?? [])].sort();
+    return [...new Set(g?.items.flatMap((i) => i.c ?? []) ?? [])].sort((a, b) => this.gt.cls(a).localeCompare(this.gt.cls(b)));
   });
 
   /** Classes de item das essências (para escolher o mod mostrado). */
   protected readonly essenceClasses = computed(() => {
     const g = this.data.groups().find((x) => x.id === 'essence');
-    return [...new Set(g?.items.flatMap((e) => e.tiers?.flatMap((t) => Object.keys(t.mods)) ?? []) ?? [])].sort();
+    return [...new Set(g?.items.flatMap((e) => e.tiers?.flatMap((t) => Object.keys(t.mods)) ?? []) ?? [])].sort((a, b) =>
+      this.gt.cls(a).localeCompare(this.gt.cls(b)),
+    );
   });
 
   protected groupLabel(id: string): string {
@@ -103,13 +108,24 @@ export class CraftCatalog {
     return { tier: t.n, mod: t.mods[this.essenceClass()] ?? '' };
   }
 
+  protected clsList(c: string[]): string {
+    return c.map((x) => this.gt.cls(x)).join(', ');
+  }
+
   protected classesShort(c?: string[]): string {
     if (!c?.length) return '';
+    c = c.map((x) => this.gt.cls(x));
     return c.length > 4 ? this.i18n.t('craft.classesMany', { first: c.slice(0, 3).join(', '), n: c.length - 3 }) : c.join(', ');
   }
 
   private matches(it: CraftItem, q: string): boolean {
     if (it.n.toLowerCase().includes(q) || it.d?.toLowerCase().includes(q)) return true;
+    // Com a interface em português, busca também nos textos em PT.
+    if (this.gt.pt()) {
+      const pt = [this.gt.name(it.n), this.gt.text(it.n), it.d && this.gt.text(it.d), ...(it.fx ?? []).map((f) => this.gt.text(f))];
+      if (pt.some((t) => t?.toLowerCase().includes(q))) return true;
+      if (it.tiers?.some((t) => this.gt.name(t.n)?.toLowerCase().includes(q))) return true;
+    }
     if (it.fx?.some((f) => f.toLowerCase().includes(q))) return true;
     if (it.beasts?.some((b) => b.toLowerCase().includes(q))) return true;
     return !!it.tiers?.some((t) => t.n.toLowerCase().includes(q));

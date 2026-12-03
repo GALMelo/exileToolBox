@@ -1,10 +1,11 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { GameText } from '../core/game-text.service';
 import { DEFAULT_HOTKEY, HotkeyService } from '../core/hotkey.service';
 import { TabId, TabsService } from '../core/tabs.service';
 import { Mode, ThemeDef, ThemeService } from '../core/theme.service';
 import { I18n, Lang } from '../i18n/i18n.service';
 
-/** Configurações: aparência (tema e escuro/claro), ordem das abas e idioma da interface. */
+/** Configurações: aparência (tema e escuro/claro), ordem das abas, idioma da interface e do cliente do jogo. */
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.html',
@@ -15,6 +16,7 @@ export class Settings implements OnDestroy {
   protected readonly tabs = inject(TabsService);
   protected readonly theme = inject(ThemeService);
   protected readonly hotkey = inject(HotkeyService);
+  protected readonly gt = inject(GameText);
   protected readonly langs: Lang[] = ['pt-BR', 'en'];
   protected readonly modes: Mode[] = ['dark', 'light', 'system'];
   /** Linha de mod do jogo na miniatura (texto do jogo, fica em inglês). */

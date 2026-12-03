@@ -11,7 +11,8 @@ Current PoE1 market prices, straight from **[poe.ninja](https://poe.ninja)**.
 1. **League:** pick the league at the top (the list comes from poe.ninja; it starts on the current league and remembers your last choice).
 2. **Category:** click one of the category tabs:
    Currency, Fragments, Divination Cards, Essences, Fossils, Oils, Delirium Orbs, Omens and Tattoos.
-3. **Search item…:** filters the list by name.
+3. **Search item…:** filters the list by name. With the interface in Portuguese, items show the official Portuguese
+   name with the English one smaller below (and search works in both).
 
 ## The table
 

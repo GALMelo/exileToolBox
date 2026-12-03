@@ -63,5 +63,16 @@ Trade → Craft.
 
 ## Idioma da interface
 
-**Português** ou **English**. Só muda os textos do app; nomes de itens e mods seguem o jogo (inglês). O botão de
-idioma também fica no canto de cima da janela.
+**Português** ou **English**. Muda os textos do app. Em português, os nomes e mods do jogo (moedas, bases, essências,
+mods da bancada, regex...) aparecem com o **texto oficial em português**, com o nome em inglês menor embaixo. Os textos
+de Harvest e Beastcraft não existem em português no jogo: a tradução é nossa. O botão de idioma também fica no canto
+de cima da janela.
+
+## Idioma do cliente do jogo
+
+O idioma em que você joga o PoE: **Inglês** (padrão) ou **Português**. Muda o texto do **regex** (a busca do stash
+usa o texto que aparece no jogo) e a leitura do **item copiado** (Ctrl+C) nos guias de craft.
+
+> ⚠️ O cliente em português é **experimental** e ainda não foi testado dentro do jogo. O regex usa os textos oficiais
+> em PT; no regex de mapas só os mods entram (mínimos, estado e tipos de mapa valem no trade) e no regex de itens
+> mágicos a busca procura os nomes dos afixos em qualquer lugar do nome. Se algo não casar, abra uma issue.

@@ -2,7 +2,7 @@
   <div class="panel viewer">
     <div class="panel-head">
       <button class="btn ghost" (click)="close.emit()">← {{ i18n.t('cg.myGuides') }}</button>
-      <h2 class="vtitle">{{ g.title || g.base.name }}</h2>
+      <h2 class="vtitle">{{ g.title || gt.label(g.base.name) }}</h2>
       <button class="btn ghost" (click)="edit.emit(g.id)">{{ i18n.t('trd.edit') }}</button>
     </div>
 
@@ -58,9 +58,9 @@
                     <img [src]="data.icon(it!.i)" alt="" />
                   }
                   <div>
-                    <span class="mn">{{ m.n }}</span>
+                    <span class="mn" [title]="gt.pt() ? m.n : ''">{{ gt.text(m.n) }}</span>
                     @if (it?.d) {
-                      <span class="md">{{ it!.d }}</span>
+                      <span class="md">{{ gt.text(it!.d!) }}</span>
                     }
                   </div>
                 </div>

@@ -35,14 +35,14 @@ export interface ItemData {
 
 export type Influence = 'shaper' | 'elder' | 'crusader' | 'eyrie' | 'basilisk' | 'adjudicator';
 
-/** Influências (tag do jogo → nome no jogo). */
-export const INFLUENCES: { key: Influence; label: string }[] = [
-  { key: 'shaper', label: 'Shaper' },
-  { key: 'elder', label: 'Elder' },
-  { key: 'crusader', label: 'Crusader' },
-  { key: 'eyrie', label: 'Redeemer' },
-  { key: 'basilisk', label: 'Hunter' },
-  { key: 'adjudicator', label: 'Warlord' },
+/** Influências (tag do jogo → nome no jogo, em inglês e em português, como nos Orbes Exaltados de cada uma). */
+export const INFLUENCES: { key: Influence; label: string; pt: string }[] = [
+  { key: 'shaper', label: 'Shaper', pt: 'Criador' },
+  { key: 'elder', label: 'Elder', pt: 'Ancião' },
+  { key: 'crusader', label: 'Crusader', pt: 'Cruzado' },
+  { key: 'eyrie', label: 'Redeemer', pt: 'Juiz' },
+  { key: 'basilisk', label: 'Hunter', pt: 'Caçador' },
+  { key: 'adjudicator', label: 'Warlord', pt: 'Senhor da Guerra' },
 ];
 
 export interface Tier {
@@ -129,27 +129,38 @@ const INFL_KEYS: Influence[] = ['shaper', 'elder', 'crusader', 'eyrie', 'basilis
 const linesCache = new WeakMap<ItemData, Map<string, string[]>>();
 
 /**
+ * Idioma do cliente do jogo para a busca: o regex usa o texto que aparece no jogo. Em inglês, nada muda;
+ * em português, `line` traduz cada linha do mod (texto oficial) e `id` separa o cache.
+ */
+export interface ClientText {
+  id: string;
+  line: (en: string) => string;
+}
+
+/**
  * Linhas de todos os afixos que podem aparecer em QUALQUER base da classe (com qualquer influência).
  * Afixos de outras classes não aparecem no item; implícitos/crafted terminam com "(implicit)"/"(crafted)".
  */
-function classLines(data: ItemData, cls: string): string[] {
+function classLines(data: ItemData, cls: string, client?: ClientText): string[] {
   let byClass = linesCache.get(data);
   if (!byClass) linesCache.set(data, (byClass = new Map()));
-  let l = byClass.get(cls);
+  const ck = client ? `${cls}|${client.id}` : cls;
+  let l = byClass.get(ck);
   if (!l) {
     const bases = data.bases.filter((b) => b.c === cls);
     const tagSets = bases.map((b) => itemTags(b, INFL_KEYS));
     const lines = new Set<string>();
     for (const m of data.mods) {
-      if (tagSets.some((tags) => m.w.some(([t, w]) => w > 0 && tags.has(t)))) for (const line of m.t.split('\n')) lines.add(normLine(line));
+      if (tagSets.some((tags) => m.w.some(([t, w]) => w > 0 && tags.has(t))))
+        for (const line of m.t.split('\n')) lines.add(normLine(client ? client.line(line) : line));
     }
-    byClass.set(cls, (l = [...lines]));
+    byClass.set(ck, (l = [...lines]));
   }
   return l;
 }
 
 /** Famílias de mods que podem aparecer na base (com as influências escolhidas). */
-export function buildFamilies(data: ItemData, base: ItemBase, infl: Influence[]): Family[] {
+export function buildFamilies(data: ItemData, base: ItemBase, infl: Influence[], client?: ClientText): Family[] {
   const tags = itemTags(base, infl);
   const map = new Map<string, { kind: 'p' | 's'; influence: Influence | null; patterns: string[]; mods: RawMod[] }>();
   for (const m of data.mods) {
@@ -163,19 +174,21 @@ export function buildFamilies(data: ItemData, base: ItemBase, infl: Influence[])
   }
 
   // Linhas que podem existir num item desta classe (para escolher o fim de linha único de cada família).
-  const allLines = classLines(data, base.c);
+  const allLines = classLines(data, base.c, client);
 
   const out: Family[] = [];
   for (const [id, f] of map) {
     const tiers = [...f.mods]
       .sort((a, b) => b.l - a.l)
       .map((m) => ({ name: m.n, level: m.l, text: m.t, lines: m.t.split('\n') }));
+    // Linhas como aparecem no cliente do jogo (em português, o texto oficial em PT).
+    const cp = client ? tiers[0].lines.map((l) => normLine(client.line(l))) : f.patterns;
     // Linha-chave: a primeira (com número, de preferência) que dá uma busca única.
-    const order = f.patterns.map((_, i) => i).sort((a, b) => Number(!f.patterns[b].includes('#')) - Number(!f.patterns[a].includes('#')));
+    const order = cp.map((_, i) => i).sort((a, b) => Number(!cp[b].includes('#')) - Number(!cp[a].includes('#')));
     let keyIdx = order[0];
-    let key = keyFor(f.patterns[keyIdx], allLines);
+    let key = keyFor(cp[keyIdx], allLines);
     for (const i of order) {
-      const k = keyFor(f.patterns[i], allLines);
+      const k = keyFor(cp[i], allLines);
       if (k.unique) {
         keyIdx = i;
         key = k;
@@ -185,7 +198,7 @@ export function buildFamilies(data: ItemData, base: ItemBase, infl: Influence[])
     const { tail, head } = key;
     const ranges = tiers.map((t) => firstRange(t.lines[keyIdx] ?? ''));
     const nums = ranges.filter((r): r is [number, number] => !!r);
-    const varies = f.patterns[keyIdx].includes('#') && nums.some((r) => r[0] !== r[1]);
+    const varies = cp[keyIdx].includes('#') && nums.some((r) => r[0] !== r[1]);
     out.push({
       id,
       kind: f.kind,
@@ -294,6 +307,35 @@ export interface MagicInput {
   base: ItemBase;
   /** Aceitar outras bases da mesma classe (só a última palavra do nome). */
   similar: boolean;
+}
+
+/**
+ * Mágico no cliente em português: o nome do afixo muda com o gênero da base e não sabemos a posição dele no nome
+ * do item em PT, então a busca procura só os nomes (sem ^ e $). `affix` dá os nomes em PT de cada afixo.
+ */
+export function buildMagicSearchLoose(input: MagicInput, families: Family[], affix: (en: string) => string[]): ItemSearch {
+  const res: ItemSearch = { text: '', cut: [] };
+  const render = (pre: string[], suf: string[]): string[] => {
+    const alt = (l: string[]) => `"${[...new Set(l)].map(esc).join('|')}"`;
+    if (input.mode === 'any' || input.mode === 'open') return pre.length || suf.length ? [alt([...pre, ...suf])] : [];
+    return [pre.length ? alt(pre) : '', suf.length ? alt(suf) : ''].filter(Boolean);
+  };
+  const pre: string[] = [];
+  const suf: string[] = [];
+  for (const f of families) {
+    const names = (input.tiers[f.id] ?? []).flatMap((n) => affix(n));
+    if (!names.length) continue;
+    const p2 = f.kind === 'p' ? [...pre, ...names] : pre;
+    const s2 = f.kind === 's' ? [...suf, ...names] : suf;
+    if (render(p2, s2).join(' ').length > SEARCH_LIMIT) {
+      res.cut.push(f.id);
+      continue;
+    }
+    if (f.kind === 'p') pre.push(...names);
+    else suf.push(...names);
+  }
+  res.text = render(pre, suf).join(' ');
+  return res;
 }
 
 export function buildMagicSearch(input: MagicInput, families: Family[]): ItemSearch {

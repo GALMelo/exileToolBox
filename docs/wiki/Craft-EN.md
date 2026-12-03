@@ -9,6 +9,9 @@ The Craft tab has two parts: **Guides** (step-by-step crafting guides) and **Cat
 game). It is not an emulator: a guide shows **what to do at each step**, such as "use Essence of Zeal until you hit
 movement speed", with the example item.
 
+With the interface in Portuguese, the catalog, bases and mods show the **official Portuguese game text** (English
+name smaller below). Guides are stored in English, so a shared guide opens correctly in both languages.
+
 ![Crafting guide](images/craft-guia.png)
 
 ## Crafting guides

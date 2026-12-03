@@ -1,9 +1,24 @@
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { GameName } from '../core/game-name';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { FavBar } from './fav-bar';
 import { FavoritesService } from './favorites.service';
 import { SEARCH_LIMIT } from './map-mods';
-import { buildFamilies, buildMagicSearch, buildRareSearch, Family, Influence, INFLUENCES, ItemBase, ItemData, MagicMode, RareMode } from './item-mods';
+import {
+  buildFamilies,
+  buildMagicSearch,
+  buildMagicSearchLoose,
+  buildRareSearch,
+  ClientText,
+  Family,
+  Influence,
+  INFLUENCES,
+  ItemBase,
+  ItemData,
+  MagicMode,
+  RareMode,
+} from './item-mods';
 
 const STORE_KEY = 'ec.itemRegex';
 
@@ -40,14 +55,20 @@ const loadData = () => (dataPromise ??= fetch('data/item-mods.json').then((r) =>
 /** Regex de itens para craft (estilo poe.re/items): valores mínimos (raro) ou nomes de afixo (mágico). */
 @Component({
   selector: 'app-item-regex',
-  imports: [FavBar],
+  imports: [FavBar, GameName],
   templateUrl: './item-regex.html',
   styleUrl: './item-regex.scss',
 })
 export class ItemRegex implements OnInit {
   protected readonly i18n = inject(I18n);
   private readonly favs = inject(FavoritesService);
+  protected readonly gt = inject(GameText);
   protected readonly limit = SEARCH_LIMIT;
+  /** Cliente do jogo em português: o regex usa o texto oficial em PT (experimental). */
+  protected readonly ptClient = computed(() => this.gt.client() === 'pt');
+  private readonly clientText = computed<ClientText | undefined>(() =>
+    this.ptClient() && this.gt.ready() ? { id: 'pt', line: (l) => this.gt.ptLine(l) ?? l } : undefined,
+  );
   protected readonly influenceList = INFLUENCES;
   protected readonly rareModes: RareMode[] = ['all', 'any', 'prefixSuffix'];
   protected readonly magicModes: MagicMode[] = ['both', 'any', 'strict', 'open'];
@@ -84,18 +105,20 @@ export class ItemRegex implements OnInit {
     const q = this.baseQuery().trim().toLowerCase();
     const d = this.data();
     if (!d || q.length < 2) return [];
-    return d.bases.filter((b) => b.n.toLowerCase().includes(q) || b.c.toLowerCase().includes(q)).slice(0, 12);
+    const pt = (b: ItemBase) => this.gt.pt() && ((this.gt.name(b.n) ?? '').toLowerCase().includes(q) || this.gt.cls(b.c).toLowerCase().includes(q));
+    return d.bases.filter((b) => b.n.toLowerCase().includes(q) || b.c.toLowerCase().includes(q) || pt(b)).slice(0, 12);
   });
 
   protected readonly families = computed<Family[]>(() => {
     const d = this.data();
     const b = this.base();
-    return d && b ? buildFamilies(d, b, this.state().influences) : [];
+    return d && b ? buildFamilies(d, b, this.state().influences, this.clientText()) : [];
   });
 
   protected readonly visible = computed(() => {
     const q = this.modQuery().trim().toLowerCase();
-    const list = q ? this.families().filter((f) => f.label.toLowerCase().includes(q) || f.tiers.some((t) => t.name.toLowerCase().includes(q))) : this.families();
+    const has = (en: string) => en.toLowerCase().includes(q) || (this.gt.pt() && this.gt.text(en).toLowerCase().includes(q));
+    const list = q ? this.families().filter((f) => has(f.label) || f.tiers.some((t) => t.name.toLowerCase().includes(q) || this.affixName(t.name).toLowerCase().includes(q))) : this.families();
     return { prefixes: list.filter((f) => f.kind === 'p'), suffixes: list.filter((f) => f.kind === 's') };
   });
 
@@ -111,11 +134,13 @@ export class ItemRegex implements OnInit {
     if (!b) return { text: '', cut: [] as string[] };
     return s.rarity === 'rare'
       ? buildRareSearch({ mins: s.mins, mode: s.rareMode }, fams)
-      : buildMagicSearch({ tiers: s.tiers, mode: s.magicMode, base: b, similar: s.similar }, fams);
+      : this.ptClient()
+        ? buildMagicSearchLoose({ tiers: s.tiers, mode: s.magicMode, base: b, similar: s.similar }, fams, (n) => this.gt.affixPt(n))
+        : buildMagicSearch({ tiers: s.tiers, mode: s.magicMode, base: b, similar: s.similar }, fams);
   });
 
   protected readonly cutNames = computed(() => {
-    const byId = new Map(this.families().map((f) => [f.id, f.label.split('\n')[0]]));
+    const byId = new Map(this.families().map((f) => [f.id, this.gt.text(f.label).split('\n')[0]]));
     return this.search().cut.map((id) => byId.get(id) ?? id);
   });
 
@@ -233,6 +258,12 @@ export class ItemRegex implements OnInit {
     return b ? `${b.n} (${this.i18n.t(this.state().rarity === 'rare' ? 'ir.rare' : 'ir.magic')})` : '';
   }
 
+  /** Nome do afixo: em PT o jogo muda o nome pelo gênero da base ("Viril/Viris"). */
+  protected affixName(en: string): string {
+    const pt = this.gt.pt() ? this.gt.affixPt(en) : [];
+    return pt.length ? `${pt.join('/')} (${en})` : en;
+  }
+
   protected rangeText(f: Family): string {
     return f.range ? `${f.range[0]}-${f.range[1]}` : '';
   }
@@ -242,7 +273,8 @@ export class ItemRegex implements OnInit {
   }
 
   protected influenceLabel(i: Influence | null): string {
-    return INFLUENCES.find((x) => x.key === i)?.label ?? '';
+    const inf = INFLUENCES.find((x) => x.key === i);
+    return inf ? (this.gt.pt() ? inf.pt : inf.label) : '';
   }
 
   private restore(from?: unknown): SavedState {

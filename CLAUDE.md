@@ -56,6 +56,17 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
 - Aba Trade (src/app/trade/, serviço trade-links.service.ts, localStorage "ec.tradeGroups"): grupos com links do
   trade. Só aceita https em pathofexile.com (ou subdomínio) com caminho /trade/ (PoE2 /trade2/ fica de fora); a regra
   vale na interface (normalize) e no Rust (trade::link_url, comando trade_open_link), que abre no navegador.
+- Textos do jogo em PT (pedido do autor): public/data/pt-br.json, GERADO por `npm run data:pt` (scripts/import-pt.mjs: RePoE
+  EN + RePoE/Portuguese, mesmos ids, + stats do trade www/br; rodar depois de data:items/maps/craft). Nomes por nome em
+  inglês (os itens do trade em PT NÃO têm a mesma ordem: nunca parear por posição), mods por linha com "#" (no PT "#0",
+  "#1" = qual número do inglês). Harvest/Beastcraft/rótulos da bancada = tradução NOSSA em scripts/pt-manual.mjs
+  (termos oficiais: Redeemer = Juiz, Shaper = Criador...). core/pt-text.ts (puro, teste scripts/test-pt-text.ts) e
+  core/game-text.service.ts (GameText): o app guarda tudo em inglês e só a tela vira PT (interface em pt-BR):
+  gt.text(mod/descrição), gt.label/name(nome), gt.cls(classe), componente <app-gname> (PT + inglês menor).
+  Idioma do cliente do jogo (Configurações, localStorage "ec.gameLang" en|pt, experimental): regex de mapas/itens com o
+  texto em PT (buildMapTokens(defs, lang), buildFamilies(..., client), buildMagicSearchLoose) e item colado em PT
+  (item-text.ts com rótulos do trade em PT; core/client-text.ts volta mods/base para o inglês). No regex de mapas em PT
+  só os mods entram (rótulos do cliente PT não conferidos). Falta conferir com um item real copiado do cliente PT.
 - Aba Craft (src/app/craft/, serviço craft-data.service.ts): catálogo em public/data/craft-methods.json, GERADO por
   `npm run data:craft` (scripts/import-craft-data.mjs: RePoE = itens de craft, essências, fósseis, bancada; ícones em
   web.poecdn.com/image/<dds→png>; scripts/craft-manual.mjs = Harvest e Beastcraft escritos à mão a partir do poedb).

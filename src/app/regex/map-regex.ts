@@ -1,11 +1,38 @@
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { invoke } from '@tauri-apps/api/core';
+import { GameText } from '../core/game-text.service';
 import { League, NinjaService } from '../core/ninja.service';
 import { I18n } from '../i18n/i18n.service';
 import { FavBar } from './fav-bar';
 import { FavoritesService } from './favorites.service';
-import { MAP_MODS } from './map-mods.data';
-import { buildMapSearch, buildMapTokens, buildTradeQuery, MAP_PROPS, MAP_TYPES, MapModDef, MapType, PropKey, SEARCH_LIMIT, TriState, WantMode } from './map-mods';
+import { normLine } from './item-mods';
+import { MAP_MODS, MAP_NAMES } from './map-mods.data';
+import {
+  buildMapSearch,
+  buildMapTokens,
+  buildTradeQuery,
+  COMMON_PT_LABELS,
+  MAP_PROPS,
+  MAP_TYPES,
+  MapModDef,
+  MapType,
+  PropKey,
+  PT_LETTERS,
+  SEARCH_LIMIT,
+  TriState,
+  WantMode,
+} from './map-mods';
+
+/** Linhas de recompensa que todo mapa tem (traduzidas para o cliente em português). */
+const REWARD_LINES = [
+  '10% increased Atlas Drops in this Area',
+  '10% increased Rarity of Items found in this Area',
+  '10% increased Pack size',
+  '10% more Maps found in Area',
+  '10% more Currency found in Area',
+  '10% more Scarabs found in Area',
+  '10% more Divination Cards found in Area',
+];
 
 const STORE_KEY = 'ec.mapRegex';
 
@@ -53,6 +80,7 @@ export class MapRegex implements OnInit {
   protected readonly i18n = inject(I18n);
   private readonly favs = inject(FavoritesService);
   private readonly ninja = inject(NinjaService);
+  protected readonly gt = inject(GameText);
 
   protected readonly props = MAP_PROPS;
   protected readonly triRows: ('corrupted' | 'unidentified')[] = ['corrupted', 'unidentified'];
@@ -60,7 +88,14 @@ export class MapRegex implements OnInit {
   protected readonly mapTypes = MAP_TYPES;
   protected readonly limit = SEARCH_LIMIT;
   private readonly defs = new Map(MAP_MODS.map((m) => [m.id, m]));
-  private readonly tokens = buildMapTokens(MAP_MODS);
+  private readonly tokensEn = buildMapTokens(MAP_MODS);
+  private tokensPtCache: Map<string, string> | null = null;
+  /** Cliente do jogo em português: o regex usa o texto em PT (experimental). */
+  protected readonly ptClient = computed(() => this.gt.client() === 'pt');
+  private readonly tokens = computed(() => {
+    if (!this.ptClient()) return this.tokensEn;
+    return this.gt.ready() ? this.tokensPt() : new Map<string, string>();
+  });
 
   protected readonly state = signal<SavedState>(this.restore());
   protected readonly query = signal('');
@@ -92,13 +127,20 @@ export class MapRegex implements OnInit {
 
   protected readonly search = computed(() => {
     const s = this.state();
+    // No cliente em português os rótulos do mapa (mínimos, corrompido, tipos) não foram conferidos: só no trade.
+    if (this.ptClient()) {
+      return buildMapSearch(
+        { avoid: s.avoid, want: s.want, wantMode: s.wantMode, mins: {}, corrupted: 'any', unidentified: 'any', mapTypes: {} },
+        this.tokens(),
+      );
+    }
     return buildMapSearch(
       { avoid: s.avoid, want: s.want, wantMode: s.wantMode, mins: s.mins, corrupted: s.corrupted, unidentified: s.unidentified, mapTypes: s.mapTypes },
-      this.tokens,
+      this.tokens(),
     );
   });
 
-  protected readonly cutNames = computed(() => this.search().cut.map((id) => this.defs.get(id)?.text.split('\n')[0] ?? id));
+  protected readonly cutNames = computed(() => this.search().cut.map((id) => this.gt.text(this.defs.get(id)?.text ?? id).split('\n')[0]));
 
   /** Mods marcados que não têm id no trade (ficam fora do link). */
   protected readonly noTrade = computed(() => {
@@ -117,11 +159,34 @@ export class MapRegex implements OnInit {
       if (f === 'avoid' && !avoid.has(m.id)) return false;
       if (f === 'want' && !want.has(m.id)) return false;
       if ((f === 'prefix' || f === 'suffix') && m.type !== f) return false;
-      return !q || m.text.toLowerCase().includes(q);
-    }).map((m) => ({ ...m, lines: m.text.split('\n'), mark: (avoid.has(m.id) ? 'avoid' : want.has(m.id) ? 'want' : null) as Mark | null, token: this.tokens.get(m.id) ?? '' }));
+      return !q || m.text.toLowerCase().includes(q) || (this.gt.pt() && this.gt.text(m.text).toLowerCase().includes(q));
+    }).map((m) => ({
+      ...m,
+      lines: this.gt.text(m.text).split('\n'),
+      mark: (avoid.has(m.id) ? 'avoid' : want.has(m.id) ? 'want' : null) as Mark | null,
+      token: this.tokens().get(m.id) ?? '',
+    }));
   });
 
   protected readonly counts = computed(() => ({ avoid: this.state().avoid.length, want: this.state().want.length }));
+
+  /**
+   * Tokens para o cliente em português: o mesmo cálculo, com o texto oficial em PT dos mods, das recompensas e dos
+   * nomes dos mapas. Mods sem tradução ficam sem token (avisados na tela).
+   */
+  private tokensPt(): Map<string, string> {
+    if (this.tokensPtCache) return this.tokensPtCache;
+    const defs: MapModDef[] = [];
+    for (const m of MAP_MODS) {
+      const lines = m.text.split('\n').map((l) => this.gt.ptLine(l));
+      if (lines.some((l) => !l)) continue;
+      defs.push({ ...m, text: lines.join('\n'), patterns: lines.map((l) => normLine(l!)) });
+    }
+    const rewards = REWARD_LINES.map((l) => this.gt.ptLine(l)).filter((l): l is string => !!l).map(normLine);
+    const names = MAP_NAMES.map((n) => this.gt.ptNameCI(n)?.toLowerCase()).filter((n): n is string => !!n);
+    this.tokensPtCache = buildMapTokens(defs, { common: [...COMMON_PT_LABELS, ...rewards], names, letters: PT_LETTERS });
+    return this.tokensPtCache;
+  }
 
   // ---------------------------------------------------------------- ações
 

@@ -56,7 +56,7 @@
           <tr>
             <td class="item">
               @if (l.image) { <img class="icon" [src]="l.image" alt="" loading="lazy" /> } @else { <span class="icon"></span> }
-              <span>{{ l.name }}</span>
+              <app-gname [en]="l.name" />
             </td>
             <td class="r value">
               @if (inDivine(l.chaos); as dv) {

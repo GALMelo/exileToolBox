@@ -1,4 +1,5 @@
 import { Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftDataService, CraftItem } from './craft-data.service';
 import { GuidesService, MethodRef } from './guides.service';
@@ -14,6 +15,7 @@ import { newMods, stateToParsed, slotClassifier, stepStates } from './item-state
 })
 export class GuideViewer {
   protected readonly i18n = inject(I18n);
+  protected readonly gt = inject(GameText);
   protected readonly data = inject(CraftDataService);
   private readonly guides = inject(GuidesService);
 
@@ -72,7 +74,7 @@ export class GuideViewer {
   }
 
   protected methodNames(ms: MethodRef[]): string {
-    return ms.map((m) => m.n.split(/\r?\n/)[0]).join(', ');
+    return ms.map((m) => this.gt.text(m.n).split(/\r?\n/)[0]).join(', ');
   }
 
   protected go(delta: number): void {

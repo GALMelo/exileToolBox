@@ -1,6 +1,6 @@
 {
   "name": "exile-toolbox",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -12,9 +12,10 @@
     "dist:portatil": "node scripts/make-portable.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "data:maps": "node scripts/import-map-mods.mjs",
-    "test:regex": "esbuild scripts/test-map-regex.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-map-regex.cjs && node node_modules/.cache/test-map-regex.cjs && esbuild scripts/test-item-regex.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-item-regex.cjs && node node_modules/.cache/test-item-regex.cjs && esbuild scripts/test-item-text.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-item-text.cjs && node node_modules/.cache/test-item-text.cjs && esbuild scripts/test-item-state.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-item-state.cjs && node node_modules/.cache/test-item-state.cjs",
+    "test:regex": "esbuild scripts/test-map-regex.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-map-regex.cjs && node node_modules/.cache/test-map-regex.cjs && esbuild scripts/test-item-regex.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-item-regex.cjs && node node_modules/.cache/test-item-regex.cjs && esbuild scripts/test-item-text.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-item-text.cjs && node node_modules/.cache/test-item-text.cjs && esbuild scripts/test-item-state.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-item-state.cjs && node node_modules/.cache/test-item-state.cjs && esbuild scripts/test-pt-text.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/test-pt-text.cjs && node node_modules/.cache/test-pt-text.cjs",
     "data:items": "node scripts/import-item-mods.mjs",
-    "data:craft": "node scripts/import-craft-data.mjs"
+    "data:craft": "node scripts/import-craft-data.mjs",
+    "data:pt": "node scripts/import-pt.mjs"
   },
   "private": true,
   "packageManager": "npm@11.20.0",

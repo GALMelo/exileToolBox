@@ -1,4 +1,5 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftCatalog } from './craft-catalog';
 import { CraftDataService } from './craft-data.service';
@@ -22,6 +23,7 @@ type View = 'home' | 'new' | 'edit' | 'view' | 'catalog';
 })
 export class Craft {
   protected readonly i18n = inject(I18n);
+  protected readonly gt = inject(GameText);
   protected readonly data = inject(CraftDataService);
   protected readonly guides = inject(GuidesService);
   /** A aba está na tela (só então o catálogo é baixado). */

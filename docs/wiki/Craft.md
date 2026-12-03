@@ -9,6 +9,10 @@ A aba Craft tem duas partes: **Guias** (guias de craft passo a passo) e **Catál
 jogo). Não é um emulador: o guia mostra **o que fazer em cada passo**, como "use Essence of Zeal até sair o movement
 speed", com o item de exemplo.
 
+Com a interface em português, o catálogo, as bases e os mods aparecem com o **texto oficial do jogo em PT** (nome em
+inglês menor embaixo). Harvest e Beastcraft não têm texto em português no jogo: a tradução é nossa. A busca aceita
+português e inglês. Os guias são guardados em inglês, então um guia compartilhado abre certo nos dois idiomas.
+
 ![Guia de craft](images/craft-guia.png)
 
 ## Guias de craft

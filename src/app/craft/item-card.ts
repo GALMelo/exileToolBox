@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftDataService } from './craft-data.service';
 import { ParsedItem, parseItemText } from './item-text';
@@ -21,9 +22,9 @@ import { ParsedItem, parseItemText } from './item-text';
           @if (it?.name) {
             <span class="name">{{ it!.name }}</span>
           }
-          <span class="type">{{ it?.typeLine || baseName() }}</span>
+          <span class="type">{{ gt.label(it?.typeLine || baseName()) }}</span>
           @if (it?.base && it!.base !== it!.typeLine) {
-            <span class="base-hint">{{ it!.base }}</span>
+            <span class="base-hint">{{ gt.label(it!.base) }}</span>
           }
         </div>
       </div>
@@ -49,7 +50,7 @@ import { ParsedItem, parseItemText } from './item-text';
           <div class="sec mods">
             @for (m of implicits(); track $index) {
               @let tag = m.tag ?? '';
-              <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')">{{ m.text }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
+              <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')" [title]="gt.pt() ? m.text : ''">{{ gt.text(m.text) }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
             }
           </div>
         }
@@ -57,7 +58,7 @@ import { ParsedItem, parseItemText } from './item-text';
           <div class="sec mods">
             @for (m of explicits(); track $index) {
               @let tag = m.tag ?? (m.kind !== 'explicit' ? m.kind : '');
-              <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')">{{ m.text }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
+              <span [class]="'mod ' + m.kind + (m.isNew ? ' new' : '')" [title]="gt.pt() ? m.text : ''">{{ gt.text(m.text) }}@if (tag) {<em class="tag">{{ tag }}</em>}</span>
             }
           </div>
         }
@@ -173,6 +174,7 @@ import { ParsedItem, parseItemText } from './item-text';
 })
 export class ItemCard {
   protected readonly i18n = inject(I18n);
+  protected readonly gt = inject(GameText);
   private readonly data = inject(CraftDataService);
 
   /** Texto copiado do jogo/trade (opcional). */

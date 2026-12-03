@@ -23,7 +23,7 @@
       <p class="hint">{{ typeLabel(type()) }} → {{ i18n.t('cg.pickClass') }}</p>
       <div class="choices">
         @for (c of classes(); track c) {
-          <button class="choice" (click)="pickClass(c)">{{ c }}</button>
+          <button class="choice" (click)="pickClass(c)">{{ gt.cls(c) }}</button>
         }
       </div>
       <button class="btn ghost" (click)="back()">← {{ i18n.t('cg.back') }}</button>
@@ -41,7 +41,7 @@
 
     @case ('base') {
       <p class="hint">
-        {{ cls() }}
+        {{ gt.cls(cls()) }}
         @if (attr()) {
           · {{ attrLabel(attr()) }}
         }
@@ -57,7 +57,7 @@
             @if (b.i) {
               <img [src]="data.icon(b.i)" alt="" loading="lazy" />
             }
-            <span class="bn">{{ b.n }}</span>
+            <app-gname class="bn" [en]="b.n" />
             <span class="bl">{{ i18n.t('cg.reqLevel', { n: b.l }) }}</span>
           </button>
         } @empty {

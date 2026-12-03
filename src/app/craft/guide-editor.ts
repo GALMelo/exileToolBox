@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftDataService } from './craft-data.service';
 import { CraftGuide, GuideStep, GuidesService, MethodRef, emptyStep } from './guides.service';
@@ -16,6 +17,7 @@ import { ModPoolPicker } from './mod-pool-picker';
 })
 export class GuideEditor {
   protected readonly i18n = inject(I18n);
+  protected readonly gt = inject(GameText);
   protected readonly data = inject(CraftDataService);
   private readonly guides = inject(GuidesService);
 

@@ -32,7 +32,7 @@
             <select [value]="benchClass()" (change)="benchClass.set($any($event.target).value)" [attr.aria-label]="i18n.t('craft.itemClass')">
               <option value="">{{ i18n.t('craft.allClasses') }}</option>
               @for (c of benchClasses(); track c) {
-                <option [value]="c">{{ c }}</option>
+                <option [value]="c">{{ gt.cls(c) }}</option>
               }
             </select>
             <div class="chips">
@@ -58,7 +58,7 @@
               {{ i18n.t('craft.itemClass') }}
               <select [value]="essenceClass()" (change)="essenceClass.set($any($event.target).value)">
                 @for (c of essenceClasses(); track c) {
-                  <option [value]="c" [selected]="essenceClass() === c">{{ c }}</option>
+                  <option [value]="c" [selected]="essenceClass() === c">{{ gt.cls(c) }}</option>
                 }
               </select>
             </label>
@@ -87,7 +87,7 @@
                       <img [src]="data.icon(r.item.i)" alt="" loading="lazy" />
                     }
                     <div class="titles">
-                      <h3>{{ r.item.n }}</h3>
+                      <h3><app-gname [en]="r.item.n" /></h3>
                       <div class="tags">
                         @if (query()) {
                           <span class="tag">{{ groupLabel(r.group) }}</span>
@@ -99,12 +99,12 @@
                     </div>
                   </div>
                   @if (r.item.d) {
-                    <p class="desc">{{ r.item.d }}</p>
+                    <p class="desc" [title]="gt.pt() ? r.item.d : ''">{{ gt.text(r.item.d) }}</p>
                   }
                   @if (r.item.fx?.length) {
                     <ul class="fx">
                       @for (f of r.item.fx; track f) {
-                        <li [class.neg]="f.startsWith('No ') || f.startsWith('Less ')">{{ f }}</li>
+                        <li [class.neg]="f.startsWith('No ') || f.startsWith('Less ') || f.startsWith('Fewer ')">{{ gt.text(f) }}</li>
                       }
                     </ul>
                   }
@@ -112,8 +112,8 @@
                     @let em = essenceMod(r.item);
                     @if (em) {
                       <p class="mod">
-                        <span class="muted">{{ em.tier }} · {{ essenceClass() }}</span>
-                        <span>{{ em.mod || i18n.t('craft.noModForClass') }}</span>
+                        <span class="muted">{{ gt.label(em.tier) }} · {{ gt.cls(essenceClass()) }}</span>
+                        <span [title]="gt.pt() ? em.mod : ''">{{ em.mod ? gt.text(em.mod) : i18n.t('craft.noModForClass') }}</span>
                       </p>
                     }
                   }
@@ -136,7 +136,7 @@
       <img [src]="data.icon(r.item.i)" alt="" loading="lazy" />
     }
     <div class="row-main">
-      <span class="row-name">{{ r.item.n }}</span>
+      <span class="row-name" [title]="gt.pt() ? r.item.n : ''">{{ gt.text(r.item.n) }}</span>
       <span class="row-meta">
         @if (query()) {
           <span class="tag">{{ groupLabel(r.group) }}</span>
@@ -148,22 +148,22 @@
           <span class="tag">{{ subLabel(r.group, r.item.g) }}</span>
         }
         @if (r.item.c?.length) {
-          <span class="muted" [title]="r.item.c.join(', ')">{{ classesShort(r.item.c) }}</span>
+          <span class="muted" [title]="clsList(r.item.c)">{{ classesShort(r.item.c) }}</span>
         }
         @if (r.item.beasts?.length) {
           <span class="muted">{{ i18n.t('craft.beasts') }}: {{ r.item.beasts.join(', ') }}</span>
         }
         @if (r.item.note) {
-          <span class="muted">{{ r.item.note }}</span>
+          <span class="muted">{{ gt.text(r.item.note) }}</span>
         }
       </span>
     </div>
     @if (r.item.cost?.length) {
       <span class="cost">
         @for (c of r.item.cost; track $index) {
-          <span class="cost-item" [title]="c[0]">
+          <span class="cost-item" [title]="gt.label(c[0])">
             @if (c[2]) {
-              <img [src]="data.icon(c[2])" [alt]="c[0]" loading="lazy" />
+              <img [src]="data.icon(c[2])" [alt]="gt.label(c[0])" loading="lazy" />
             }
             {{ c[1] }}×
           </span>

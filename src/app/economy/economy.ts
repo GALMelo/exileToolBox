@@ -1,17 +1,21 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { I18n } from '../i18n/i18n.service';
 import { CATEGORIES, Category, League, NinjaService, Overview, PriceLine } from '../core/ninja.service';
+import { GameName } from '../core/game-name';
+import { GameText } from '../core/game-text.service';
 
 const LEAGUE_KEY = 'ec.league';
 
 @Component({
   selector: 'app-economy',
+  imports: [GameName],
   templateUrl: './economy.html',
   styleUrl: './economy.scss',
 })
 export class Economy implements OnInit {
   protected readonly i18n = inject(I18n);
   private readonly ninja = inject(NinjaService);
+  private readonly gt = inject(GameText);
 
   protected readonly categories = CATEGORIES;
   protected readonly leagues = signal<League[]>([]);
@@ -29,7 +33,8 @@ export class Economy implements OnInit {
   protected readonly rows = computed<PriceLine[]>(() => {
     const q = this.query().trim().toLowerCase();
     const lines = this.data()?.lines ?? [];
-    return q ? lines.filter((l) => l.name.toLowerCase().includes(q)) : lines;
+    // Busca no nome em inglês e no português (quando a interface está em português).
+    return q ? lines.filter((l) => l.name.toLowerCase().includes(q) || !!this.gt.name(l.name)?.toLowerCase().includes(q)) : lines;
   });
 
   protected readonly updated = computed(() => {

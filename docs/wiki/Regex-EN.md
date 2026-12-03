@@ -5,7 +5,8 @@
 Build searches to paste into the in-game **stash** or **vendor** search (Ctrl+F) without memorizing any syntax.
 The tab has three parts: **★ Favorites**, **Maps** and **Items**.
 
-**Important:** the regex uses the game's **English** texts, so it works with the English PoE client. The in-game
+**Important:** the regex uses the game's **English** texts (English client). Playing with the Portuguese client?
+Change it in [Settings → Game client language](Settings) (experimental). The in-game
 search accepts at most **250 characters**; the app shows the length and tells you what did not fit.
 
 ## Maps

@@ -62,5 +62,16 @@ At least one tab always stays on. **Restore default** goes back to Economy → R
 
 ## Interface language
 
-**Português** or **English**. Only changes the app texts; item and mod names follow the game (English). The
-language button is also at the top of the window.
+**Português** or **English**. Changes the app texts. In Portuguese, game names and mods (currency, bases, essences,
+bench mods, regex...) show the **official Portuguese text**, with the English name smaller below. Harvest and
+Beastcraft texts do not exist in Portuguese in the game: that translation is ours. The language button is also at the
+top of the window.
+
+## Game client language
+
+The language you play PoE in: **English** (default) or **Portuguese**. It changes the **regex** text (the stash search
+uses the text shown in game) and how a **copied item** (Ctrl+C) is read in crafting guides.
+
+> ⚠️ The Portuguese client is **experimental** and not tested in game yet. The regex uses the official Portuguese
+> texts; in the map regex only the mods go in (minimums, state and map types apply on trade) and in the magic item
+> regex the search looks for the affix names anywhere in the name. If something does not match, please open an issue.

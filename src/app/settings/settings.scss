@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* referência para os campos escondidos (position: absolute) ficarem dentro da área que rola */
+  position: relative;
   height: 100%;
   overflow: auto;
 }
@@ -144,6 +146,9 @@ h2 {
 
 /* Interruptor liga/desliga */
 .switch {
+  /* O checkbox escondido fica dentro do interruptor. Sem isso ele ia parar no fim da página e, ao clicar,
+     a janela inteira rolava para mostrá-lo (o menu de cima sumia). */
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -152,6 +157,8 @@ h2 {
 
   input {
     position: absolute;
+    inset: 0;
+    margin: 0;
     opacity: 0;
     pointer-events: none;
   }

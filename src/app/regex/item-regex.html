@@ -12,6 +12,9 @@
       <span class="toast">{{ toast() }}</span>
     }
   </div>
+  @if (ptClient()) {
+    <p class="hint">{{ i18n.t(state().rarity === 'rare' ? 'ir.ptClientRare' : 'ir.ptClientMagic') }}</p>
+  }
   @if (cutNames().length) {
     <p class="warn">{{ i18n.t('rx.cut', { n: cutNames().length }) }} {{ cutNames().join(' · ') }}</p>
   }
@@ -31,13 +34,13 @@
         @if (baseSuggestions().length) {
           <div class="suggest">
             @for (b of baseSuggestions(); track b.n) {
-              <button (click)="pickBase(b)"><span>{{ b.n }}</span><small>{{ b.c }}</small></button>
+              <button (click)="pickBase(b)"><app-gname [en]="b.n" /><small>{{ gt.cls(b.c) }}</small></button>
             }
           </div>
         }
       </div>
       @if (base(); as b) {
-        <span class="picked">{{ b.n }} <small>{{ b.c }}</small></span>
+        <span class="picked"><app-gname class="inline" [en]="b.n" /> <small>{{ gt.cls(b.c) }}</small></span>
       }
     </div>
 
@@ -53,7 +56,7 @@
       <label class="lbl">{{ i18n.t('ir.influence') }}</label>
       <div class="chips">
         @for (i of influenceList; track i.key) {
-          <button [class.on]="state().influences.includes(i.key)" (click)="toggleInfluence(i.key)">{{ i.label }}</button>
+          <button [class.on]="state().influences.includes(i.key)" (click)="toggleInfluence(i.key)">{{ influenceLabel(i.key) }}</button>
         }
       </div>
     </div>
@@ -92,7 +95,7 @@
               <div class="fam" [class.on]="state().rarity === 'rare' ? (state().mins[f.id] ?? 0) > 0 : tierCount(f) > 0">
                 <div class="fam-head">
                   <div class="fam-text" [title]="'regex: …' + f.tail + '$'">
-                    @for (l of f.label.split('\n'); track $index) {
+                    @for (l of gt.text(f.label).split('\n'); track $index) {
                       <span>{{ l }}</span>
                     }
                   </div>
@@ -119,7 +122,7 @@
                         <label>
                           <input type="checkbox" [checked]="tierOn(f, t.name)" (change)="toggleTier(f, t.name)" />
                           <b>{{ i18n.t('ir.tier', { n: i + 1 }) }}</b>
-                          <span class="tname">{{ t.name }}</span>
+                          <span class="tname">{{ affixName(t.name) }}</span>
                           <small>{{ i18n.t('ir.ilvl', { n: t.level }) }} · {{ tierRange(t) }}</small>
                         </label>
                         <button class="up" (click)="tierAndBetter(f, i)" [title]="i18n.t('ir.andBetter')">≥</button>

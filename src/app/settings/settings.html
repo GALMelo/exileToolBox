@@ -152,4 +152,16 @@
       }
     </div>
   </div>
+
+  <div class="card">
+    <h2>{{ i18n.t('set.gameLang') }}</h2>
+    <p class="hint">{{ i18n.t('set.gameLangHelp') }}</p>
+    <div class="seg">
+      <button [class.on]="gt.client() === 'en'" (click)="gt.setClient('en')">{{ i18n.t('set.gameLangEn') }}</button>
+      <button [class.on]="gt.client() === 'pt'" (click)="gt.setClient('pt')">{{ i18n.t('set.gameLangPt') }}</button>
+    </div>
+    @if (gt.client() === 'pt') {
+      <p class="hint">{{ i18n.t('set.gameLangPtNote') }}</p>
+    }
+  </div>
 </section>

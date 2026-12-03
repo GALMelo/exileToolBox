@@ -70,7 +70,7 @@
                     <img [src]="data.icon(b.i)" alt="" loading="lazy" />
                   }
                   <span class="gt">
-                    <span class="gname">{{ g.title || g.base.name }}</span>
+                    <span class="gname">{{ g.title || gt.label(g.base.name) }}</span>
                     <span class="gmeta">
                       <span [class]="'state ' + (g.done ? 'done' : 'draft')">{{ g.done ? i18n.t('cg.stateDone') : i18n.t('cg.stateDraft') }}</span>
                       {{ g.base.name }} · {{ i18n.t('cg.stepsCount', { n: g.steps.length }) }} · {{ date(g.updated) }}

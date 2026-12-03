@@ -80,16 +80,52 @@ function segments(line: string): string[] {
  * outros mods que têm exatamente a mesma linha (é o mesmo efeito no mapa), mas nenhuma outra linha.
  * Damos preferência às linhas que só esse mod tem. Mods sem token ficam de fora.
  */
-export function buildMapTokens(defs: MapModDef[]): Map<string, string> {
+/**
+ * Cliente em português: rótulos que todo mapa tem. São os do site de trade em PT (o rótulo exato no cliente não foi
+ * conferido); as linhas de recompensa e os nomes dos mapas vêm traduzidos dos dados do jogo.
+ */
+export const COMMON_PT_LABELS = [
+  'tier do mapa',
+  'quantidade de itens',
+  'raridade de itens',
+  'tamanho do grupo',
+  'tamanho de grupo',
+  'itens do atlas',
+  'nível da área',
+  'nível do item',
+  'qualidade',
+  'corrompido',
+  'não identificado',
+  'raridade: normal',
+  'raridade: mágico',
+  'raridade: raro',
+  'mapa',
+];
+
+/** Outro idioma do cliente: texto comum e nomes dos mapas nesse idioma, e as letras aceitas no token. */
+export interface MapTokenLang {
+  common: string[];
+  names: string[];
+  /** Classe de letras do regex (sem colchetes): "a-z" no inglês; com acentos no português. */
+  letters: string;
+}
+
+/** Letras do português (minúsculas com acento). */
+export const PT_LETTERS = 'a-zà-öø-ÿ';
+
+export function buildMapTokens(defs: MapModDef[], lang?: MapTokenLang): Map<string, string> {
   const out = new Map<string, string>();
-  const common = [...COMMON, ...MAP_NAMES].map((b) => b.replace(/#/g, ' '));
+  const common = [...(lang ? lang.common : COMMON), ...(lang ? lang.names : MAP_NAMES)].map((b) => b.replace(/#/g, ' '));
+  const L = lang?.letters ?? 'a-z';
+  const okRe = new RegExp(`^[${L}][${L}' ,]*[${L}]$`);
+  const subRe = new RegExp(`^[${L}%][${L}' ,%]*[${L}%]$`);
   const allLines = [...new Set(defs.flatMap((d) => d.patterns))];
   const owners = new Map<string, number>();
   for (const d of defs) for (const p of new Set(d.patterns)) owners.set(p, (owners.get(p) ?? 0) + 1);
 
   const tokenFor = (line: string): string => {
     const banned = [...allLines.filter((l) => l !== line).map((l) => l.replace(/#/g, ' ')), ...common];
-    const ok = (tok: string) => /^[a-z][a-z' ,]*[a-z]$/.test(tok) && !banned.some((b) => b.includes(tok));
+    const ok = (tok: string) => okRe.test(tok) && !banned.some((b) => b.includes(tok));
     const segs = segments(line);
     const pick = (allowSpace: boolean) => {
       for (let len = 3; len <= 28; len++) {
@@ -112,7 +148,7 @@ export function buildMapTokens(defs: MapModDef[]): Map<string, string> {
       const subs = (s: string) => {
         const r: string[] = [];
         for (let len = 2; len <= 8; len++) for (let i = 0; i + len <= s.length; i++) r.push(s.slice(i, i + len));
-        return r.filter((x) => /^[a-z%][a-z' ,%]*[a-z%]$/.test(x));
+        return r.filter((x) => subRe.test(x));
       };
       for (let k = 0; k + 1 < segs.length; k++) {
         for (const a of subs(segs[k])) {

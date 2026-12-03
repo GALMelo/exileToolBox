@@ -11,7 +11,8 @@ Preços atuais do mercado do PoE1, direto do **[poe.ninja](https://poe.ninja)**.
 1. **Liga:** escolha a liga no canto de cima (a lista vem do poe.ninja; começa na liga atual e o app lembra a última que você escolheu).
 2. **Categoria:** clique numa das abas de categoria:
    Moedas, Fragmentos, Cartas de Adivinhação, Essências, Fósseis, Óleos, Orbes de Delírio, Presságios e Tatuagens.
-3. **Buscar item…:** filtra a lista pelo nome (em inglês, como no jogo).
+3. **Buscar item…:** filtra a lista pelo nome, em português ou em inglês. Com a interface em português, cada item
+   mostra o nome oficial em PT e o nome em inglês menor embaixo.
 
 ## A tabela
 

@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { Family } from '../regex/item-mods';
 import { CraftDataService } from './craft-data.service';
@@ -35,7 +36,7 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
             <li>
               <button type="button" class="tier" (click)="pickBench(b.n, b.k)">
                 <span class="tn">{{ i18n.t($any('craft.kind.' + b.k)) }} · {{ costText(b) }}</span>
-                <span class="tt">{{ b.n }}</span>
+                <span class="tt">{{ gt.text(b.n) }}</span>
               </button>
             </li>
           } @empty {
@@ -47,13 +48,13 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
         <ul class="fams">
           @for (e of essenceList(); track e.name) {
             <li>
-              <button type="button" class="fam" [class.open]="open() === e.name" (click)="open.set(open() === e.name ? null : e.name)">{{ e.name }}</button>
+              <button type="button" class="fam" [class.open]="open() === e.name" (click)="open.set(open() === e.name ? null : e.name)">{{ gt.label(e.name) }}</button>
               @if (open() === e.name) {
                 <div class="tiers">
                   @for (t of e.tiers; track t.n) {
                     <button type="button" class="tier" (click)="pickEssence(t.n, t.text, t.k)">
-                      <span class="tn">{{ t.n }} · {{ i18n.t($any('craft.kind.' + t.k)) }}</span>
-                      <span class="tt">{{ t.text }}</span>
+                      <span class="tn">{{ gt.label(t.n) }} · {{ i18n.t($any('craft.kind.' + t.k)) }}</span>
+                      <span class="tt">{{ gt.text(t.text) }}</span>
                     </button>
                   }
                 </div>
@@ -69,13 +70,13 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
         <ul class="fams">
           @for (f of list(); track f.id) {
             <li>
-              <button type="button" class="fam" [class.open]="open() === f.id" (click)="open.set(open() === f.id ? null : f.id)">{{ f.label }}</button>
+              <button type="button" class="fam" [class.open]="open() === f.id" (click)="open.set(open() === f.id ? null : f.id)">{{ gt.text(f.label) }}</button>
               @if (open() === f.id) {
                 <div class="tiers">
                   @for (t of f.tiers; track t.name + t.level; let i = $index) {
                     <button type="button" class="tier" (click)="pick(f, i)">
-                      <span class="tn">T{{ i + 1 }} · {{ t.name }} · {{ i18n.t('cg.ilvl', { n: t.level }) }}</span>
-                      <span class="tt">{{ t.text }}</span>
+                      <span class="tn">T{{ i + 1 }} · {{ affixName(t.name) }} · {{ i18n.t('cg.ilvl', { n: t.level }) }}</span>
+                      <span class="tt">{{ gt.text(t.text) }}</span>
                     </button>
                   }
                 </div>
@@ -200,6 +201,7 @@ import { MOD_SOURCES, ModSource, StateMod } from './item-state';
 export class ModPoolPicker {
   protected readonly i18n = inject(I18n);
   protected readonly data = inject(CraftDataService);
+  protected readonly gt = inject(GameText);
   readonly baseName = input.required<string>();
   /** Classe do item (para filtrar bancada e essências). */
   readonly cls = input.required<string>();
@@ -216,7 +218,7 @@ export class ModPoolPicker {
     const q = this.query().trim().toLowerCase();
     const g = this.data.groups().find((x) => x.id === 'bench');
     return (g?.items ?? []).filter(
-      (b) => (b.k === 'p' || b.k === 's') && (!b.c?.length || b.c.includes(this.cls())) && (!q || b.n.toLowerCase().includes(q)),
+      (b) => (b.k === 'p' || b.k === 's') && (!b.c?.length || b.c.includes(this.cls())) && (!q || this.has(b.n, q)),
     ) as { n: string; k: 'p' | 's'; cost?: [string, number, string][] }[];
   });
 
@@ -233,11 +235,11 @@ export class ModPoolPicker {
           .filter((t) => t.mods[cls])
           .map((t) => ({ n: t.n, text: t.mods[cls], k: (t.k?.[cls] ?? 'p') as 'p' | 's' })),
       }))
-      .filter((e) => e.tiers.length && (!q || e.name.toLowerCase().includes(q) || e.tiers.some((t) => t.text.toLowerCase().includes(q))));
+      .filter((e) => e.tiers.length && (!q || this.has(e.name, q) || e.tiers.some((t) => this.has(t.text, q))));
   });
 
   protected costText(b: { cost?: [string, number, string][] }): string {
-    return (b.cost ?? []).map(([n, q]) => `${q}× ${n}`).join(' + ');
+    return (b.cost ?? []).map(([n, q]) => `${q}× ${this.gt.label(n)}`).join(' + ');
   }
 
   protected pickBench(t: string, k: 'p' | 's'): void {
@@ -254,8 +256,19 @@ export class ModPoolPicker {
     if (kind !== 'p' && kind !== 's') return [];
     return this.data
       .families(this.baseName())
-      .filter((f) => f.kind === kind && (!q || f.label.toLowerCase().includes(q) || f.tiers.some((t) => t.name.toLowerCase().includes(q))));
+      .filter((f) => f.kind === kind && (!q || this.has(f.label, q) || f.tiers.some((t) => t.name.toLowerCase().includes(q) || this.affixName(t.name).toLowerCase().includes(q))));
   });
+
+  /** Busca no texto em inglês e, com a interface em português, no texto em PT. */
+  private has(en: string, q: string): boolean {
+    return en.toLowerCase().includes(q) || (this.gt.pt() && this.gt.text(en).toLowerCase().includes(q));
+  }
+
+  /** Nome do afixo: em PT o jogo muda o nome pelo gênero da base ("Viril/Viris"). */
+  protected affixName(en: string): string {
+    const pt = this.gt.pt() ? this.gt.affixPt(en) : [];
+    return pt.length ? `${pt.join('/')} (${en})` : en;
+  }
 
   constructor() {
     effect(() => {
