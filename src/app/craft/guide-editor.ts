@@ -4,7 +4,7 @@ import { I18n } from '../i18n/i18n.service';
 import { CraftDataService } from './craft-data.service';
 import { CraftGuide, GuideStep, GuidesService, MethodRef, emptyStep } from './guides.service';
 import { ItemCard } from './item-card';
-import { ItemState, MOD_SOURCES, ModSource, StateMod, StateRarity, applyMethod, newMods, stateFromText, stateToParsed, slotClassifier, sortMods, stepStates, withSource } from './item-state';
+import { ItemState, MOD_SOURCES, ModSource, RuleError, RuleResult, StateMod, StateRarity, addWithRules, applyMethod, craftedLimit, itemInfluences, newMods, setSourceWithRules, stateFromText, stateToParsed, slotClassifier, sortMods, stepStates } from './item-state';
 import { MethodPicker } from './method-picker';
 import { ModPoolPicker } from './mod-pool-picker';
 
@@ -39,7 +39,7 @@ export class GuideEditor {
   protected readonly rarities: StateRarity[] = ['Normal', 'Magic', 'Rare'];
   protected readonly sources = MOD_SOURCES;
   /** Aviso rápido (ex.: "mod da essência adicionado"). */
-  protected readonly note = signal<{ step: string; text: string } | null>(null);
+  protected readonly note = signal<{ step: string; text: string; err?: boolean } | null>(null);
 
   /** Item em cada ponto: [0] = inicial, [i + 1] = depois do passo i. */
   protected readonly states = computed(() => {
@@ -52,7 +52,20 @@ export class GuideEditor {
     const g = this.guide();
     const after = this.states()[i + 1];
     if (!g || !after) return null;
-    return stateToParsed(after, g.base.name, g.base.cls, newMods(this.states()[i], after));
+    return stateToParsed(after, g.base.name, g.base.cls, newMods(this.states()[i], after), g.base);
+  }
+
+  /** Item inicial (sem item colado): a base com os implícitos, qualidade, nível e influências. */
+  protected startParsed() {
+    const g = this.guide();
+    const st = this.states()[0];
+    return g && st ? stateToParsed(st, g.base.name, g.base.cls, new Set(), g.base) : null;
+  }
+
+  /** Influências do item depois do passo i (as do começo do guia + as dos mods de influência). */
+  protected influencesAt(i: number): string[] {
+    const st = this.states()[i + 1];
+    return st ? itemInfluences(st, this.guide()?.base.inf) : [];
   }
 
   protected stateAfter(i: number): ItemState | undefined {
@@ -71,7 +84,28 @@ export class GuideEditor {
   }
 
   protected addMod(id: string, i: number, m: StateMod): void {
-    this.editState(id, i, (st) => (st.mods.some((x) => x.t === m.t) ? st : { r: st.r === 'Normal' ? 'Magic' : st.r, mods: [...st.mods, m] }));
+    this.withRules(id, i, (st) => addWithRules(st, m, this.guide()?.base.inf));
+  }
+
+  /** Aplica uma mudança que segue as regras do jogo; se uma regra barrar, mostra o motivo no passo. */
+  private withRules(id: string, i: number, fn: (st: ItemState) => RuleResult): void {
+    const cur = this.states()[i + 1];
+    if (!cur) return;
+    const res = fn({ r: cur.r, mods: cur.mods.map((m) => ({ ...m })) });
+    if (res.err) this.flash(id, this.ruleText(res.err, cur), true);
+    else {
+      this.editState(id, i, () => res.st);
+      if (res.replaced) this.flash(id, this.i18n.t('cg.rule.replaced'));
+    }
+  }
+
+  private ruleText(err: RuleError, st: ItemState): string {
+    return this.i18n.t(`cg.rule.${err}` as never, { n: craftedLimit(st) } as never);
+  }
+
+  private flash(step: string, text: string, err = false): void {
+    this.note.set({ step, text, err });
+    setTimeout(() => this.note()?.text === text && this.note.set(null), err ? 5000 : 3000);
   }
 
   protected removeMod(id: string, i: number, k: number): void {
@@ -79,7 +113,7 @@ export class GuideEditor {
   }
 
   protected setSource(id: string, i: number, k: number, src: ModSource): void {
-    this.editState(id, i, (st) => ({ ...st, mods: st.mods.map((m, j) => (j === k ? withSource(m, src) : m)) }));
+    this.withRules(id, i, (st) => setSourceWithRules(st, k, src, this.guide()?.base.inf));
   }
 
   /** Volta a herdar o item do passo anterior. */
@@ -151,10 +185,9 @@ export class GuideEditor {
     if (!g || i < 0 || !method || !cur || !this.canApply(m)) return;
     const next = applyMethod(cur, m.g, method, g.base.cls);
     if (next) this.patchStep(id, (s) => ({ ...s, item: '', st: next }));
-    // Sem mudança: o mod já está no item ou o método não vale para esta classe.
-    const text = this.i18n.t(next ? 'cg.modApplied' : 'cg.modNotApplied');
-    this.note.set({ step: id, text });
-    setTimeout(() => this.note()?.text === text && this.note.set(null), 3000);
+    // Sem mudança: o mod já está no item, o método não vale para esta classe ou o item já tem mods craftados demais.
+    const full = !next && m.g === 'bench' && !cur.mods.some((x) => x.t === m.n) && cur.mods.filter((x) => x.src === 'crafted').length >= craftedLimit(cur);
+    this.flash(id, full ? this.ruleText('craftedMax', cur) : this.i18n.t(next ? 'cg.modApplied' : 'cg.modNotApplied'), !next);
   }
 
   protected removeMethod(id: string, i: number): void {

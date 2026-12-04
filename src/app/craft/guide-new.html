@@ -66,6 +66,52 @@
       </div>
     }
 
+    @case ('opts') {
+      @if (base(); as b) {
+        <p class="hint">{{ gt.cls(b.c) }} → <app-gname [en]="b.n" /> → {{ i18n.t('cg.pickOpts') }}</p>
+        <div class="opts">
+          <div class="opts-form">
+            <label class="field">
+              <span>{{ i18n.t('cg.quality') }} (0–30%)</span>
+              <div class="range">
+                <input type="range" min="0" max="30" [value]="quality()" (input)="setQuality($any($event.target).value)" [attr.aria-label]="i18n.t('cg.quality')" />
+                <input type="number" min="0" max="30" [value]="quality()" (change)="setQuality($any($event.target).value)" [attr.aria-label]="i18n.t('cg.quality')" />
+              </div>
+            </label>
+            <label class="field">
+              <span>{{ i18n.t('cg.itemLevel') }} (1–100)</span>
+              <div class="range">
+                <input type="range" min="1" max="100" [value]="ilvl()" (input)="setIlvl($any($event.target).value)" [attr.aria-label]="i18n.t('cg.itemLevel')" />
+                <input type="number" min="1" max="100" [value]="ilvl()" (change)="setIlvl($any($event.target).value)" [attr.aria-label]="i18n.t('cg.itemLevel')" />
+              </div>
+            </label>
+            <div class="field">
+              <span>{{ i18n.t('cg.influences') }}</span>
+              <div class="choices small">
+                @for (x of influences; track x.key) {
+                  <button
+                    class="choice"
+                    [class.on]="inf().includes(x.key)"
+                    [attr.aria-pressed]="inf().includes(x.key)"
+                    [disabled]="!inf().includes(x.key) && inf().length >= MAX_INF"
+                    (click)="toggleInf(x.key)"
+                  >
+                    {{ inflLabel(x) }}
+                  </button>
+                }
+              </div>
+              <span class="hint">{{ i18n.t('cg.influencesHint') }}</span>
+            </div>
+          </div>
+          <app-item-card [parsed]="preview()" [baseName]="b.n" />
+        </div>
+        <div class="actions">
+          <button class="btn" (click)="createFromBase()">{{ i18n.t('cg.createGuide') }}</button>
+          <button class="btn ghost" (click)="back()">← {{ i18n.t('cg.back') }}</button>
+        </div>
+      }
+    }
+
     @case ('import') {
       <p class="hint">{{ i18n.t('cg.pasteItemHelp') }}</p>
       <textarea rows="10" [value]="pasted()" (input)="pasted.set($any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>

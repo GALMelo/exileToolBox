@@ -61,6 +61,9 @@ export interface ParsedItem {
   mods: ItemMod[];
   /** Corrompido, espelhado, influências ("Shaper Item")... */
   flags: string[];
+  /** Itens montados no guia: qualidade e influências escolhidas no começo (chaves de INFLUENCES). */
+  quality?: number;
+  influences?: string[];
 }
 
 const SEP = /^-{4,}\s*$/;

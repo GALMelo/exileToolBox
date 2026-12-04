@@ -26,14 +26,33 @@
     </div>
   </header>
 
-  <nav class="tabs">
-    @for (c of categories; track c) {
-      <button class="tab" [class.on]="c === category()" (click)="setCategory(c)">{{ i18n.t($any('cat.' + c)) }}</button>
-    }
-  </nav>
+  <div class="body">
+    <!-- Categorias em grupos, como na lateral do poe.ninja e dos Filtros -->
+    <aside class="nav">
+      @for (g of groups; track g.key) {
+        <button class="cat" [class.active]="hasCurrent(g.items)" [attr.aria-expanded]="!closed().has(g.key)" (click)="toggleGroup(g.key)">
+          <span class="chev">{{ closed().has(g.key) ? '▸' : '▾' }}</span>
+          <span class="cat-name">{{ i18n.t($any('eco.group.' + g.key)) }}</span>
+        </button>
+        @if (!closed().has(g.key)) {
+          <div class="cat-items">
+            @for (c of g.items; track c) {
+              <button class="nav-item" [class.on]="c === category()" (click)="setCategory(c)">{{ i18n.t($any('cat.' + c)) }}</button>
+            }
+          </div>
+        }
+      }
+    </aside>
 
+    <div class="main">
   <div class="bar">
     <input class="search" type="search" [placeholder]="i18n.t('eco.search')" [value]="query()" (input)="query.set($any($event.target).value)" />
+    @if (isStash()) {
+      <label class="low" [title]="i18n.t('eco.lowHelp')">
+        <input type="checkbox" [checked]="showLow()" (change)="showLow.set($any($event.target).checked)" />
+        {{ i18n.t('eco.showLow') }}@if (hiddenLow()) { <span class="muted">({{ hiddenLow() }})</span> }
+      </label>
+    }
     <span class="muted">{{ loading() ? i18n.t('eco.loading') : updated() }}</span>
   </div>
 
@@ -48,7 +67,7 @@
           <th class="item">{{ i18n.t('eco.col.item') }}</th>
           <th class="r">{{ i18n.t('eco.col.value') }}</th>
           <th class="r">{{ i18n.t('eco.col.change') }}</th>
-          <th class="r hide-sm">{{ i18n.t('eco.col.volume') }}</th>
+          <th class="r hide-sm">{{ i18n.t(isStash() ? 'eco.col.listings' : 'eco.col.volume') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -56,7 +75,10 @@
           <tr>
             <td class="item">
               @if (l.image) { <img class="icon" [src]="l.image" alt="" loading="lazy" /> } @else { <span class="icon"></span> }
-              <app-gname [en]="l.name" />
+              <div class="name">
+                <app-gname [en]="l.name" />
+                @if (isStash() && detail(l); as d) { <span class="detail">{{ d }}</span> }
+              </div>
             </td>
             <td class="r value">
               @if (inDivine(l.chaos); as dv) {
@@ -68,7 +90,7 @@
               }
             </td>
             <td class="r" [class.up]="(l.change ?? 0) > 0" [class.down]="(l.change ?? 0) < 0">{{ change(l.change) }}</td>
-            <td class="r muted hide-sm">{{ compact(l.volume) }}</td>
+            <td class="r muted hide-sm">{{ compact(isStash() ? (l.listings ?? null) : l.volume) }}</td>
           </tr>
         } @empty {
           @if (!loading() && !error()) {
@@ -77,6 +99,11 @@
         }
       </tbody>
     </table>
+    @if (total() > rows().length) {
+      <p class="more">{{ i18n.t('eco.more', { shown: rows().length, total: total() }) }}</p>
+    }
+  </div>
+    </div>
   </div>
 
   <footer class="credit">{{ i18n.t('eco.credit') }}</footer>

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { Family, INFLUENCES, Influence } from '../regex/item-mods';
@@ -33,7 +33,7 @@ const TABS: { id: PoolTab; label: string }[] = [
         </div>
         @if (kind() === 'infl') {
           <select [value]="infl()" (change)="infl.set($any($event.target).value)" [attr.aria-label]="i18n.t('cg.poolInfl')">
-            @for (x of influences; track x.key) {
+            @for (x of influenceList(); track x.key) {
               <option [value]="x.key" [selected]="infl() === x.key">{{ gt.pt() ? x.pt + ' (' + x.label + ')' : x.label }}</option>
             }
           </select>
@@ -42,6 +42,13 @@ const TABS: { id: PoolTab; label: string }[] = [
           <div class="seg">
             <button type="button" [class.on]="side() === 'p'" (click)="side.set('p')">Searing Exarch</button>
             <button type="button" [class.on]="side() === 's'" (click)="side.set('s')">Eater of Worlds</button>
+          </div>
+        }
+        @if (kind() === 'bench') {
+          <!-- A bancada tem muitos mods: prefixos e sufixos em listas separadas -->
+          <div class="seg">
+            <button type="button" [class.on]="benchSide() === 'p'" (click)="benchSide.set('p')">{{ i18n.t('craft.kind.p') }} ({{ benchCount().p }})</button>
+            <button type="button" [class.on]="benchSide() === 's'" (click)="benchSide.set('s')">{{ i18n.t('craft.kind.s') }} ({{ benchCount().s }})</button>
           </div>
         }
         <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="i18n.t('cg.modSearch')" [attr.aria-label]="i18n.t('cg.modSearch')" />
@@ -260,14 +267,25 @@ export class ModPoolPicker {
   readonly baseName = input.required<string>();
   /** Classe do item (para filtrar bancada e essências). */
   readonly cls = input.required<string>();
+  /** Influências do item no passo (as do começo do guia + as dos mods): a aba Influência abre na primeira. */
+  readonly inf = input<readonly string[]>([]);
   readonly picked = output<StateMod>();
 
   protected readonly sources = MOD_SOURCES;
   protected readonly tabs = TABS;
-  protected readonly influences = INFLUENCES;
+  /** Com 2 influências no item, a aba Influência só mostra as duas (o item não pode ganhar outra). */
+  /**
+   * Influências do item como texto ("shaper,eyrie"): o editor manda um array novo a cada atualização da tela, e sem
+   * isso a aba Influência voltaria para a primeira sempre que a tela atualiza (não dava para escolher outra).
+   */
+  private readonly infKey = computed(() => this.inf().join(','));
+  protected readonly influenceList = computed(() => {
+    const have = this.infKey() ? this.infKey().split(',') : [];
+    return have.length >= 2 ? INFLUENCES.filter((x) => have.includes(x.key)) : INFLUENCES;
+  });
   protected readonly kind = signal<PoolTab>('p');
   /** Aba Influência: qual influência. */
-  protected readonly infl = signal<Influence>('shaper');
+  protected readonly infl = linkedSignal<Influence>(() => (this.infKey().split(',')[0] as Influence) || 'shaper');
   /** Aba Eldritch: p = Searing Exarch, s = Eater of Worlds. */
   protected readonly side = signal<'p' | 's'>('p');
   protected readonly needsCraftMods = computed(() => ['veiled', 'eldritch', 'enchant'].includes(this.kind()));
@@ -276,13 +294,23 @@ export class ModPoolPicker {
   protected readonly open = signal<string | null>(null);
 
   /** Mods da bancada (prefixo/sufixo) que valem para a classe. */
-  protected readonly benchList = computed(() => {
+  /** Aba Bancada: prefixos ou sufixos. */
+  protected readonly benchSide = signal<'p' | 's'>('p');
+
+  /** Mods da bancada da classe que batem com a busca (prefixos e sufixos). */
+  private readonly benchAll = computed(() => {
     const q = this.query().trim().toLowerCase();
     const g = this.data.groups().find((x) => x.id === 'bench');
     return (g?.items ?? []).filter(
       (b) => (b.k === 'p' || b.k === 's') && (!b.c?.length || b.c.includes(this.cls())) && (!q || this.has(b.n, q)),
     ) as { n: string; k: 'p' | 's'; cost?: [string, number, string][] }[];
   });
+
+  protected readonly benchList = computed(() => this.benchAll().filter((b) => b.k === this.benchSide()));
+  protected readonly benchCount = computed(() => ({
+    p: this.benchAll().filter((b) => b.k === 'p').length,
+    s: this.benchAll().filter((b) => b.k === 's').length,
+  }));
 
   /** Essências com mod para a classe, cada tier com o texto e se é prefixo/sufixo. */
   protected readonly essenceList = computed(() => {
@@ -342,7 +370,8 @@ export class ModPoolPicker {
     else if (kind === 'veiled') fams = this.data.specialFamilies(base, 'veiled');
     else if (kind === 'eldritch') fams = this.data.specialFamilies(base, 'eldritch').filter((f) => f.kind === this.side());
     else return [];
-    return fams.filter(
+    // Prefixos sempre antes dos sufixos.
+    return [...fams].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'p' ? -1 : 1)).filter(
       (f) => !q || this.has(f.label, q) || f.tiers.some((t) => t.name.toLowerCase().includes(q) || this.affixName(t.name).toLowerCase().includes(q)),
     );
   });
@@ -367,8 +396,8 @@ export class ModPoolPicker {
   protected pick(f: Family, i: number): void {
     const t = f.tiers[i];
     const kind = this.kind();
-    if (kind === 'eldritch') this.picked.emit({ t: t.text, k: 'i', src: 'eldritch' });
-    else if (kind === 'infl') this.picked.emit({ t: t.text, k: f.kind, src: 'influence', n: t.name });
+    if (kind === 'eldritch') this.picked.emit({ t: t.text, k: 'i', src: 'eldritch', side: f.kind === 's' ? 's' : 'p' });
+    else if (kind === 'infl') this.picked.emit({ t: t.text, k: f.kind, src: 'influence', n: t.name, inf: this.infl() });
     else if (kind === 'veiled') this.picked.emit({ t: t.text, k: f.kind, src: 'veiled', n: t.name });
     else this.picked.emit({ t: t.text, k: f.kind, src: this.source(), n: t.name });
   }

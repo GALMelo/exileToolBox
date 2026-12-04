@@ -48,7 +48,7 @@ export class GuideViewer {
   protected readonly finalItem = computed(() => {
     const g = this.guide();
     const st = this.states().at(-1);
-    return g && st ? stateToParsed(st, g.base.name, g.base.cls) : null;
+    return g && st ? stateToParsed(st, g.base.name, g.base.cls, new Set(), g.base) : null;
   });
 
   /** Item da página atual, com o que mudou neste passo destacado. */
@@ -57,7 +57,7 @@ export class GuideViewer {
     const st = this.states()[Math.min(this.page(), this.states().length - 1)];
     if (!g || !st) return null;
     const fresh = this.page() > 0 ? newMods(this.states()[this.page() - 1], st) : new Set<string>();
-    return stateToParsed(st, g.base.name, g.base.cls, fresh);
+    return stateToParsed(st, g.base.name, g.base.cls, fresh, g.base);
   });
 
   /** O passo atual mudou o item? */

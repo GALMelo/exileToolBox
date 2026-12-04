@@ -18,7 +18,11 @@
     <!-- Item inicial -->
     <section class="step start">
       <h3>{{ i18n.t('cg.startItem') }}</h3>
-      <app-item-card [text]="g.base.item" [baseName]="g.base.name" />
+      @if (g.base.item.trim()) {
+        <app-item-card [text]="g.base.item" [baseName]="g.base.name" />
+      } @else {
+        <app-item-card [parsed]="startParsed()" [baseName]="g.base.name" />
+      }
       <button class="link" (click)="startItemOpen.set(!startItemOpen())">
         {{ startItemOpen() ? i18n.t('cg.hideItemBox') : i18n.t('cg.pasteStartItem') }}
       </button>
@@ -62,8 +66,8 @@
             </div>
           }
           <app-method-picker (picked)="addMethod(s.id, $event)" />
-          @if (note()?.step === s.id) {
-            <span class="ok-note">{{ note()!.text }}</span>
+          @if (note()?.step === s.id && !poolOpen().has(s.id)) {
+            <span class="ok-note" [class.err]="note()!.err" role="status">{{ note()!.text }}</span>
           }
         </div>
 
@@ -114,7 +118,10 @@
             </div>
           </div>
           @if (poolOpen().has(s.id)) {
-            <app-mod-pool-picker [baseName]="g.base.name" [cls]="g.base.cls" (picked)="addMod(s.id, i, $event)" />
+            <app-mod-pool-picker [baseName]="g.base.name" [cls]="g.base.cls" [inf]="influencesAt(i)" (picked)="addMod(s.id, i, $event)" />
+            @if (note()?.step === s.id) {
+              <span class="ok-note" [class.err]="note()!.err" role="status">{{ note()!.text }}</span>
+            }
           }
           @if (itemOpen().has(s.id)) {
             <textarea rows="6" (input)="pasteItem(s.id, $any($event.target).value)" spellcheck="false" [placeholder]="i18n.t('cg.pasteItemPh')"></textarea>

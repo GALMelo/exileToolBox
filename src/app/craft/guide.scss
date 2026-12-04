@@ -169,9 +169,58 @@ textarea {
   font-size: var(--fs-md);
   text-align: left;
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--accent);
     background: var(--panel-2);
+  }
+  &.on {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+/* Qualidade, nível e influências do item inicial (ao lado da prévia do item). */
+.opts {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(16rem, 22rem);
+  gap: 1.2rem;
+  align-items: start;
+
+  @media (max-width: 820px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.opts-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  input[type='range'] {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+  input[type='number'] {
+    width: 4.5rem;
+  }
+}
+
+.choices.small {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+
+  .choice {
+    padding: 0.5rem 0.7rem;
+    font-size: var(--fs-sm);
   }
 }
 
@@ -438,6 +487,10 @@ textarea {
 .ok-note {
   color: var(--ok);
   font-size: var(--fs-xs);
+
+  &.err {
+    color: var(--danger);
+  }
 }
 
 .itembox {

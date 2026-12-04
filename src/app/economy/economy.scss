@@ -94,29 +94,90 @@ select,
   }
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 0.6rem;
+/* Lateral com as categorias em grupos (mesmo visual da aba Filtros). */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(13rem, 20%) 1fr;
+  gap: 1rem;
 }
 
-.tab {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.3rem 0.85rem;
-  color: var(--text-2);
+.nav {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-right: 0.3rem;
+}
 
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+
+  &:first-child {
+    margin-top: 0;
+  }
   &:hover {
     border-color: var(--accent-dim);
   }
-  &.on {
-    border-color: var(--accent);
-    background: var(--panel-2);
+  &.active {
+    border-color: var(--accent-dim);
     color: var(--accent-2);
   }
+  .chev {
+    width: 0.8rem;
+    color: var(--muted);
+  }
+  .cat-name {
+    flex: 1;
+  }
+}
+
+.cat-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0.15rem 0 0.3rem 0.8rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid var(--line-2);
+}
+
+.nav-item {
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
+  color: var(--text-2);
+
+  &:hover {
+    background: var(--panel);
+  }
+  &.on {
+    background: var(--panel-2);
+    border-color: var(--accent-dim);
+    color: var(--accent-2);
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  min-width: 0;
 }
 
 .bar {
@@ -194,6 +255,34 @@ td.item {
   gap: 0.6rem;
 }
 
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.detail {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.low {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.more {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
 .icon {
   width: 2rem;
   height: 2rem;
@@ -238,5 +327,12 @@ td.item {
 @media (max-width: 820px) {
   .hide-sm {
     display: none;
+  }
+  .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .nav {
+    max-height: 12rem;
   }
 }

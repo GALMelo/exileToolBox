@@ -2,9 +2,6 @@
 
 > Português: [Craft](Craft)
 
-> ⚠️ **In development:** the Craft tab is new and may have bugs. If something goes wrong, please open an
-> [issue](https://github.com/GALMelo/exileToolBox/issues). Export your important guides ("Save .json") just in case.
-
 The Craft tab has two parts: **Guides** (step-by-step crafting guides) and **Catalog** (every crafting method in the
 game). It is not an emulator: a guide shows **what to do at each step**, such as "use Essence of Zeal until you hit
 movement speed", with the example item.
@@ -20,7 +17,10 @@ name smaller below). Guides are stored in English, so a shared guide opens corre
 1. In **Guides**, click **+ New crafting guide**.
 2. Pick the **type** (one-handed weapon, two-handed weapon, shield or quiver, body armour, helmet, gloves, boots,
    amulet/ring/belt), the **class** (e.g. Two Hand Axe), the **attribute** for armour and shields (Str, Dex, Int,
-   Str/Dex...) and the **base** (e.g. Vaal Axe).
+   Str/Dex...) and the **base** (e.g. Vaal Axe). Then set up the starting item: **quality** (0–30%), **item level**
+   (1–100) and up to **2 influences** (Shaper, Elder, Crusader, Redeemer, Hunter, Warlord). The item already starts
+   with the **base implicit** (e.g. Ezomyte Staff = +25% Chance to Block Attack Damage), and the mod pool Influence
+   tab opens on the chosen influence.
 3. **Or** click **Paste an item from the game or trade**: in game, hover the item and press **Ctrl+C**; on the trade
    site, use **Copy item**. The app recognises the base and the guide starts with that item. The advanced text
    (**Ctrl+Alt+C**) works too and is even better: it says which mods are prefixes and which are suffixes. The Portuguese
@@ -61,6 +61,17 @@ name smaller below). Guides are stored in English, so a shared guide opens corre
   **Finished** (the others show **In progress**).
 - On the item, **prefixes always stay above suffixes**, as in game.
 - The editor **saves by itself**.
+
+### Game rules on the item
+The app follows the game rules when building the item; when something is not allowed, a red notice shows in the step:
+- At most **3 prefixes** and **3 suffixes**. A magic item that goes past 1 prefix or 1 suffix becomes rare.
+- At most **2 influences** (Shaper, Elder, Crusader, Redeemer, Hunter, Warlord). With two, the item shows both and
+  the mod pool Influence tab only offers those two.
+- An influenced item **cannot** have an **eldritch** implicit (Searing Exarch / Eater of Worlds), and vice versa.
+- A **fractured** item **cannot** have an influence, but it can have an eldritch implicit.
+- **1 enchantment**, **1 veiled mod** and **1 implicit of each** (Exarch and Eater): picking another **replaces** the old one.
+- **1 bench mod**: another replaces the old one. With **Can have up to 3 Crafted Modifiers**, up to 3 (counting it).
+- In the mod pool, **prefixes always come before suffixes**.
 
 ### Follow a guide
 Click the guide in the list (or **View guide**). The first page shows the introduction and the starting item; then

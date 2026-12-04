@@ -23,8 +23,12 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   128x128, 128x128@2x, icon.ico e icon.png; não guardar as pastas android/ios geradas).
 - Rust: src-tauri/src/ninja.rs (cliente do poe.ninja com cache e lista fechada de categorias),
   comandos `ninja_leagues` e `ninja_overview` em src-tauri/src/lib.rs.
-- Endpoints do PoE1: https://poe.ninja/poe1/api/data/index-state e
-  https://poe.ninja/poe1/api/economy/exchange/current/overview?league=X&type=Y.
+- Endpoints do PoE1: https://poe.ninja/poe1/api/data/index-state,
+  https://poe.ninja/poe1/api/economy/exchange/current/overview?league=X&type=Y (moedas e afins: volume) e
+  https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=X&type=Y (itens: únicos, gemas, bases, bestas...;
+  vem com anúncios, variante, gema, links; tipo errado = 404). Cada categoria diz a API dela (ninja::CATEGORIES).
+  Interface: lateral em grupos como no poe.ninja (CATEGORY_GROUPS em ninja.service.ts: general, equipment, crafting;
+  Atlas/mapas ainda não). Itens do stash com menos de 5 anúncios escondidos por padrão; tabela mostra até 300 linhas.
   Ícones vêm de https://web.poecdn.com + o caminho "/gen/image/..." que o poe.ninja informa. Cartas de adivinhação
   vêm sem imagem: usam o ícone padrão (web.poecdn.com/image/Art/2DItems/Divination/InventoryIcon.png).
 - Angular: src/app/economy/, serviço em src/app/core/ninja.service.ts, textos em src/app/i18n/.
@@ -79,7 +83,9 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   Textos do jogo em inglês. Craft of Exile é só referência (não copiar dados). Não usar @use '../regex/regex-common' no
   craft.scss: travou o `ng build` sem erro.
 - Guias de craft (src/app/craft/: craft.ts = tela inicial + subabas Guias/Catálogo; guide-new = assistente
-  tipo → classe → atributo (craft-types.ts) → base, ou item colado; guide-editor salva sozinho; guide-viewer = um passo
+  tipo → classe → atributo (craft-types.ts) → base → qualidade (0-30), ilvl (1-100, padrão 86) e até 2 influências
+  (base.q/il/inf; o item inicial base.st já leva os implícitos da base, campo "im" das bases no craft-methods.json),
+  ou item colado; guide-editor salva sozinho; guide-viewer = um passo
   por página, setas e ← →; guides.service.ts = localStorage "ec.craftGuides", compartilhar = código "ETG1." (JSON
   deflate-raw em base64url) ou .json, importar sempre ganha id novo e passa por sanitize). Passo = título, métodos
   (referência grupo+nome do catálogo), notas e item colado (opcional). item-text.ts lê o texto do Ctrl+C / "Copy item"
@@ -100,6 +106,12 @@ aba Regex (mapas e itens, no estilo do poe.re), aba Trade (grupos de links salvo
   implícitos (rank em item-state.ts). Origem "implicit" (withSource) leva o mod para
   k = "i" (seção de implícitos no cartão, em cima) e guarda o slot em "pk" para voltar. O botão ↻ do método (essência/
   bancada) reaplica o mod no item do passo.
+  Regras do jogo (addWithRules/setSourceWithRules em item-state.ts, usadas pela mod pool, troca de origem e bancada):
+  até 2 influências (base.inf + StateMod.inf); influência × implícito eldritch; fraturado sem influência; 1 enchant,
+  1 veiled e 1 eldritch por lado (StateMod.side p/s; o novo substitui); 1 craftado (o novo substitui) ou 3 com
+  MULTI_CRAFT; até 3 prefixos e 3 sufixos (MAX_AFFIX; mágico com 2 de um lado vira raro). Mod pool: com 2 influências
+  no item (influencesAt) a aba Influência só mostra as duas; prefixos antes dos sufixos. Aviso em
+  vermelho no passo (cg.rule.*).
   Mods sempre na ordem do jogo (sortMods: implícitos, prefixos, sufixos); mods colados sem tipo ("x") ganham p/s pela
   mod pool da base (slotClassifier). "Finalizar guia" grava done = true: o visualizador ganha a página "Item final"
   (último estado + resumo dos passos) e a introdução mostra o resultado final.

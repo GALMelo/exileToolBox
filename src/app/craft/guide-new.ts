@@ -7,10 +7,15 @@ import { ATTR_CLASSES, ATTRS, ITEM_TYPES } from './craft-types';
 import { CraftGuide, GuidesService, emptyStep, newId } from './guides.service';
 import { ItemCard } from './item-card';
 import { parseItemText } from './item-text';
+import { baseState, stateToParsed } from './item-state';
+import { INFLUENCES } from '../regex/item-mods';
 
-type Stage = 'type' | 'class' | 'attr' | 'base' | 'import';
+type Stage = 'type' | 'class' | 'attr' | 'base' | 'opts' | 'import';
 
-/** Assistente de guia novo: tipo → classe → atributo → base, ou item colado do jogo/trade. */
+/**
+ * Assistente de guia novo: tipo → classe → atributo → base → qualidade, nível e influências (o item já vem com os
+ * implícitos da base), ou item colado do jogo/trade.
+ */
 @Component({
   selector: 'app-guide-new',
   imports: [ItemCard, GameName],
@@ -32,6 +37,19 @@ export class GuideNew {
   protected readonly attr = signal('');
   protected readonly query = signal('');
   protected readonly pasted = signal('');
+  /** Base escolhida e o que o jogador ajusta antes de criar o guia. */
+  protected readonly base = signal<CraftBase | null>(null);
+  protected readonly quality = signal(0);
+  protected readonly ilvl = signal(86);
+  protected readonly inf = signal<string[]>([]);
+  protected readonly influences = INFLUENCES;
+  protected readonly MAX_INF = 2;
+
+  /** Prévia do item inicial: base com os implícitos, qualidade, nível e influências. */
+  protected readonly preview = computed(() => {
+    const b = this.base();
+    return b ? stateToParsed(baseState(b.im), b.n, b.c, new Set(), { q: this.quality(), il: this.ilvl(), inf: this.inf() }) : null;
+  });
 
   protected readonly classes = computed(() => ITEM_TYPES.find((t) => t.id === this.type())?.classes ?? []);
 
@@ -82,12 +100,53 @@ export class GuideNew {
   protected back(): void {
     const s = this.stage();
     if (s === 'base') this.stage.set(ATTR_CLASSES.has(this.cls()) ? 'attr' : this.classes().length > 1 ? 'class' : 'type');
+    else if (s === 'opts') this.stage.set('base');
     else if (s === 'attr') this.stage.set(this.classes().length > 1 ? 'class' : 'type');
     else this.stage.set('type');
   }
 
   protected pickBase(b: CraftBase): void {
-    this.create({ cls: b.c, name: b.n, attr: b.a, item: '' }, b.n);
+    this.base.set(b);
+    this.stage.set('opts');
+  }
+
+  protected setQuality(v: string): void {
+    this.quality.set(clamp(v, 0, 30, 0));
+  }
+
+  protected setIlvl(v: string): void {
+    this.ilvl.set(clamp(v, 1, 100, 86));
+  }
+
+  /** Liga/desliga uma influência (no máximo 2, como no jogo com o Awakener's Orb). */
+  protected toggleInf(key: string): void {
+    const cur = this.inf();
+    if (cur.includes(key)) this.inf.set(cur.filter((k) => k !== key));
+    else if (cur.length < this.MAX_INF) this.inf.set([...cur, key]);
+  }
+
+  protected inflLabel(x: (typeof INFLUENCES)[number]): string {
+    return this.gt.pt() ? `${x.pt} (${x.label})` : x.label;
+  }
+
+  protected createFromBase(): void {
+    const b = this.base();
+    if (!b) return;
+    const q = this.quality();
+    const inf = this.inf();
+    this.create(
+      {
+        cls: b.c,
+        name: b.n,
+        attr: b.a,
+        item: '',
+        il: this.ilvl(),
+        ...(q ? { q } : {}),
+        ...(inf.length ? { inf } : {}),
+        ...(b.im?.length ? { st: baseState(b.im) } : {}),
+      },
+      b.n,
+    );
   }
 
   protected useImported(): void {
@@ -103,4 +162,9 @@ export class GuideNew {
     this.guides.save(g);
     this.created.emit(g.id);
   }
+}
+
+function clamp(v: string, min: number, max: number, def: number): number {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 }

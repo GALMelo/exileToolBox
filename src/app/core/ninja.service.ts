@@ -1,9 +1,55 @@
 import { Injectable } from '@angular/core';
 import { invoke } from '@tauri-apps/api/core';
 
-/** Categorias do câmbio do poe.ninja (a mesma lista fechada do lado em Rust, src-tauri/src/ninja.rs). */
-export const CATEGORIES = ['Currency', 'Fragment', 'DivinationCard', 'Essence', 'Fossil', 'Oil', 'DeliriumOrb', 'Omen', 'Tattoo'] as const;
-export type Category = (typeof CATEGORIES)[number];
+/**
+ * Categorias do poe.ninja, em grupos como na lateral do site (a mesma lista fechada do lado em Rust,
+ * src-tauri/src/ninja.rs). As de "câmbio" vêm com volume; as de itens do stash, com a quantidade de anúncios.
+ */
+export const CATEGORY_GROUPS = [
+  {
+    key: 'general',
+    items: [
+      'Currency',
+      'Fragment',
+      'Wombgift',
+      'Runegraft',
+      'AllflameEmber',
+      'Corpse',
+      'Viscera',
+      'Tattoo',
+      'Omen',
+      'Ducat',
+      'EnshroudingCrystal',
+      'DivinationCard',
+      'Artifact',
+      'Oil',
+    ],
+  },
+  {
+    key: 'equipment',
+    items: [
+      'UniqueWeapon',
+      'UniqueArmour',
+      'UniqueAccessory',
+      'UniqueFlask',
+      'UniqueJewel',
+      'ForbiddenJewel',
+      'ShrineBelt',
+      'UniqueTincture',
+      'UniqueRelic',
+      'SkillGem',
+      'ImbuedGem',
+      'ClusterJewel',
+    ],
+  },
+  {
+    key: 'crafting',
+    items: ['BaseType', 'Flask', 'Fossil', 'Resonator', 'Beast', 'Essence', 'DeliriumOrb'],
+  },
+] as const;
+
+export type Category = (typeof CATEGORY_GROUPS)[number]['items'][number];
+export const CATEGORIES: readonly Category[] = CATEGORY_GROUPS.flatMap((g) => g.items);
 
 export interface League {
   name: string;
@@ -23,11 +69,21 @@ export interface PriceLine {
   change: number | null;
   volume: number | null;
   spark: number[];
+  /** Itens do stash: anúncios, variante ("6L", "Shaper", "1/20"...), base, gema, corrompido, links, nível. */
+  listings?: number;
+  variant?: string;
+  baseType?: string;
+  gemLevel?: number;
+  gemQuality?: number;
+  corrupted?: boolean;
+  links?: number;
+  level?: number;
 }
 
 export interface Overview {
   league: string;
   category: Category;
+  kind: 'exchange' | 'stash';
   divineChaos: number | null;
   lines: PriceLine[];
   fetchedAt: number;

@@ -4,7 +4,7 @@
  * só guarda um estado próprio quando o autor muda o item naquele passo.
  */
 import type { CraftItem } from './craft-data.service';
-import type { CraftGuide } from './guides.service';
+import type { CraftGuide, GuideBase } from './guides.service';
 import { Family, normLine } from '../regex/item-mods';
 import { ItemMod, ParsedItem, parseItemText } from './item-text';
 
@@ -23,6 +23,10 @@ export interface StateMod {
   n?: string;
   /** Slot antes de virar implícito (para voltar a prefixo/sufixo ao trocar a origem). */
   pk?: ModSlot;
+  /** Mod de influência: qual (chave de INFLUENCES: shaper, elder, crusader, eyrie, basilisk, adjudicator). */
+  inf?: string;
+  /** Implícito eldritch: p = Searing Exarch, s = Eater of Worlds. */
+  side?: 'p' | 's';
 }
 
 export interface ItemState {
@@ -51,8 +55,19 @@ const ORDER: Record<ModSlot, number> = { i: 0, p: 1, s: 2, x: 3 };
 /** Posição no item: enchants vêm antes dos implícitos (como no jogo). */
 const rank = (m: StateMod) => (m.src === 'enchant' ? -1 : ORDER[m.k]);
 
-/** Converte para o formato do cartão de item (como se fosse um item lido do jogo). `fresh` = textos novos no passo. */
-export function stateToParsed(st: ItemState, base: string, cls: string, fresh: Set<string> = new Set()): ParsedItem {
+/** Item inicial a partir da base escolhida: os implícitos dela, item normal. */
+export function baseState(implicits: readonly string[] = []): ItemState {
+  return { r: 'Normal', mods: implicits.map((t) => ({ t, k: 'i', src: 'implicit' })) };
+}
+
+/** Qualidade, nível e influências escolhidos no começo do guia. */
+export type BaseInfo = Pick<GuideBase, 'q' | 'il' | 'inf'>;
+
+/**
+ * Converte para o formato do cartão de item (como se fosse um item lido do jogo). `fresh` = textos novos no passo;
+ * `info` = qualidade, nível e influências do guia.
+ */
+export function stateToParsed(st: ItemState, base: string, cls: string, fresh: Set<string> = new Set(), info: BaseInfo = {}): ParsedItem {
   const mods: ItemMod[] = [...st.mods]
     .sort((a, b) => rank(a) - rank(b))
     .map((m) => ({
@@ -70,9 +85,11 @@ export function stateToParsed(st: ItemState, base: string, cls: string, fresh: S
     props: [],
     requirements: [],
     sockets: '',
-    itemLevel: 0,
+    itemLevel: info.il ?? 0,
     mods,
     flags: [],
+    ...(info.q ? { quality: info.q } : {}),
+    ...(itemInfluences(st, info.inf).length ? { influences: itemInfluences(st, info.inf) } : {}),
   };
 }
 
@@ -88,6 +105,106 @@ export function withSource(m: StateMod, src: ModSource): StateMod {
     return { ...rest, src, k: pk ?? 'x' };
   }
   return { ...m, src };
+}
+
+// ------------------------------------------------------------------ regras do jogo ao montar o item
+
+/** Meta-craft da bancada que libera até 3 mods craftados. */
+export const MULTI_CRAFT = 'Can have up to 3 Crafted Modifiers';
+
+/** Por que o mod não entrou (vira aviso na tela). */
+export type RuleError = 'inflMax' | 'inflEldritch' | 'eldritchInfl' | 'inflFractured' | 'fracturedInfl' | 'craftedMax' | 'prefixMax' | 'suffixMax';
+
+/** Máximo de prefixos e de sufixos num item raro. */
+export const MAX_AFFIX = 3;
+
+export interface RuleResult {
+  st: ItemState;
+  err?: RuleError;
+  /** O mod novo tomou o lugar de outro (enchant, veiled, implícito eldritch do mesmo lado). */
+  replaced?: boolean;
+}
+
+/** Influências do item: as escolhidas no começo do guia + as dos mods de influência (no máximo 2 no jogo). */
+export function itemInfluences(st: ItemState, baseInf: readonly string[] = []): string[] {
+  return [...new Set([...baseInf, ...st.mods.filter((m) => m.src === 'influence' && m.inf).map((m) => m.inf!)])];
+}
+
+const hasInfluence = (st: ItemState, baseInf: readonly string[]) => itemInfluences(st, baseInf).length > 0 || st.mods.some((m) => m.src === 'influence');
+
+/** Quantos mods craftados o item aceita: 1, ou 3 com o meta-craft "Can have up to 3 Crafted Modifiers". */
+export function craftedLimit(st: ItemState): number {
+  return st.mods.some((m) => m.src === 'crafted' && m.t === MULTI_CRAFT) ? 3 : 1;
+}
+
+/**
+ * Põe o mod no item seguindo as regras do jogo:
+ * - até 2 influências; item com influência não tem implícito eldritch (e vice-versa);
+ * - item fraturado não tem influência (mas pode ter implícito eldritch);
+ * - 1 enchant, 1 mod veiled e 1 implícito eldritch de cada lado (Exarch/Eater): o novo substitui o antigo;
+ * - 1 mod craftado (um novo substitui o antigo), ou até 3 com o meta-craft "Can have up to 3 Crafted Modifiers";
+ * - até 3 prefixos e 3 sufixos; item mágico com 2 prefixos ou 2 sufixos vira raro.
+ */
+export function addWithRules(st: ItemState, m: StateMod, baseInf: readonly string[] = []): RuleResult {
+  if (st.mods.some((x) => x.t === m.t)) return { st };
+  const fail = (err: RuleError): RuleResult => ({ st, err });
+  let mods = st.mods;
+  let replaced = false;
+  const drop = (pred: (x: StateMod) => boolean) => {
+    const keep = mods.filter((x) => !pred(x));
+    replaced ||= keep.length !== mods.length;
+    mods = keep;
+  };
+  switch (m.src) {
+    case 'influence': {
+      if (st.mods.some((x) => x.src === 'fractured')) return fail('inflFractured');
+      if (st.mods.some((x) => x.src === 'eldritch')) return fail('inflEldritch');
+      const infl = itemInfluences(st, baseInf);
+      if (m.inf && !infl.includes(m.inf) && infl.length >= 2) return fail('inflMax');
+      break;
+    }
+    case 'fractured':
+      if (hasInfluence(st, baseInf)) return fail('fracturedInfl');
+      break;
+    case 'eldritch':
+      if (hasInfluence(st, baseInf)) return fail('eldritchInfl');
+      drop((x) => x.src === 'eldritch' && (!m.side || !x.side || x.side === m.side));
+      break;
+    case 'enchant':
+      drop((x) => x.src === 'enchant');
+      break;
+    case 'veiled':
+      drop((x) => x.src === 'veiled');
+      break;
+    case 'crafted': {
+      const count = st.mods.filter((x) => x.src === 'crafted').length;
+      const limit = m.t === MULTI_CRAFT ? 3 : craftedLimit(st);
+      if (count >= limit) {
+        // Sem o meta-craft só cabe 1: o novo toma o lugar do antigo. Com ele (3 cheios), não entra.
+        if (limit > 1) return fail('craftedMax');
+        drop((x) => x.src === 'crafted');
+      }
+      break;
+    }
+  }
+  if (m.k === 'p' || m.k === 's') {
+    if (mods.filter((x) => x.k === m.k).length >= MAX_AFFIX) return fail(m.k === 'p' ? 'prefixMax' : 'suffixMax');
+  }
+  // Prefixo/sufixo num item normal o deixa mágico (raro se passar de 1 prefixo ou 1 sufixo); enchant e implícitos
+  // não mudam a raridade.
+  const all = [...mods, m];
+  let r = st.r === 'Normal' && m.k !== 'i' ? 'Magic' : st.r;
+  if (r === 'Magic' && (all.filter((x) => x.k === 'p').length > 1 || all.filter((x) => x.k === 's').length > 1)) r = 'Rare';
+  return { st: sortMods({ r, mods: all }), ...(replaced ? { replaced } : {}) };
+}
+
+/** Troca a origem do mod k seguindo as mesmas regras (ex.: marcar como fraturado num item com influência). */
+export function setSourceWithRules(st: ItemState, k: number, src: ModSource, baseInf: readonly string[] = []): RuleResult {
+  const m = st.mods[k];
+  if (!m || m.src === src) return { st };
+  const rest: ItemState = { r: st.r, mods: st.mods.filter((_, j) => j !== k) };
+  const res = addWithRules(rest, withSource(m, src), baseInf);
+  return res.err ? { st, err: res.err } : { ...res, st: { ...res.st, r: st.r } };
 }
 
 /** Textos que existem em `now` e não existiam em `before` (para destacar o que mudou no passo). */
@@ -117,7 +234,7 @@ export function slotClassifier(families: Family[]): (text: string) => 'p' | 's' 
 export function stepStates(g: CraftGuide, baseNames: readonly string[], slotOf?: (text: string) => 'p' | 's' | null): ItemState[] {
   const fix = (st: ItemState): ItemState =>
     sortMods(slotOf ? { ...st, mods: st.mods.map((m) => (m.k === 'x' ? { ...m, k: slotOf(m.t) ?? 'x' } : m)) } : st);
-  const out: ItemState[] = [fix((g.base.item.trim() && stateFromText(g.base.item, baseNames)) || emptyState())];
+  const out: ItemState[] = [fix((g.base.item.trim() && stateFromText(g.base.item, baseNames)) || (g.base.st ? clone(g.base.st) : emptyState()))];
   for (const s of g.steps) {
     const prev = out[out.length - 1];
     out.push(fix(s.st ? clone(s.st) : (s.item.trim() && stateFromText(s.item, baseNames)) || clone(prev)));
@@ -135,18 +252,13 @@ export function applyMethod(st: ItemState, group: string, method: CraftItem, cls
     if (!tier) return null;
     const text = tier.mods[cls];
     if (st.mods.some((m) => m.t === text)) return null;
-    const next = clone(st);
-    next.r = 'Rare';
-    next.mods.push({ t: text, k: tier.k?.[cls] ?? 'x', src: 'essence', n: tier.n });
-    return sortMods(next);
+    const res = addWithRules(st, { t: text, k: tier.k?.[cls] ?? 'x', src: 'essence', n: tier.n });
+    return res.err ? null : { ...res.st, r: 'Rare' };
   }
   if (group === 'bench' && (method.k === 'p' || method.k === 's')) {
     if (method.c?.length && !method.c.includes(cls)) return null;
-    if (st.mods.some((m) => m.t === method.n)) return null;
-    const next = clone(st);
-    if (next.r === 'Normal') next.r = 'Magic';
-    next.mods.push({ t: method.n, k: method.k, src: 'crafted' });
-    return sortMods(next);
+    const res = addWithRules(st, { t: method.n, k: method.k, src: 'crafted' });
+    return res.err || res.st === st ? null : res.st;
   }
   return null;
 }

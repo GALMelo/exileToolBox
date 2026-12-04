@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { GameText } from '../core/game-text.service';
 import { I18n } from '../i18n/i18n.service';
 import { CraftDataService } from './craft-data.service';
+import { INFLUENCES } from '../regex/item-mods';
 import { ParsedItem, parseItemText } from './item-text';
 
 /**
@@ -29,8 +30,11 @@ import { ParsedItem, parseItemText } from './item-text';
         </div>
       </div>
       @if (it) {
-        @if (it.props.length) {
+        @if (it.props.length || it.quality) {
           <div class="sec props">
+            @if (it.quality) {
+              <span>{{ i18n.t('cg.quality') }}: <b class="aug">+{{ it.quality }}%</b></span>
+            }
             @for (p of it.props; track $index) {
               <span>{{ p }}</span>
             }
@@ -62,8 +66,11 @@ import { ParsedItem, parseItemText } from './item-text';
             }
           </div>
         }
-        @if (it.flags.length) {
+        @if (it.flags.length || it.influences?.length) {
           <div class="sec flags">
+            @for (f of influenceNames(); track f) {
+              <span class="infl">{{ f }}</span>
+            }
             @for (f of it.flags; track f) {
               <span>{{ f }}</span>
             }
@@ -170,6 +177,11 @@ import { ParsedItem, parseItemText } from './item-text';
     .flags {
       color: #d20000;
     }
+    .flags .infl,
+    .props .aug {
+      color: var(--mod-blue);
+      font-weight: inherit;
+    }
   `,
 })
 export class ItemCard {
@@ -192,6 +204,14 @@ export class ItemCard {
     const b = this.data.base(this.item()?.base || this.baseName());
     return b ? this.data.icon(b.i) : '';
   });
+
+  /** Influências escolhidas no guia, como o jogo escreve ("Shaper Item" / "Item do Criador"). */
+  protected readonly influenceNames = computed(() =>
+    (this.item()?.influences ?? []).map((k) => {
+      const x = INFLUENCES.find((i) => i.key === k);
+      return !x ? k : this.gt.pt() ? `Item do ${x.pt}` : `${x.label} Item`;
+    }),
+  );
 
   protected readonly rarityClass = computed(() => (this.item()?.rarity || 'Normal').toLowerCase());
 

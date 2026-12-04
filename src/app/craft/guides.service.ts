@@ -1,4 +1,5 @@
 import { Injectable, effect, signal } from '@angular/core';
+import { INFLUENCES } from '../regex/item-mods';
 import { ItemState, MOD_SOURCES, ModSource, StateRarity } from './item-state';
 
 /** Método de craft escolhido num passo (aponta para o catálogo: grupo + nome). */
@@ -27,6 +28,12 @@ export interface GuideBase {
   attr: string;
   /** Item inicial importado do jogo/trade (texto), se o guia começou assim. */
   item: string;
+  /** Escolhidos no assistente: qualidade (0-30), nível do item (1-100) e até 2 influências (chaves de INFLUENCES). */
+  q?: number;
+  il?: number;
+  inf?: string[];
+  /** Item inicial montado a partir da base (implícitos). Vale quando não há item colado. */
+  st?: ItemState;
 }
 
 export interface CraftGuide {
@@ -150,12 +157,29 @@ function sanitize(raw: unknown): CraftGuide | null {
     id: str(r['id'], 40) || newId(),
     title: str(r['title'], 120),
     notes: str(r['notes'], MAX_TEXT),
-    base: { cls: str(b['cls'], 60), name: str(b['name'], 120), attr: str(b['attr'], 20), item: str(b['item'], MAX_TEXT) },
+    base: sanitizeBase(b),
     steps,
     ...(r['done'] === true ? { done: true } : {}),
     created: Number(r['created']) || Date.now(),
     updated: Number(r['updated']) || Date.now(),
   };
+}
+
+const INFL_KEYS = new Set<string>(INFLUENCES.map((x) => x.key));
+const clampInt = (v: unknown, min: number, max: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : undefined;
+
+function sanitizeBase(b: Record<string, unknown>): GuideBase {
+  const out: GuideBase = { cls: str(b['cls'], 60), name: str(b['name'], 120), attr: str(b['attr'], 20), item: str(b['item'], MAX_TEXT) };
+  const q = clampInt(b['q'], 0, 30);
+  const il = clampInt(b['il'], 1, 100);
+  const inf = Array.isArray(b['inf']) ? [...new Set((b['inf'] as unknown[]).filter((x): x is string => typeof x === 'string' && INFL_KEYS.has(x)))].slice(0, 2) : [];
+  const st = sanitizeState(b['st']);
+  if (q) out.q = q;
+  if (il) out.il = il;
+  if (inf.length) out.inf = inf;
+  if (st) out.st = st;
+  return out;
 }
 
 const RARITIES: StateRarity[] = ['Normal', 'Magic', 'Rare'];
@@ -170,7 +194,9 @@ function sanitizeState(raw: unknown): ItemState | null {
         const src = (MOD_SOURCES as readonly string[]).includes(y['src'] as string) ? (y['src'] as ModSource) : 'normal';
         const n = str(y['n'], 60);
         const pk = ['p', 's', 'x'].includes(y['pk'] as string) ? (y['pk'] as 'p' | 's' | 'x') : undefined;
-        return { t: str(y['t'], 300), k, src, ...(n ? { n } : {}), ...(pk ? { pk } : {}) };
+        const inf = typeof y['inf'] === 'string' && INFL_KEYS.has(y['inf']) ? y['inf'] : undefined;
+        const side = y['side'] === 'p' || y['side'] === 's' ? (y['side'] as 'p' | 's') : undefined;
+        return { t: str(y['t'], 300), k, src, ...(n ? { n } : {}), ...(pk ? { pk } : {}), ...(inf ? { inf } : {}), ...(side ? { side } : {}) };
       }).filter((m) => m.t)
     : [];
   return { r: RARITIES.includes(r['r'] as StateRarity) ? (r['r'] as StateRarity) : 'Normal', mods };

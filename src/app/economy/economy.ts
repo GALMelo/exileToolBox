@@ -1,10 +1,15 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { I18n } from '../i18n/i18n.service';
-import { CATEGORIES, Category, League, NinjaService, Overview, PriceLine } from '../core/ninja.service';
+import { CATEGORIES, CATEGORY_GROUPS, Category, League, NinjaService, Overview, PriceLine } from '../core/ninja.service';
 import { GameName } from '../core/game-name';
 import { GameText } from '../core/game-text.service';
 
 const LEAGUE_KEY = 'ec.league';
+const CATEGORY_KEY = 'ec.ecoCategory';
+/** Linhas mostradas de uma vez (Base Types e gemas têm milhares): o resto aparece com a busca. */
+const MAX_ROWS = 300;
+/** Itens do stash com menos anúncios que isso ficam escondidos (preço pouco confiável), como no poe.ninja. */
+const LOW_CONFIDENCE = 5;
 
 @Component({
   selector: 'app-economy',
@@ -17,10 +22,14 @@ export class Economy implements OnInit {
   private readonly ninja = inject(NinjaService);
   private readonly gt = inject(GameText);
 
-  protected readonly categories = CATEGORIES;
+  protected readonly groups = CATEGORY_GROUPS;
+  /** Grupos da lateral fechados pelo jogador. */
+  protected readonly closed = signal<Set<string>>(new Set());
   protected readonly leagues = signal<League[]>([]);
   protected readonly league = signal('');
-  protected readonly category = signal<Category>('Currency');
+  protected readonly category = signal<Category>(this.savedCategory());
+  /** Mostrar também os itens com poucos anúncios. */
+  protected readonly showLow = signal(false);
   protected readonly data = signal<Overview | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
@@ -30,12 +39,29 @@ export class Economy implements OnInit {
   protected readonly chaosIcon = signal('');
   protected readonly divineIcon = signal('');
 
-  protected readonly rows = computed<PriceLine[]>(() => {
+  protected readonly isStash = computed(() => this.data()?.kind === 'stash');
+
+  /** Linhas que passam na busca e no filtro de pouca confiança (todas, antes do limite). */
+  private readonly matching = computed<PriceLine[]>(() => {
     const q = this.query().trim().toLowerCase();
-    const lines = this.data()?.lines ?? [];
-    // Busca no nome em inglês e no português (quando a interface está em português).
-    return q ? lines.filter((l) => l.name.toLowerCase().includes(q) || !!this.gt.name(l.name)?.toLowerCase().includes(q)) : lines;
+    let lines = this.data()?.lines ?? [];
+    if (this.isStash() && !this.showLow()) lines = lines.filter((l) => (l.listings ?? 0) >= LOW_CONFIDENCE);
+    if (!q) return lines;
+    // Busca no nome em inglês e no português (quando a interface está em português), na variante e na base.
+    return lines.filter(
+      (l) =>
+        l.name.toLowerCase().includes(q) ||
+        !!this.gt.name(l.name)?.toLowerCase().includes(q) ||
+        !!l.variant?.toLowerCase().includes(q) ||
+        !!l.baseType?.toLowerCase().includes(q),
+    );
   });
+  protected readonly rows = computed(() => this.matching().slice(0, MAX_ROWS));
+  protected readonly total = computed(() => this.matching().length);
+  /** Quantos itens com poucos anúncios estão escondidos. */
+  protected readonly hiddenLow = computed(() =>
+    this.isStash() && !this.showLow() ? (this.data()?.lines ?? []).filter((l) => (l.listings ?? 0) < LOW_CONFIDENCE).length : 0,
+  );
 
   protected readonly updated = computed(() => {
     const d = this.data();
@@ -66,8 +92,49 @@ export class Economy implements OnInit {
   protected async setCategory(c: Category): Promise<void> {
     if (c === this.category()) return;
     this.category.set(c);
+    localStorage.setItem(CATEGORY_KEY, c);
     this.query.set('');
+    this.data.set(null);
     await this.load();
+  }
+
+  protected toggleGroup(key: string): void {
+    const s = new Set(this.closed());
+    if (s.has(key)) s.delete(key);
+    else s.add(key);
+    this.closed.set(s);
+  }
+
+  /** O grupo da categoria aberta fica marcado mesmo fechado. */
+  protected hasCurrent(items: readonly string[]): boolean {
+    return items.includes(this.category());
+  }
+
+  private savedCategory(): Category {
+    const c = localStorage.getItem(CATEGORY_KEY) as Category | null;
+    return c && CATEGORIES.includes(c) ? c : 'Currency';
+  }
+
+  /**
+   * Detalhes do item do stash numa linha curta: gema (nível, qualidade), variante ("6L", "Shaper", "8 passives"),
+   * links, nível do item (bases), base do único, família da fera e corrompido.
+   */
+  protected detail(l: PriceLine): string {
+    const parts: string[] = [];
+    const cat = this.category();
+    if (l.gemLevel != null) {
+      parts.push(this.i18n.t('eco.gemLevel', { n: l.gemLevel }));
+      if (l.gemQuality) parts.push(`${l.gemQuality}%`);
+    } else if (l.variant) {
+      parts.push(l.variant);
+    }
+    if (l.links && !l.variant?.includes(`${l.links}L`)) parts.push(`${l.links}L`);
+    if (cat === 'BaseType' && l.level) parts.push(this.i18n.t('eco.ilvl', { n: l.level }));
+    if (cat === 'Beast' && l.baseType) parts.push(l.baseType.split('|').join(' · '));
+    else if (l.baseType && l.baseType !== l.name && cat !== 'ClusterJewel') parts.push(this.gt.label(l.baseType));
+    if (cat === 'ClusterJewel' && l.baseType) parts.push(this.gt.label(l.baseType));
+    if (l.corrupted) parts.push(this.i18n.t('eco.corrupted'));
+    return parts.join(' · ');
   }
 
   protected async load(force = false): Promise<void> {

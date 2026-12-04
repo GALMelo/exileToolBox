@@ -217,7 +217,8 @@ groups.push({
 });
 
 // ---------------------------------------------------------------- bases (para escolher o item do guia)
-// a = atributo da armadura/escudo pelas tags do jogo (str, dex, int, str_dex, str_int, dex_int, str_dex_int, ward).
+// a = atributo da armadura/escudo pelas tags do jogo (str, dex, int, str_dex, str_int, dex_int, str_dex_int, ward);
+// im = implícitos da base.
 const ATTR = /^(str_dex_int|str_dex|str_int|dex_int|str|dex|int|ward)_(armour|shield)$/;
 const baseSeen = new Set();
 const baseList = released
@@ -226,7 +227,9 @@ const baseList = released
   .filter((b) => (baseSeen.has(b.name) ? false : baseSeen.add(b.name)))
   .map((b) => {
     const attr = b.tags.map((t) => ATTR.exec(t)?.[1]).find(Boolean) ?? '';
-    return { n: b.name, c: b.item_class, a: attr, i: ICON(b.visual_identity?.dds_file), l: b.requirements?.level ?? 0 };
+    // im = implícitos da base (texto do jogo, com a faixa quando varia: "+(10-16) to all Attributes").
+    const im = (b.implicits ?? []).map((id) => clean(mods[id]?.text)).filter(Boolean);
+    return { n: b.name, c: b.item_class, a: attr, i: ICON(b.visual_identity?.dds_file), l: b.requirements?.level ?? 0, ...(im.length ? { im } : {}) };
   })
   .sort((x, y) => x.c.localeCompare(y.c) || x.l - y.l || x.n.localeCompare(y.n));
 

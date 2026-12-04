@@ -165,6 +165,7 @@ const addText = (t) => {
 };
 for (const m of itemMods.mods) addText(m.t);
 for (const m of [...craftMods.veiled, ...craftMods.eldritch, ...craftMods.enchant]) addText(m.t);
+for (const b of craft.bases ?? []) for (const t of b.im ?? []) addText(t);
 for (const g of craft.groups) {
   for (const it of g.items) {
     if (g.id === 'bench') addText(it.n);

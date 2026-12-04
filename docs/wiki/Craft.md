@@ -2,9 +2,6 @@
 
 > English: [Craft](Craft-EN)
 
-> ⚠️ **Em desenvolvimento:** a aba Craft é nova e pode apresentar bugs. Se algo der errado, abra uma
-> [issue](https://github.com/GALMelo/exileToolBox/issues). Exporte os guias importantes ("Salvar .json") por garantia.
-
 A aba Craft tem duas partes: **Guias** (guias de craft passo a passo) e **Catálogo** (todos os métodos de craft do
 jogo). Não é um emulador: o guia mostra **o que fazer em cada passo**, como "use Essence of Zeal até sair o movement
 speed", com o item de exemplo.
@@ -21,7 +18,10 @@ português e inglês. Os guias são guardados em inglês, então um guia compart
 1. Em **Guias**, clique em **+ Novo guia de craft**.
 2. Escolha o **tipo** (arma de uma mão, de duas mãos, escudo ou aljava, armadura, capacete, luvas, botas, amuleto/anel/
    cinto), a **classe** (ex.: Two Hand Axe), o **atributo** nas armaduras e escudos (Str, Dex, Int, Str/Dex...) e a
-   **base** (ex.: Vaal Axe).
+   **base** (ex.: Vaal Axe). Depois ajuste o item inicial: **qualidade** (0–30%), **nível do item** (1–100) e até
+   **2 influências** (Shaper, Elder, Crusader, Redeemer, Hunter, Warlord). O item já começa com o **implícito da
+   base** (ex.: Ezomyte Staff = +25% Chance to Block Attack Damage) e a aba Influência da mod pool abre na
+   influência escolhida.
 3. **Ou** clique em **Colar item do jogo ou do trade**: no jogo, passe o mouse no item e aperte **Ctrl+C**; no site de
    trade, use **Copy item**. O app reconhece a base e o guia começa com esse item. O texto avançado (**Ctrl+Alt+C**)
    também vale e é até melhor: ele diz quais mods são prefixos e quais são sufixos. Cliente em português também
@@ -62,6 +62,17 @@ português e inglês. Os guias são guardados em inglês, então um guia compart
   aparecem **Em andamento**).
 - No item, os **prefixos ficam sempre acima dos sufixos**, como no jogo.
 - O editor **salva sozinho**.
+
+### Regras do jogo no item
+O app segue as regras do jogo ao montar o item; quando algo não pode, aparece um aviso em vermelho no passo:
+- No máximo **3 prefixos** e **3 sufixos**. Item mágico que passa de 1 prefixo ou 1 sufixo vira raro.
+- No máximo **2 influências** (Shaper, Elder, Crusader, Redeemer, Hunter, Warlord). Com duas, o item mostra as duas e
+  a aba Influência da mod pool só oferece essas duas.
+- Item com influência **não** pode ter implícito **eldritch** (Searing Exarch / Eater of Worlds), e vice-versa.
+- Item **fraturado não** pode ter influência, mas pode ter implícito eldritch.
+- **1 encantamento**, **1 mod veiled** e **1 implícito de cada** (Exarch e Eater): escolher outro **substitui** o antigo.
+- **1 mod da bancada**: outro substitui o antigo. Com **Can have up to 3 Crafted Modifiers**, até 3 (contando ele).
+- Na mod pool, os **prefixos vêm sempre antes dos sufixos**.
 
 ### Seguir um guia
 Clique no guia na lista (ou em **Ver guia**). A primeira página mostra a introdução e o item inicial; depois vem um

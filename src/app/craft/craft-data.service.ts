@@ -58,6 +58,8 @@ export interface CraftBase {
   a: string;
   i: string;
   l: number;
+  /** Implícitos da base (texto do jogo, ex.: "+25% Chance to Block Attack Damage"). */
+  im?: string[];
 }
 
 export interface CraftGroup {
